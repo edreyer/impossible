@@ -77,6 +77,13 @@ jobs:
           # The toolchain depends only on the Kotlin version, which the version catalog holds,
           # so editing a build script does not force a fresh ~600 MB download.
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: TEMP regenerate yarn.lock
+        run: |
+          ./gradlew kotlinUpgradeYarnLock
+          echo YARNLOCK-BEGIN
+          gzip -9c kotlin-js-store/yarn.lock | base64 -w0
+          echo
+          echo YARNLOCK-END
       - name: Test
         # Apple targets are skipped on Linux; the apple job runs them.
         run: ./gradlew allTests
