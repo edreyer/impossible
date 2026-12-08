@@ -1088,9 +1088,10 @@ Some things to know:
   password cannot end up in a response or a log by accident.
 - **Configured types.** `BoundedInt` and `BoundedList` need their bounds, so declare a
   serializer per use, e.g. `object RatingSerializer : KSerializer<BoundedInt> by BoundedIntSerializer(1..5)`.
-- **`TypedId` and `@Contextual`.** The serialization plugin in Kotlin 2.4.21 crashes on
-  `@Contextual` for a generic value class, so mark `TypedId` fields
-  `@Serializable(with = TypedIdSerializer::class)`.
+- **`TypedId` and `@Contextual`.** On Kotlin 2.5, `@Contextual val id: TypedId<Order>` works
+  with `safeDomainSerializersModule`. Kotlin 2.4's serialization plugin crashes on
+  `@Contextual` for a generic value class, so on 2.4 mark `TypedId` fields
+  `@Serializable(with = TypedIdSerializer::class)`, which works on both.
 - **Your own types.** `asSerializer` turns any `ValueFactory` into a validating
   serializer: `Sku.asSerializer("com.example.Sku", String.serializer(), Sku::value) { listOf(describe(it)) }`.
 
@@ -1213,7 +1214,7 @@ must enforce the same validation.
 
 ## Build
 
-The library is Kotlin Multiplatform, built with Kotlin **2.4**, a **Java 17**
+The library is Kotlin Multiplatform, built with Kotlin **2.5**, a **Java 17**
 toolchain for the JVM target, and the Gradle wrapper. Java 17 is the floor: the JVM
 artifacts contain Java 17 bytecode and use only the JDK 17 API, the JVM tests run on
 JDK 17, and the artifacts run on JDK 17 and later. Gradle downloads JDK 17 when it is

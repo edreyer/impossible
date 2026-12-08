@@ -8,6 +8,16 @@ version may change the public API.
 
 ## [Unreleased]
 
+### Added
+
+- `safeDomainSerializersModule` registers `TypedId`, so `@Contextual val id: TypedId<Order>`
+  works for consumers on Kotlin 2.5. Kotlin 2.4's serialization plugin still crashes on it;
+  keep `@Serializable(with = TypedIdSerializer::class)` there.
+
+### Changed
+
+- Built with Kotlin 2.5.0 (was 2.4.21). Consumers still need Kotlin 2.4 or later.
+
 ## [0.2.0] - 2026-10-28
 
 ### Changed

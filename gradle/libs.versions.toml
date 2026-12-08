@@ -3,7 +3,7 @@
 # experimental type is part of this library's API (see the README).
 
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 arrow = "2.3.0.1"
 kotlinx-datetime = "0.8.0"
 bignum = "0.3.10"

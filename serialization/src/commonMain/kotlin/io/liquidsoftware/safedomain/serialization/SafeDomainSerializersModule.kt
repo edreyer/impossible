@@ -4,6 +4,7 @@ import io.liquidsoftware.safedomain.collections.UniqueList
 import io.liquidsoftware.safedomain.contact.Email
 import io.liquidsoftware.safedomain.contact.Phone
 import io.liquidsoftware.safedomain.geo.GeoPoint
+import io.liquidsoftware.safedomain.identity.TypedId
 import io.liquidsoftware.safedomain.locale.CountryCode
 import io.liquidsoftware.safedomain.locale.LanguageTag
 import io.liquidsoftware.safedomain.money.Currency
@@ -39,9 +40,10 @@ import kotlinx.serialization.modules.SerializersModule
  * [io.liquidsoftware.safedomain.numeric.BoundedInt] and
  * [io.liquidsoftware.safedomain.collections.BoundedList] need bounds, so they are not included; register
  * your own [BoundedIntSerializer] or [BoundedListSerializer] for each use.
- * [io.liquidsoftware.safedomain.identity.TypedId] is not included either: the
- * serialization plugin (Kotlin 2.4.21) crashes on `@Contextual` for a generic value
- * class, so mark those fields `@Serializable(with = TypedIdSerializer::class)`.
+ * [io.liquidsoftware.safedomain.identity.TypedId] is included for every tag. Kotlin 2.4's
+ * serialization plugin crashes on `@Contextual` for a generic value class, so on Kotlin
+ * 2.4 mark those fields `@Serializable(with = TypedIdSerializer::class)` instead; Kotlin
+ * 2.5 accepts `@Contextual`.
  */
 public val safeDomainSerializersModule: SerializersModule = SerializersModule {
     contextual(NonBlankString::class, NonBlankStringSerializer)
@@ -75,5 +77,6 @@ public val safeDomainSerializersModule: SerializersModule = SerializersModule {
     contextual(IpAddress.V4::class, Ipv4AddressSerializer)
     contextual(IpAddress.V6::class, Ipv6AddressSerializer)
     contextual(GeoPoint::class, GeoPointSerializer)
+    contextual(TypedId::class) { _ -> TypedIdSerializer<Any?>() }
     contextual(UniqueList::class) { args -> UniqueListSerializer(args[0]) }
 }
