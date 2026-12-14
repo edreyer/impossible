@@ -10,8 +10,10 @@ import io.liquidsoftware.safedomain.numeric.toDecimal
 import io.liquidsoftware.safedomain.numeric.toDecimalRoundingMode
 import io.liquidsoftware.safedomain.numeric.toJavaBigDecimal
 import io.liquidsoftware.safedomain.numeric.toJavaRoundingMode
+import io.liquidsoftware.safedomain.time.DateRange
 import io.liquidsoftware.safedomain.web.HttpUrl
 import io.liquidsoftware.safedomain.web.toJavaUri
+import kotlinx.datetime.LocalDate
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.net.URI
@@ -37,5 +39,12 @@ class JvmInteropTest {
         assertEquals(java.util.Currency.getInstance("USD"), usd.toJavaCurrencyOrNull())
         val url = assertIs<Either.Right<HttpUrl>>(either { HttpUrl.from("https://example.com/a?b#c") }).value
         assertEquals(URI("https://example.com/a?b#c"), url.toJavaUri())
+    }
+
+    @Test
+    fun `ranges count more than Int max days on the JVM`() {
+        val start = LocalDate.fromEpochDays(0L)
+        val end = LocalDate.fromEpochDays(Int.MAX_VALUE.toLong() + 1)
+        assertEquals(Int.MAX_VALUE.toLong() + 2, DateRange.fromTrusted(DateRange.Input(start, end)).days)
     }
 }
