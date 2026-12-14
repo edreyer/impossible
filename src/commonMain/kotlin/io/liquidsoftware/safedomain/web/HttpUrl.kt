@@ -192,7 +192,8 @@ public class HttpUrl private constructor(
             if (halves.size > 2) return false
             val groups = halves.map { half -> if (half.isEmpty()) emptyList() else half.split(':') }
             val all = groups.flatten()
-            val endsWithIpv4 = all.lastOrNull()?.contains('.') == true
+            // A dotted quad must occupy the final 32 bits, never precede trailing compression.
+            val endsWithIpv4 = groups.last().lastOrNull()?.contains('.') == true
             if (endsWithIpv4 && !isValidIpv4(all.last())) return false
             val hex = if (endsWithIpv4) all.dropLast(1) else all
             if (!hex.all(hexGroupPattern::matches)) return false
