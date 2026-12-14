@@ -148,7 +148,12 @@ public object DecimalSerializer : KSerializer<Decimal> {
     override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("$PACKAGE.numeric.Decimal", PrimitiveKind.STRING)
     override fun serialize(encoder: Encoder, value: Decimal): Unit = encoder.encodeString(value.toString())
     override fun deserialize(decoder: Decoder): Decimal {
-        val text = decoder.decodeString()
+        val text = try {
+            decoder.decodeString()
+        } catch (ignored: IllegalArgumentException) {
+            // The decoder's message and cause can include the surrounding document.
+            throw SerializationException("Malformed $PACKAGE.numeric.Decimal")
+        }
         return Decimal.parseOrNull(text) ?: throw InvalidValueException(
             "$PACKAGE.numeric.Decimal",
             text,

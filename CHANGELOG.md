@@ -18,6 +18,10 @@ version may change the public API.
 
 - Built with Kotlin 2.5.0 (was 2.4.21). Consumers still need Kotlin 2.4 or later.
 
+### Fixed
+
+- Malformed input to the kotlinx `DecimalSerializer` no longer appears in decoding errors.
+
 ## [0.2.0] - 2026-10-28
 
 ### Changed
