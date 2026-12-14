@@ -1,5 +1,6 @@
 package io.liquidsoftware.safedomain.numeric
 
+import io.liquidsoftware.safedomain.fromTrusted
 import java.math.BigDecimal
 import kotlin.random.Random
 import kotlin.test.Test
@@ -106,5 +107,17 @@ class DecimalJdkParityTest {
             { Decimal.of(7).divide(Decimal.parse("1E+1000000"), 0, RoundingMode.CEILING) },
             "tiny quotient",
         )
+    }
+
+    @Test
+    fun `numeric comparison works beyond the arithmetic expansion limit`() {
+        val zeros = "0".repeat(Decimal.MAX_EXPANSION_DIGITS + 1)
+        val equal = Decimal.parse("1.$zeros")
+        val larger = Decimal.parse("1.${zeros}1")
+        assertEquals(PositiveDecimal.fromTrusted(Decimal.ONE), PositiveDecimal.fromTrusted(equal))
+        assertEquals(0, Decimal.ONE.compareTo(equal))
+        assertEquals(-1, Decimal.ONE.compareTo(larger))
+        assertEquals(1, (-Decimal.ONE).compareTo(-larger))
+        assertEquals(1, larger.compareTo(equal))
     }
 }
