@@ -208,4 +208,12 @@ class SerializersTest {
             assertFalse(error.message.orEmpty().contains("bogus"))
         }
     }
+
+    @Test
+    fun `a malformed decimal does not expose the document`() {
+        val failure = assertFailsWith<SerializationException> {
+            Json.decodeFromString(DecimalSerializer, """{"private":"sensitive-input"}""")
+        }
+        assertFalse("sensitive-input" in failure.message.orEmpty())
+    }
 }

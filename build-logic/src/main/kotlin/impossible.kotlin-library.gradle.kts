@@ -1,6 +1,8 @@
 // Targets, toolchain, API checks and publishing shared by every multiplatform module of the
 // library. A module applies this plugin, sets its description and adds only its own dependencies.
 
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.ReturnValueCheckerMode
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
@@ -24,6 +26,14 @@ kotlin {
   // with it emits Java 17 bytecode, links only against the JDK 17 API, and runs the JVM
   // tests on that floor.
   jvmToolchain(ImpossibleBuild.JVM_TOOLCHAIN)
+  // Every operation returns a new value, so a dropped result is a bug. Full mode marks the
+  // library's functions as must-use in its metadata: consumers on Kotlin 2.5 or later get a
+  // warning when they ignore one (2.4 consumers see no change). Tests call factories inside
+  // assertFails and similar, so they keep the default checks.
+  @OptIn(ExperimentalKotlinGradlePluginApi::class)
+  returnValueCheckerMode = ReturnValueCheckerMode.Full
+  @OptIn(ExperimentalKotlinGradlePluginApi::class)
+  returnValueCheckerModeForTests = ReturnValueCheckerMode.Check
 
   jvm {
     testRuns.named("test") {

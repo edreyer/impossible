@@ -8,15 +8,31 @@ version may change the public API.
 
 ## [Unreleased]
 
+### Breaking changes
+
+- `TimeWindow.starting` requires `Raise<TimeWindow.Error>`. Recompile callers and
+  provide the context or wrap the call in `either { ... }`. Handle the new
+  `EndOutOfRange` case in exhaustive matches. A duration extending beyond the last
+  instant now fails with `time_window.end_out_of_range` instead of shortening the window.
+
 ### Added
 
 - `safeDomainSerializersModule` registers `TypedId`, so `@Contextual val id: TypedId<Order>`
   works for consumers on Kotlin 2.5. Kotlin 2.4's serialization plugin still crashes on it;
   keep `@Serializable(with = TypedIdSerializer::class)` there.
+- Consumers on Kotlin 2.5 or later get a warning when they ignore a result of the
+  library, such as `total.add(shipping)` on its own line. The library is built with the
+  return value checker in full mode; Kotlin 2.4 consumers see no change.
 
 ### Changed
 
+- Jackson now rejects null elements in `UniqueList` and `BoundedList`, including
+  lists declared with nullable elements. The failure identifies the missing index.
 - Built with Kotlin 2.5.0 (was 2.4.21). Consumers still need Kotlin 2.4 or later.
+
+### Fixed
+
+- Malformed input to the kotlinx `DecimalSerializer` no longer appears in decoding errors.
 
 ## [0.2.0] - 2026-10-28
 

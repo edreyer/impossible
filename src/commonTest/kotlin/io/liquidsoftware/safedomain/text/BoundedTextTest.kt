@@ -53,4 +53,12 @@ class BoundedTextTest {
             assertEquals(Either.Left(Slug.Error.InvalidFormat(raw)), either<Slug.Error, Slug> { Slug.from(raw) })
         }
     }
+
+    @Test
+    fun `slugs accept many groups and reject a trailing separator`() {
+        val prefix = "a-".repeat(10_000)
+        val valid = prefix + "9"
+        assertEquals(valid, Slug.fromTrusted(valid).value)
+        assertEquals(Either.Left(Slug.Error.InvalidFormat(prefix)), either<Slug.Error, Slug> { Slug.from(prefix) })
+    }
 }

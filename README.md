@@ -65,7 +65,8 @@ a translation needs. The rejected email address never appears in it.
 
 ### Is it for you
 
-- Kotlin 2.4 or later: the API uses context parameters.
+- Kotlin 2.4 or later: the API uses context parameters. Kotlin 2.5 adds
+  [a few extras](#kotlin-25-extras).
 - Arrow 2 on the classpath, as an API dependency. You need only `Raise`, `either` and
   `NonEmptyList`; the tutorial introduces them.
 - JSON through kotlinx.serialization (`impossible-serialization`) or Jackson 3
@@ -142,7 +143,7 @@ package holds the construction contract shared by every type.
 | `DateChecks.past()`, `future()` | `LocalDate` strictly before or after today from a context `Clock` | `DateChecks.Error` (`NotPast`, `NotFuture`) |
 | `DateRange` | Inclusive endpoints with `start <= endInclusive` | `DateRange.Error.EndBeforeStart(...)` |
 | `EffectivePeriod` | Open-ended from a date, or a bounded `DateRange` | none: built from valid parts |
-| `TimeWindow` | Half-open instants with `start < endExclusive` | `TimeWindow.Error.NotAfterStart(...)` |
+| `TimeWindow` | Half-open instants with `start < endExclusive` | `TimeWindow.Error.NotAfterStart(...)`, `EndOutOfRange` |
 | `PositiveDuration` | Finite `Duration` `> 0` | `PositiveDuration.Error` (`NonPositive`, `Infinite`) |
 | `TimeZoneId` | IANA region id or `UTC`, resolved by the platform's time zone database | `TimeZoneId.Error.UnknownZone(value)` |
 | `Currency` | ISO 4217 code from the bundled code list | `Currency.Error.UnsupportedCode(value)` |
@@ -244,6 +245,29 @@ fun acceptQuantity(raw: Int): QuantityOutcome {
 The types deliberately do not share a universal error hierarchy. When an
 application combines different types, it should map their failures into its
 own meaningful error or outcome model.
+
+### Kotlin 2.5 extras
+
+The library needs Kotlin 2.4, but projects on Kotlin 2.5 or later get two more things:
+
+- **Warnings for dropped results.** Every operation returns a new value and leaves the
+  original unchanged, so ignoring a result is always a mistake. The library is built
+  with Kotlin's return value checker in full mode, so a 2.5 compiler warns at the call:
+
+  ```kotlin
+  total.add(shipping)   // warning: unused return value of 'add'
+  ```
+
+- **Name-based destructuring.** The types are not data classes (a generated `copy()`
+  would skip validation), so they have no `component1()`. Kotlin 2.5's
+  `(val name, ...)` syntax matches by property name instead, so it works with them, and
+  renaming a property is a compile error instead of a silent swap:
+
+  ```kotlin
+  (val start, val endInclusive) = stay        // DateRange
+  (val minor, val currency) = price           // Money
+  (val latitude, val longitude) = position    // GeoPoint
+  ```
 
 ## Composing types with mapped factories
 
@@ -495,7 +519,8 @@ programmer-supplied values only, never untrusted input. Common constants are pro
 Exact decimals use the library's own `Decimal`, which works the same on every
 platform. It stores an arbitrary-precision unscaled integer and an `Int` scale,
 and mirrors `java.math.BigDecimal`: `Decimal.parse("12.30")` keeps scale 2,
-`equals` includes scale while `compareTo` is numeric, and `toString` matches
+`equals` includes scale while `compareTo` is numeric even beyond the arithmetic
+expansion limit, and `toString` matches
 `BigDecimal.toString()`. `+`, `-`, `*` and unary minus are exact; `divide` and
 `setScale` take an explicit `RoundingMode` with the JDK's eight modes. Operations
 throw `ArithmeticException` when the scale leaves the `Int` range, when
@@ -690,6 +715,11 @@ is an explicit state rather than a nullable end.
 `endExclusive` exclusive, and is never empty. Adjacent windows do not overlap, so
 bookings ending and starting at 10:00 do not collide. It supplies `contains`,
 `overlaps`, `duration`, and `TimeWindow.starting(start, duration)`.
+Starting a window now requires a `Raise<TimeWindow.Error>` context. If the full
+duration extends past the last representable instant, it raises
+`TimeWindow.Error.EndOutOfRange` (`time_window.end_out_of_range`). Ending exactly
+at that instant is valid. Callers outside a `Raise` scope can use
+`either { TimeWindow.starting(start, duration) }` and handle either outcome.
 `PositiveDuration` is a finite `Duration` greater than zero, for timeouts and slot
 lengths.
 
@@ -1125,6 +1155,10 @@ string. Unknown fields in the object forms (money, ranges, points) follow the ma
 `FAIL_ON_UNKNOWN_PROPERTIES` setting, which Jackson 3 turns off by default.
 
 - `Secret` is read but never written.
+- Jackson rejects null elements in `UniqueList` and `BoundedList`, even for nullable
+  element types. The JVM erases that distinction. The failure carries
+  `RequiredError.Missing` and the element pointer (for example `/tags/0`). If nulls
+  have meaning, decode a plain nullable-element list and validate it explicitly.
 - `BoundedInt` and `BoundedList` need bounds: declare `class RatingDeserializer :
   BoundedIntDeserializer(1..5)` (or a `BoundedListDeserializer` subclass) and name it
   with `@JsonDeserialize(using = ...)`.

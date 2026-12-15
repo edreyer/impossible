@@ -2,6 +2,7 @@ package io.liquidsoftware.safedomain.time
 
 import arrow.core.Either
 import arrow.core.raise.either
+import io.liquidsoftware.safedomain.fromTrusted
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -70,5 +71,19 @@ class TimeTypesTest {
         )
         val result = either { assertTrue(PositiveDuration.from(1.minutes) < PositiveDuration.from(1.hours)) }
         assertEquals(Either.Right(Unit), result)
+    }
+
+    @Test
+    fun `starting rejects empty and truncated windows at the last instant`() {
+        val last = Instant.fromEpochSeconds(Long.MAX_VALUE)
+        val tick = PositiveDuration.fromTrusted(1.nanoseconds)
+        val twoTicks = PositiveDuration.fromTrusted(2.nanoseconds)
+        val before = last - tick.value
+        val empty = either<TimeWindow.Error, TimeWindow> { TimeWindow.starting(last, tick) }
+        val truncated = either<TimeWindow.Error, TimeWindow> { TimeWindow.starting(before, twoTicks) }
+        assertEquals(Either.Left(TimeWindow.Error.EndOutOfRange), empty)
+        assertEquals(Either.Left(TimeWindow.Error.EndOutOfRange), truncated)
+        val exact = either<TimeWindow.Error, TimeWindow> { TimeWindow.starting(before, tick) }
+        assertEquals(last, exact.getOrNull()?.endExclusive)
     }
 }

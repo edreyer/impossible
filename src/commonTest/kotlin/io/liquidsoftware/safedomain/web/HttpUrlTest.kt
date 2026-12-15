@@ -129,4 +129,12 @@ class HttpUrlTest {
             assertEquals(Either.Left(HttpUrl.Error.InvalidSyntax(raw)), failed, raw)
         }
     }
+
+    @Test
+    fun `embedded IPv4 must end the IPv6 address`() {
+        val invalid = "http://[192.0.2.1::]/"
+        val result = either<HttpUrl.Error, HttpUrl> { HttpUrl.from(invalid) }
+        assertEquals(Either.Left(HttpUrl.Error.InvalidSyntax(invalid)), result)
+        assertIs<Either.Right<HttpUrl>>(either { HttpUrl.from("http://[::ffff:192.0.2.1]/") })
+    }
 }

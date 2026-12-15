@@ -53,7 +53,7 @@ class TimeLawsTest {
             assertTrue(window.duration.isPositive())
             assertTrue(window.start in window)
             assertFalse(window.endExclusive in window)
-            val next = TimeWindow.starting(window.endExclusive, length)
+            val next = valid { TimeWindow.starting(window.endExclusive, length) }
             assertFalse(window.overlaps(next))
             assertFalse(next.overlaps(window))
             assertTrue(window.overlaps(window))

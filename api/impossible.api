@@ -1834,7 +1834,7 @@ public final class io/liquidsoftware/safedomain/time/TimeWindow$Companion : io/l
 	public fun from (Larrow/core/raise/Raise;Lio/liquidsoftware/safedomain/time/TimeWindow$Input;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/safedomain/time/TimeWindow;
 	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;)Ljava/lang/Object;
 	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
-	public final fun starting-pAAfHa4 (Lkotlin/time/Instant;J)Lio/liquidsoftware/safedomain/time/TimeWindow;
+	public final fun starting-ionEicw (Larrow/core/raise/Raise;Lkotlin/time/Instant;J)Lio/liquidsoftware/safedomain/time/TimeWindow;
 }
 
 public abstract interface class io/liquidsoftware/safedomain/time/TimeWindow$Error : io/liquidsoftware/safedomain/ValidationError {
@@ -1843,6 +1843,14 @@ public abstract interface class io/liquidsoftware/safedomain/time/TimeWindow$Err
 
 public final class io/liquidsoftware/safedomain/time/TimeWindow$Error$DefaultImpls {
 	public static fun describe (Lio/liquidsoftware/safedomain/time/TimeWindow$Error;)Lio/liquidsoftware/safedomain/ErrorMessage;
+}
+
+public final class io/liquidsoftware/safedomain/time/TimeWindow$Error$EndOutOfRange : io/liquidsoftware/safedomain/time/TimeWindow$Error {
+	public static final field INSTANCE Lio/liquidsoftware/safedomain/time/TimeWindow$Error$EndOutOfRange;
+	public fun describe ()Lio/liquidsoftware/safedomain/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/liquidsoftware/safedomain/time/TimeWindow$Error$NotAfterStart : io/liquidsoftware/safedomain/time/TimeWindow$Error {

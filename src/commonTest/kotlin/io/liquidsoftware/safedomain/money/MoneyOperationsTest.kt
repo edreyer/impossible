@@ -115,5 +115,46 @@ class MoneyOperationsTest {
         assertEquals(Either.Right(0), calc { usd("1.00").compare(usd("1")) })
     }
 
+    @Test
+    fun `subtraction checks the result even when the subtrahend cannot be negated`() {
+        val min = usdMinor(Long.MIN_VALUE)
+        assertEquals(Either.Right(usdMinor(0)), calc { min.subtract(min) })
+        assertEquals(Either.Right(usdMinor(Long.MAX_VALUE)), calc { usdMinor(-1).subtract(min) })
+        assertEquals(Either.Left(Money.ArithmeticError.Overflow), calc { usdMinor(0).subtract(min) })
+    }
+
+    @Test
+    fun `tiny factors round in minor units even at maximum scale`() {
+        val factor = Decimal.of(1, Int.MAX_VALUE)
+        assertEquals(Either.Right(usdMinor(0)), calc { usdMinor(1).multiply(factor, RoundingMode.DOWN) })
+        assertEquals(Either.Right(usdMinor(-1)), calc { usdMinor(-1).multiply(factor, RoundingMode.FLOOR) })
+        assertEquals(
+            Either.Left(Money.ArithmeticError.RoundingRequired),
+            calc { usdMinor(1).multiply(factor, RoundingMode.UNNECESSARY) },
+        )
+    }
+
+    @Test
+    fun `extreme magnitudes report overflow rather than rounding`() {
+        val tiny = Decimal.of(1, Int.MAX_VALUE)
+        val huge = Decimal.of(1, Int.MIN_VALUE)
+        val zero = usdMinor(0)
+        assertEquals(Either.Right(zero), calc { zero.divide(tiny, RoundingMode.DOWN) })
+        assertEquals(Either.Right(zero), calc { zero.multiply(huge, RoundingMode.DOWN) })
+        assertEquals(Either.Left(Money.ArithmeticError.Overflow), calc { usdMinor(1).divide(tiny, RoundingMode.DOWN) })
+        assertEquals(
+            Either.Left(Money.ArithmeticError.Overflow),
+            calc { usdMinor(1).multiply(huge, RoundingMode.DOWN) },
+        )
+        assertEquals(Either.Left(Money.Error.OutOfRange(huge)), either<Money.Error, Money> { Money.of(huge, usd) })
+    }
+
+    @Test
+    fun `tiny percentages round without overflowing the ratio scale`() {
+        val percent = Percentage.fromTrusted(Decimal.of(1, Int.MAX_VALUE))
+        assertEquals(Either.Right(usdMinor(1)), calc { usdMinor(1).multiply(percent, RoundingMode.UP) })
+        assertEquals(Either.Right(usdMinor(0)), calc { usdMinor(1).multiply(percent, RoundingMode.HALF_UP) })
+    }
+
     private inline fun <A> calc(block: Raise<Money.ArithmeticError>.() -> A): Either<Money.ArithmeticError, A> = either(block)
 }

@@ -87,13 +87,21 @@ public class Decimal private constructor(
         if (sign != other.sign) return sign.compareTo(other.sign)
         if (sign == 0) return 0
         val magnitude = adjustedExponent.compareTo(other.adjustedExponent).takeIf { it != 0 }
-            ?: run {
-                // Equal leading exponents bound the scale difference by the digit counts.
-                val left = if (scale < other.scale) upscale(other.scale) else unscaled
-                val right = if (other.scale < scale) other.upscale(scale) else other.unscaled
-                left.abs().compareTo(right.abs())
-            }
+            ?: compareSignificands(other)
         return sign * magnitude
+    }
+
+    // Equal leading exponents align the first digits. Compare with implicit trailing
+    // zeros so even very different scales need no arithmetic expansion.
+    private fun compareSignificands(other: Decimal): Int {
+        val left = unscaledDigits
+        val right = other.unscaledDigits
+        for (index in 0 until maxOf(left.length, right.length)) {
+            val a = left.getOrNull(index) ?: '0'
+            val b = right.getOrNull(index) ?: '0'
+            if (a != b) return if (a < b) -1 else 1
+        }
+        return 0
     }
 
     override fun equals(other: Any?): Boolean =

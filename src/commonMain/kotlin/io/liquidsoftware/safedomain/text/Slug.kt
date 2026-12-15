@@ -23,11 +23,22 @@ public value class Slug private constructor(public val value: String) {
     }
 
     public companion object : ValueFactory<String, Error, Slug> {
-        private val syntax = Regex("[a-z0-9]+(?:-[a-z0-9]+)*")
+        // A repeated regex group consumes stack per separator on the JVM.
+        private fun isValid(value: String): Boolean {
+            var needsGroup = true
+            for (char in value) {
+                when {
+                    char in 'a'..'z' || char in '0'..'9' -> needsGroup = false
+                    char == '-' && !needsGroup -> needsGroup = true
+                    else -> return false
+                }
+            }
+            return !needsGroup
+        }
 
         context(raise: Raise<Error>)
         override fun from(value: String): Slug {
-            raise.ensure(syntax.matches(value)) { Error.InvalidFormat(value) }
+            raise.ensure(isValid(value)) { Error.InvalidFormat(value) }
             return Slug(value)
         }
     }

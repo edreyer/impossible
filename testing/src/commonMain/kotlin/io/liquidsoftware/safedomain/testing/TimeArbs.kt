@@ -58,12 +58,12 @@ public fun TimeWindow.Companion.arb(
     maxDuration: Duration = 365.days,
 ): Arb<TimeWindow> {
     val durations = PositiveDuration.arb(maxDuration)
-    return arbitrary { TimeWindow.starting(starts.bind(), durations.bind()) }
+    return arbitrary { valid { TimeWindow.starting(starts.bind(), durations.bind()) } }
 }
 
 private val zoneIds: List<String> by lazy {
     // Validating UTC first loads the time zone database on platforms that bundle it.
-    TimeZoneId.fromTrusted("UTC")
+    val _ = TimeZoneId.fromTrusted("UTC")
     (TimeZone.availableZoneIds + "UTC").filter { accepts { TimeZoneId.from(it) } }.sorted()
 }
 

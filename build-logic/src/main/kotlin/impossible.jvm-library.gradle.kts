@@ -2,6 +2,8 @@
 // such as a framework adapter. Shares its values with impossible.kotlin-library through
 // ImpossibleBuild. A module applies this plugin, sets its description and adds its dependencies.
 
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.ReturnValueCheckerMode
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
@@ -22,6 +24,14 @@ kotlin {
   abiValidation()
   // Compiling and testing with JDK 17 emits Java 17 bytecode and runs the tests on that floor.
   jvmToolchain(ImpossibleBuild.JVM_TOOLCHAIN)
+  // Every operation returns a new value, so a dropped result is a bug. Full mode marks the
+  // library's functions as must-use in its metadata: consumers on Kotlin 2.5 or later get a
+  // warning when they ignore one (2.4 consumers see no change). Tests call factories inside
+  // assertFails and similar, so they keep the default checks.
+  @OptIn(ExperimentalKotlinGradlePluginApi::class)
+  returnValueCheckerMode = ReturnValueCheckerMode.Full
+  @OptIn(ExperimentalKotlinGradlePluginApi::class)
+  returnValueCheckerModeForTests = ReturnValueCheckerMode.Check
 }
 
 java {

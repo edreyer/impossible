@@ -131,7 +131,7 @@ class ErrorLawsTest {
         "negative_money.non_negative",
         "date_range.end_before_start",
         "date.not_past", "date.not_future",
-        "time_window.not_after_start",
+        "time_window.not_after_start", "time_window.end_out_of_range",
         "positive_duration.non_positive", "positive_duration.infinite",
         "time_zone.unknown",
         "domain_name.invalid_format",

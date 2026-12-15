@@ -272,7 +272,7 @@ private class FixedClock(private val instant: Instant) : Clock {
     override fun now(): Instant = instant
 }
 
-/** [TimeWindow.Error.NotAfterStart] for windows ending at or up to [maxDuration] before their start. */
+/** Reversed or empty windows, and durations extending beyond the last instant. */
 public fun TimeWindow.Companion.errorArb(
     starts: Arb<Instant> = Arb.kotlinInstant(DEFAULT_INSTANTS),
     maxDuration: Duration = 365.days,
@@ -281,10 +281,13 @@ public fun TimeWindow.Companion.errorArb(
         "maxDuration must be positive and finite: $maxDuration"
     }
     val gaps = Arb.long(0..maxDuration.inWholeNanoseconds)
-    return arbitrary {
+    val invalidEnd = arbitrary {
         val start = starts.bind()
         rejected { TimeWindow.from(TimeWindow.Input(start, start - gaps.bind().nanoseconds)) }
     }
+    val last = Instant.fromEpochSeconds(Long.MAX_VALUE)
+    val tick = PositiveDuration.fromTrusted(1.nanoseconds)
+    return Arb.choice(invalidEnd, Arb.constant(rejected { TimeWindow.starting(last, tick) }))
 }
 
 /** [PositiveDuration.Error.NonPositive] for zero and negative durations, and [PositiveDuration.Error.Infinite]. */
