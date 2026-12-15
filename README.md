@@ -1126,6 +1126,10 @@ string. Unknown fields in the object forms (money, ranges, points) follow the ma
 `FAIL_ON_UNKNOWN_PROPERTIES` setting, which Jackson 3 turns off by default.
 
 - `Secret` is read but never written.
+- Jackson rejects null elements in `UniqueList` and `BoundedList`, even for nullable
+  element types. The JVM erases that distinction. The failure carries
+  `RequiredError.Missing` and the element pointer (for example `/tags/0`). If nulls
+  have meaning, decode a plain nullable-element list and validate it explicitly.
 - `BoundedInt` and `BoundedList` need bounds: declare `class RatingDeserializer :
   BoundedIntDeserializer(1..5)` (or a `BoundedListDeserializer` subclass) and name it
   with `@JsonDeserialize(using = ...)`.
