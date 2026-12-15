@@ -8,7 +8,6 @@ import io.liquidsoftware.safedomain.ValidationError
 import io.liquidsoftware.safedomain.ValueFactory
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 
 /** A closed range with [start] <= [endInclusive]. Both endpoints are included. */
@@ -26,7 +25,7 @@ public class DateRange private constructor(public val start: LocalDate, public v
     public fun overlaps(other: DateRange): Boolean = start <= other.endInclusive && other.start <= endInclusive
 
     /** The number of dates in the range, counting both endpoints; at least 1. */
-    public val days: Long get() = start.daysUntil(endInclusive).toLong() + 1
+    public val days: Long get() = endInclusive.toEpochDays() - start.toEpochDays() + 1
 
     /** Every date from [start] to [endInclusive], in order. */
     public fun dates(): Sequence<LocalDate> =
