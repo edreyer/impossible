@@ -78,7 +78,10 @@ public class Money private constructor(public val minor: Long, public val curren
     context(raise: Raise<ArithmeticError>)
     public fun subtract(other: Money): Money {
         requireSameCurrency(other)
-        return add(other.negate())
+        val difference = minor - other.minor
+        // Opposite signs overflow exactly when the result changes the minuend's sign.
+        raise.ensure(((minor xor other.minor) and (minor xor difference)) >= 0) { ArithmeticError.Overflow }
+        return Money(difference, currency, scale)
     }
 
     /** The same amount with the opposite sign. */
@@ -94,22 +97,34 @@ public class Money private constructor(public val minor: Long, public val curren
     /** Unit price times quantity, exactly. */
     context(raise: Raise<ArithmeticError>)
     public fun multiply(quantity: PositiveInt): Money =
-        fromDecimal(amount * Decimal.of(quantity.value.toLong()), RoundingMode.UNNECESSARY)
+        multiply(Decimal.of(quantity.value.toLong()), RoundingMode.UNNECESSARY)
 
     /** This amount times [factor], rounded to minor units with [roundingMode]. */
     context(raise: Raise<ArithmeticError>)
     public fun multiply(factor: Decimal, roundingMode: RoundingMode): Money =
-        fromDecimal(amount * factor, roundingMode)
+        calculate {
+            // Multiplying minor units keeps the factor's scale, even at Int.MAX_VALUE.
+            val product = Decimal.of(minor) * factor
+            raise.ensure(!product.wouldOverflowOnExpansion(0)) { ArithmeticError.Overflow }
+            product.setScale(0, roundingMode)
+        }
 
     /** The given share of this amount, rounded to minor units: 10% of USD 50.00 is USD 5.00. */
     context(raise: Raise<ArithmeticError>)
     public fun multiply(percentage: Percentage, roundingMode: RoundingMode): Money =
-        fromDecimal(amount * percentage.ratio, roundingMode)
+        calculate {
+            // Rounding to hundreds gives the rounded minor-unit count as the unscaled integer.
+            (Decimal.of(minor) * percentage.value).setScale(PERCENT_PRODUCT_SCALE, roundingMode)
+        }
 
     context(raise: Raise<ArithmeticError>)
     public fun divide(divisor: Decimal, roundingMode: RoundingMode): Money {
         raise.ensure(divisor.sign != 0) { ArithmeticError.DivisionByZero }
-        return calculate { amount.divide(divisor, scale, roundingMode) }
+        // Even a single minor unit divided by less than 10^-19 cannot fit in a Long.
+        raise.ensure(minor == 0L || divisor.scale.toLong() - divisor.precision < MAX_MINOR_DIGITS) {
+            ArithmeticError.Overflow
+        }
+        return calculate { Decimal.of(minor).divide(divisor, 0, roundingMode) }
     }
 
     /**
@@ -155,11 +170,7 @@ public class Money private constructor(public val minor: Long, public val curren
         raise.ensure(currency == other.currency) { ArithmeticError.CurrencyMismatch(currency, other.currency) }
     }
 
-    context(raise: Raise<ArithmeticError>)
-    private fun fromDecimal(value: Decimal, roundingMode: RoundingMode): Money =
-        calculate { value.setScale(scale, roundingMode) }
-
-    /** Runs [operation], which must return a value at this currency's scale. */
+    /** The unscaled integer returned by [operation] is a count of minor units. */
     context(raise: Raise<ArithmeticError>)
     private inline fun calculate(operation: () -> Decimal): Money {
         val result = try {
@@ -178,6 +189,13 @@ public class Money private constructor(public val minor: Long, public val curren
     override fun toString(): String = "Money(amount=${amount.toPlainString()}, currency=${currency.code})"
 
     public companion object : ValueFactory<Input, Error, Money> {
+        private const val MAX_MINOR_DIGITS = 19
+        private const val PERCENT_PRODUCT_SCALE = -2
+
+        // Detect definite overflow before asking Decimal to expand a very large power of ten.
+        private fun Decimal.wouldOverflowOnExpansion(targetScale: Int): Boolean =
+            sign != 0 && targetScale.toLong() - scale >= MAX_MINOR_DIGITS
+
         /** Validates the currency, then requires the amount to be exact in its minor units. */
         context(raise: Raise<Error>)
         override fun from(value: Input): Money =
@@ -202,6 +220,7 @@ public class Money private constructor(public val minor: Long, public val curren
         context(raise: Raise<Error>)
         public fun of(amount: Decimal, currency: Currency): Money {
             val scale = minorUnitsOf(currency)
+            raise.ensure(!amount.wouldOverflowOnExpansion(scale)) { Error.OutOfRange(amount) }
             val exact = try {
                 amount.setScale(scale, RoundingMode.UNNECESSARY)
             } catch (_: ArithmeticException) {
