@@ -130,7 +130,7 @@ public class HttpUrl private constructor(
         }
 
         private val schemePattern = Regex("[A-Za-z][A-Za-z0-9+.-]*")
-        private val dottedQuadPattern = Regex("[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+")
+        private val dottedQuadPattern = Regex("""[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+""")
         private val labelPattern = Regex("[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?")
         private val hexGroupPattern = Regex("[0-9A-Fa-f]{1,4}")
 
