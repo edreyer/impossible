@@ -854,6 +854,12 @@ final class io.liquidsoftware.safedomain.time/TimeWindow { // io.liquidsoftware.
             final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain.time/TimeWindow.Error.NotAfterStart.hashCode|hashCode(){}[0]
             final fun toString(): kotlin/String // io.liquidsoftware.safedomain.time/TimeWindow.Error.NotAfterStart.toString|toString(){}[0]
         }
+
+        final object EndOutOfRange : io.liquidsoftware.safedomain.time/TimeWindow.Error { // io.liquidsoftware.safedomain.time/TimeWindow.Error.EndOutOfRange|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.safedomain.time/TimeWindow.Error.EndOutOfRange.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain.time/TimeWindow.Error.EndOutOfRange.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.liquidsoftware.safedomain.time/TimeWindow.Error.EndOutOfRange.toString|toString(){}[0]
+        }
     }
 
     final class Input { // io.liquidsoftware.safedomain.time/TimeWindow.Input|null[0]
@@ -874,7 +880,7 @@ final class io.liquidsoftware.safedomain.time/TimeWindow { // io.liquidsoftware.
 
     final object Companion : io.liquidsoftware.safedomain/ValueFactory<io.liquidsoftware.safedomain.time/TimeWindow.Input, io.liquidsoftware.safedomain.time/TimeWindow.Error, io.liquidsoftware.safedomain.time/TimeWindow> { // io.liquidsoftware.safedomain.time/TimeWindow.Companion|null[0]
         final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.time/TimeWindow.Error>)).from(io.liquidsoftware.safedomain.time/TimeWindow.Input): io.liquidsoftware.safedomain.time/TimeWindow // io.liquidsoftware.safedomain.time/TimeWindow.Companion.from|from(arrow.core.raise.Raise<io.liquidsoftware.safedomain.time.TimeWindow.Error>)(io.liquidsoftware.safedomain.time.TimeWindow.Input){}[0]
-        final fun starting(kotlin.time/Instant, io.liquidsoftware.safedomain.time/PositiveDuration): io.liquidsoftware.safedomain.time/TimeWindow // io.liquidsoftware.safedomain.time/TimeWindow.Companion.starting|starting(kotlin.time.Instant;io.liquidsoftware.safedomain.time.PositiveDuration){}[0]
+        final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.time/TimeWindow.Error>)).starting(kotlin.time/Instant, io.liquidsoftware.safedomain.time/PositiveDuration): io.liquidsoftware.safedomain.time/TimeWindow // io.liquidsoftware.safedomain.time/TimeWindow.Companion.starting|starting(arrow.core.raise.Raise<io.liquidsoftware.safedomain.time.TimeWindow.Error>)(kotlin.time.Instant;io.liquidsoftware.safedomain.time.PositiveDuration){}[0]
     }
 }
 

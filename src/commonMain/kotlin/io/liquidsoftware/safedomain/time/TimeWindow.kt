@@ -20,6 +20,9 @@ public class TimeWindow private constructor(public val start: Instant, public va
     public sealed interface Error : ValidationError {
         override fun describe(): ErrorMessage = ErrorMessages.describe(this)
 
+        /** The requested duration would extend past the last representable instant. */
+        public data object EndOutOfRange : Error
+
         public data class NotAfterStart(val start: Instant, val endExclusive: Instant) : Error
     }
 
@@ -44,8 +47,13 @@ public class TimeWindow private constructor(public val start: Instant, public va
             return TimeWindow(value.start, value.endExclusive)
         }
 
-        /** A window of [duration] starting at [start]. */
-        public fun starting(start: Instant, duration: PositiveDuration): TimeWindow =
-            TimeWindow(start, start + duration.value)
+        /** Raises [Error.EndOutOfRange] if the full [duration] cannot fit after [start]. */
+        context(raise: Raise<Error>)
+        public fun starting(start: Instant, duration: PositiveDuration): TimeWindow {
+            val end = start + duration.value
+            // Instant addition saturates. Even a strictly later end may truncate the window.
+            raise.ensure(end - duration.value == start) { Error.EndOutOfRange }
+            return from(Input(start, end))
+        }
     }
 }

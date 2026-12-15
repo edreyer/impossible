@@ -8,6 +8,13 @@ version may change the public API.
 
 ## [Unreleased]
 
+### Breaking changes
+
+- `TimeWindow.starting` requires `Raise<TimeWindow.Error>`. Recompile callers and
+  provide the context or wrap the call in `either { ... }`. Handle the new
+  `EndOutOfRange` case in exhaustive matches. A duration extending beyond the last
+  instant now fails with `time_window.end_out_of_range` instead of shortening the window.
+
 ### Added
 
 - `safeDomainSerializersModule` registers `TypedId`, so `@Contextual val id: TypedId<Order>`
