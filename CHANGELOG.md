@@ -8,6 +8,8 @@ version may change the public API.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
 ### Breaking changes
 
 - `TimeWindow.starting` requires `Raise<TimeWindow.Error>`. Recompile callers and
@@ -29,10 +31,21 @@ version may change the public API.
 - Jackson now rejects null elements in `UniqueList` and `BoundedList`, including
   lists declared with nullable elements. The failure identifies the missing index.
 - Built with Kotlin 2.5.0 (was 2.4.21). Consumers still need Kotlin 2.4 or later.
+- Dependencies: Arrow 2.3.0.1 (was 2.2.3), kotlinx-serialization 1.13.0 (was 1.11.0),
+  bignum 0.4.0 (was 0.3.10) and, in `impossible-jackson`, Jackson 3.3.0 (was 3.2.4).
 
 ### Fixed
 
 - Malformed input to the kotlinx `DecimalSerializer` no longer appears in decoding errors.
+- `Money.subtract`, `multiply` and `divide` stay exact at the edges of the `Long` range.
+  Subtracting `Long.MIN_VALUE` minor units no longer fails when the result fits, tiny
+  factors and percentages round correctly, and results too large for a `Long` raise
+  `ArithmeticError.Overflow` instead of being rounded.
+- `Decimal.compareTo` compares values with very different scales without expanding them.
+- `DateRange.days` no longer saturates at `Int.MAX_VALUE` for very long ranges.
+- `Slug` validates very long slugs without a stack overflow on the JVM.
+- `HttpUrl` rejects IPv6 hosts with an embedded IPv4 address before `::` compression,
+  such as `[1.2.3.4::]`.
 
 ## [0.2.0] - 2026-10-28
 
