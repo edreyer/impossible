@@ -495,7 +495,8 @@ programmer-supplied values only, never untrusted input. Common constants are pro
 Exact decimals use the library's own `Decimal`, which works the same on every
 platform. It stores an arbitrary-precision unscaled integer and an `Int` scale,
 and mirrors `java.math.BigDecimal`: `Decimal.parse("12.30")` keeps scale 2,
-`equals` includes scale while `compareTo` is numeric, and `toString` matches
+`equals` includes scale while `compareTo` is numeric even beyond the arithmetic
+expansion limit, and `toString` matches
 `BigDecimal.toString()`. `+`, `-`, `*` and unary minus are exact; `divide` and
 `setScale` take an explicit `RoundingMode` with the JDK's eight modes. Operations
 throw `ArithmeticException` when the scale leaves the `Int` range, when
