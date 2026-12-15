@@ -47,8 +47,10 @@ object Invoices : Table("invoices") {
     val totalCurrency = char("total_currency", 3)
 }
 
-fun ResultRow.total(): Either<Currency.Error, Money> =
-    Currency.fromEither(this[Invoices.totalCurrency]).map { currency -> Money.ofMinor(this[Invoices.totalMinor], currency) }
+fun ResultRow.total(): Either<Money.Error, Money> = either {
+    val currency = Currency.from(this@total[Invoices.totalCurrency], Money.Error::InvalidCurrency)
+    Money.ofMinor(this@total[Invoices.totalMinor], currency)
+}
 
 fun InsertStatement<*>.total(money: Money) {
     this[Invoices.totalMinor] = money.minor
@@ -56,8 +58,9 @@ fun InsertStatement<*>.total(money: Money) {
 }
 ```
 
-A repository can then decide what a corrupt row means for it: skip and report it, or
-fail the request.
+An unknown code raises `Money.Error.InvalidCurrency`. A known code without minor units
+such as `XAU` raises `Money.Error.NoMinorUnits`. A repository can then decide whether to skip
+and report a corrupt row or fail the request.
 
 ## JPA: attribute converters
 
@@ -73,5 +76,5 @@ class EmailConverter : AttributeConverter<Email, String> {
 ```
 
 For `Money`, keep the two columns in an `@Embeddable` of plain fields and expose the
-validated value through a method that calls `Currency.fromEither` and `Money.ofMinor`, as
+validated value through a method that calls `Currency.from` and `Money.ofMinor`, as
 in the Exposed example: a converter maps one column, and `Money` needs two.
