@@ -16,6 +16,8 @@ version may change the public API.
 
 ### Changed
 
+- Jackson now rejects null elements in `UniqueList` and `BoundedList`, including
+  lists declared with nullable elements. The failure identifies the missing index.
 - Built with Kotlin 2.5.0 (was 2.4.21). Consumers still need Kotlin 2.4 or later.
 
 ## [0.2.0] - 2026-10-28

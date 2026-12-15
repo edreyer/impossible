@@ -3,6 +3,7 @@ package io.liquidsoftware.safedomain.jackson
 import arrow.core.NonEmptyList
 import io.liquidsoftware.safedomain.ErrorMessage
 import io.liquidsoftware.safedomain.ErrorMessages
+import io.liquidsoftware.safedomain.RequiredError
 import io.liquidsoftware.safedomain.ValueFactory
 import io.liquidsoftware.safedomain.collections.BoundedList
 import io.liquidsoftware.safedomain.collections.UniqueList
@@ -309,7 +310,8 @@ public open class BoundedIntDeserializer(bounds: IntRange) : ValueDeserializer<B
 
 /**
  * Reads a [BoundedList] whose size is within [bounds], with elements of the property's
- * declared element type. Like [BoundedIntDeserializer], declare one subclass per use.
+ * declared element type. Null elements fail with [RequiredError.Missing].
+ * Like [BoundedIntDeserializer], declare one subclass per use.
  */
 public open class BoundedListDeserializer(private val bounds: IntRange) :
     ValueDeserializer<BoundedList<Any?>>() {
@@ -355,7 +357,16 @@ private fun elementType(ctxt: DeserializationContext, property: BeanProperty?): 
 private fun readList(element: JavaType?): Reader<List<Any?>> = { p, ctxt ->
     if (p.currentToken() != tools.jackson.core.JsonToken.START_ARRAY) mismatch(p, "Expected a JSON array")
     val type = ctxt.typeFactory.constructCollectionType(List::class.java, element ?: ctxt.constructType(Any::class.java))
-    ctxt.readValue(p, type)
+    val pointer = pointerOf(p)
+    val values: List<Any?> = ctxt.readValue(p, type)
+    // Jackson bypasses element deserializers for null and erases Kotlin nullability.
+    val missing = values.indexOf(null)
+    if (missing >= 0) {
+        val error = RequiredError.Missing
+        val name = type.contentType.rawClass.name
+        throw InvalidValueException(p, name, error, listOf(error.describe()), "$pointer/$missing")
+    }
+    values
 }
 
 private val readDecimal: Reader<Decimal> = { p, ctxt ->

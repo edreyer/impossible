@@ -1,6 +1,7 @@
 package io.liquidsoftware.safedomain.jackson
 
 import io.liquidsoftware.safedomain.ErrorMessage
+import io.liquidsoftware.safedomain.RequiredError
 import io.liquidsoftware.safedomain.ValueFactory
 import io.liquidsoftware.safedomain.collections.BoundedList
 import io.liquidsoftware.safedomain.collections.UniqueList
@@ -175,5 +176,23 @@ class JacksonModuleTest {
             kotlinMapper.readValue<Signup>("""{"email":"nope","seats":2,"name":"Ann"}""")
         }
         assertEquals("/email", failure.pointer)
+    }
+
+    @Test
+    fun `unique lists report a missing element at its index`() {
+        val type = object : TypeReference<UniqueList<PositiveInt>>() {}
+        val failure = assertFailsWith<InvalidValueException> { mapper.readValue("[1,null]", type) }
+        assertEquals(RequiredError.Missing, failure.error)
+        assertEquals("/1", failure.pointer)
+        assertEquals(listOf("required.missing"), failure.messages.map { it.code })
+    }
+
+    @Test
+    fun `bounded lists report a missing element below the property`() {
+        val failure = assertFailsWith<InvalidValueException> {
+            mapper.readValue("""{"tags":[null]}""", Review::class.java)
+        }
+        assertEquals(RequiredError.Missing, failure.error)
+        assertEquals("/tags/0", failure.pointer)
     }
 }
