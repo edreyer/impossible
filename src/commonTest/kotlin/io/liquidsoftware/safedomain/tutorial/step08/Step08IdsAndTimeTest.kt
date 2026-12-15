@@ -19,6 +19,7 @@ import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
@@ -65,7 +66,9 @@ class Promotion private constructor(val id: PromotionId, val announce: LocalDate
 
 val slotLength: PositiveDuration = PositiveDuration.fromTrusted(2.hours)
 
-fun deliverySlot(start: Instant): TimeWindow = TimeWindow.starting(start, slotLength)
+fun deliverySlot(start: Instant): Either<TimeWindow.Error, TimeWindow> = either {
+    TimeWindow.starting(start, slotLength)
+}
 
 class Step08IdsAndTimeTest {
     private val clock = object : Clock {
@@ -119,8 +122,8 @@ class Step08IdsAndTimeTest {
 
     @Test
     fun `adjacent delivery slots never overlap`() {
-        val morning = deliverySlot(Instant.parse("2026-10-06T08:00:00Z"))
-        val midday = deliverySlot(Instant.parse("2026-10-06T10:00:00Z"))
+        val morning = assertIs<Either.Right<TimeWindow>>(deliverySlot(Instant.parse("2026-10-06T08:00:00Z"))).value
+        val midday = assertIs<Either.Right<TimeWindow>>(deliverySlot(Instant.parse("2026-10-06T10:00:00Z"))).value
         assertFalse(morning.overlaps(midday))
         assertTrue(Instant.parse("2026-10-06T09:59:59Z") in morning)
         assertFalse(Instant.parse("2026-10-06T10:00:00Z") in morning)

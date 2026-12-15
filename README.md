@@ -142,7 +142,7 @@ package holds the construction contract shared by every type.
 | `DateChecks.past()`, `future()` | `LocalDate` strictly before or after today from a context `Clock` | `DateChecks.Error` (`NotPast`, `NotFuture`) |
 | `DateRange` | Inclusive endpoints with `start <= endInclusive` | `DateRange.Error.EndBeforeStart(...)` |
 | `EffectivePeriod` | Open-ended from a date, or a bounded `DateRange` | none: built from valid parts |
-| `TimeWindow` | Half-open instants with `start < endExclusive` | `TimeWindow.Error.NotAfterStart(...)` |
+| `TimeWindow` | Half-open instants with `start < endExclusive` | `TimeWindow.Error.NotAfterStart(...)`, `EndOutOfRange` |
 | `PositiveDuration` | Finite `Duration` `> 0` | `PositiveDuration.Error` (`NonPositive`, `Infinite`) |
 | `TimeZoneId` | IANA region id or `UTC`, resolved by the platform's time zone database | `TimeZoneId.Error.UnknownZone(value)` |
 | `Currency` | ISO 4217 code from the bundled code list | `Currency.Error.UnsupportedCode(value)` |
@@ -691,6 +691,11 @@ is an explicit state rather than a nullable end.
 `endExclusive` exclusive, and is never empty. Adjacent windows do not overlap, so
 bookings ending and starting at 10:00 do not collide. It supplies `contains`,
 `overlaps`, `duration`, and `TimeWindow.starting(start, duration)`.
+Starting a window now requires a `Raise<TimeWindow.Error>` context. If the full
+duration extends past the last representable instant, it raises
+`TimeWindow.Error.EndOutOfRange` (`time_window.end_out_of_range`). Ending exactly
+at that instant is valid. Callers outside a `Raise` scope can use
+`either { TimeWindow.starting(start, duration) }` and handle either outcome.
 `PositiveDuration` is a finite `Duration` greater than zero, for timeouts and slot
 lengths.
 

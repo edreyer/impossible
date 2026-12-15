@@ -263,6 +263,10 @@ public object ErrorMessages {
     }
 
     public fun describe(error: TimeWindow.Error): ErrorMessage = when (error) {
+        TimeWindow.Error.EndOutOfRange -> ErrorMessage(
+            "time_window.end_out_of_range",
+            "Choose an earlier start or a shorter duration.",
+        )
         is TimeWindow.Error.NotAfterStart -> ErrorMessage(
             "time_window.not_after_start",
             "The end time must be after the start time.",

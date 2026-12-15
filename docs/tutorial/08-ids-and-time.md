@@ -104,8 +104,13 @@ Delivery slots are spans of time, not dates. `TimeWindow` is a half-open interva
 ```kotlin
 val slotLength: PositiveDuration = PositiveDuration.fromTrusted(2.hours)
 
-fun deliverySlot(start: Instant): TimeWindow = TimeWindow.starting(start, slotLength)
+fun deliverySlot(start: Instant): Either<TimeWindow.Error, TimeWindow> = either {
+    TimeWindow.starting(start, slotLength)
+}
 ```
+
+If the slot would extend past the last possible instant, the result is
+`Either.Left(TimeWindow.Error.EndOutOfRange)`.
 
 Because the end is excluded, the 08:00 to 10:00 slot and the 10:00 to 12:00 slot don't
 overlap: 09:59:59 is in the first and 10:00 is not.
