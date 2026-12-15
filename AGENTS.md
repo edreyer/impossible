@@ -170,6 +170,15 @@ their domain names, policies, authorization decisions, and workflows.
   compiled API with each module's committed `api/` dumps. Run
   `./gradlew updateKotlinAbi` only for an intended change, commit the dumps with
   it, and never remove or change a published declaration without saying so.
+- To add an optional parameter to a published function or constructor, annotate it
+  `@IntroducedAt("<next version>")` so the compiler keeps the old signature as a
+  hidden overload and callers compiled against the earlier release still link.
+- The library is built with the return value checker in full mode: every result is
+  must-use. Mark a function `@IgnorableReturnValue` only when dropping its result is
+  normal; inside the library, write `val _ = call()` where a result is deliberately
+  unused. Keep the consumer minimum at Kotlin 2.4: do not require experimental
+  language flags (full value classes, companion blocks), which would mark every
+  class pre-release for consumers.
 - Run `./gradlew detekt koverVerify` before pushing; CI runs both on every pull
   request. Fix findings rather than suppressing them. When a rule truly does not
   fit, change it in `config/detekt/detekt.yml` with a comment saying why, or

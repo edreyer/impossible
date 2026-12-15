@@ -20,6 +20,9 @@ version may change the public API.
 - `safeDomainSerializersModule` registers `TypedId`, so `@Contextual val id: TypedId<Order>`
   works for consumers on Kotlin 2.5. Kotlin 2.4's serialization plugin still crashes on it;
   keep `@Serializable(with = TypedIdSerializer::class)` there.
+- Consumers on Kotlin 2.5 or later get a warning when they ignore a result of the
+  library, such as `total.add(shipping)` on its own line. The library is built with the
+  return value checker in full mode; Kotlin 2.4 consumers see no change.
 
 ### Changed
 

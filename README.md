@@ -65,7 +65,8 @@ a translation needs. The rejected email address never appears in it.
 
 ### Is it for you
 
-- Kotlin 2.4 or later: the API uses context parameters.
+- Kotlin 2.4 or later: the API uses context parameters. Kotlin 2.5 adds
+  [a few extras](#kotlin-25-extras).
 - Arrow 2 on the classpath, as an API dependency. You need only `Raise`, `either` and
   `NonEmptyList`; the tutorial introduces them.
 - JSON through kotlinx.serialization (`impossible-serialization`) or Jackson 3
@@ -244,6 +245,29 @@ fun acceptQuantity(raw: Int): QuantityOutcome {
 The types deliberately do not share a universal error hierarchy. When an
 application combines different types, it should map their failures into its
 own meaningful error or outcome model.
+
+### Kotlin 2.5 extras
+
+The library needs Kotlin 2.4, but projects on Kotlin 2.5 or later get two more things:
+
+- **Warnings for dropped results.** Every operation returns a new value and leaves the
+  original unchanged, so ignoring a result is always a mistake. The library is built
+  with Kotlin's return value checker in full mode, so a 2.5 compiler warns at the call:
+
+  ```kotlin
+  total.add(shipping)   // warning: unused return value of 'add'
+  ```
+
+- **Name-based destructuring.** The types are not data classes (a generated `copy()`
+  would skip validation), so they have no `component1()`. Kotlin 2.5's
+  `(val name, ...)` syntax matches by property name instead, so it works with them, and
+  renaming a property is a compile error instead of a silent swap:
+
+  ```kotlin
+  (val start, val endInclusive) = stay        // DateRange
+  (val minor, val currency) = price           // Money
+  (val latitude, val longitude) = position    // GeoPoint
+  ```
 
 ## Composing types with mapped factories
 
