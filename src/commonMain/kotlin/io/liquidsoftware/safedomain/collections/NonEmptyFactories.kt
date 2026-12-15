@@ -76,7 +76,7 @@ public fun <A> NonEmptySet.Companion.distinctFactory(): ValueFactory<Iterable<A>
             val snapshot = value.immutableListSnapshot()
             raise.ensure(snapshot.isNotEmpty()) { nonEmptyListOf(DistinctError.Empty) }
             val firstIndices = HashMap<A, Int>()
-            raise.mapOrAccumulate(snapshot.withIndex()) { (index, element) ->
+            val _ = raise.mapOrAccumulate(snapshot.withIndex()) { (index, element) ->
                 val firstIndex = firstIndices.getOrPut(element) { index }
                 if (firstIndex != index) this.raise(DistinctError.Duplicate(firstIndex, index))
             }

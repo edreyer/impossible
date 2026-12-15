@@ -69,7 +69,7 @@ class SerializationLawsTest {
         checkAll(PropTestConfig(seed = 20_261_011L, iterations = 200), texts) { text ->
             val encoded = json.encodeToString(String.serializer(), text)
             try {
-                json.decodeFromString(serializer, encoded)
+                val _ = json.decodeFromString(serializer, encoded)
             } catch (_: InvalidValueException) {
             } catch (e: Throwable) {
                 fail("${serializer.descriptor.serialName} threw ${e::class.simpleName} instead of InvalidValueException")
@@ -142,7 +142,7 @@ class SerializationLawsTest {
     fun `a secret is never written`() = runTest {
         val secret = Secret.fromTrusted("hunter2")
         try {
-            json.encodeToString(SecretSerializer, secret)
+            val _ = json.encodeToString(SecretSerializer, secret)
             fail("a Secret was serialized")
         } catch (_: SerializationException) {
         }

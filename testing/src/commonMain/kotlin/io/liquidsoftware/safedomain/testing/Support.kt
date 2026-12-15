@@ -27,7 +27,7 @@ internal inline fun <Error, A> rejected(block: Raise<Error>.() -> A): Error =
  * Failures of [parse] for text drawn from [inputs], retrying the inputs it accepts. Fails
  * loudly when [inputs] keeps producing accepted text.
  */
-internal fun <Error : Any> rejections(inputs: Arb<String>, parse: Raise<Error>.(String) -> Unit): Arb<Error> =
+internal fun <Error : Any> rejections(inputs: Arb<String>, parse: Raise<Error>.(String) -> Any?): Arb<Error> =
     arbitrary {
         repeat(MAX_ATTEMPTS) {
             val text = inputs.bind()
@@ -69,7 +69,7 @@ internal fun uppercaseCodes(length: Int, accepts: (String) -> Boolean): List<Str
 }
 
 /** Whether [construct] succeeds for [value]. */
-internal inline fun <Error> accepts(construct: Raise<Error>.() -> Unit): Boolean = either(construct).isRight()
+internal inline fun <Error> accepts(construct: Raise<Error>.() -> Any?): Boolean = either(construct).isRight()
 
 /**
  * Arbitrary text for exercising parsers: mostly printable ASCII, mixed with whitespace

@@ -63,7 +63,7 @@ public fun TimeWindow.Companion.arb(
 
 private val zoneIds: List<String> by lazy {
     // Validating UTC first loads the time zone database on platforms that bundle it.
-    TimeZoneId.fromTrusted("UTC")
+    val _ = TimeZoneId.fromTrusted("UTC")
     (TimeZone.availableZoneIds + "UTC").filter { accepts { TimeZoneId.from(it) } }.sorted()
 }
 

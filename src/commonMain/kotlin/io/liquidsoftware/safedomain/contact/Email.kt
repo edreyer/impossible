@@ -60,7 +60,7 @@ public class Email private constructor(public val value: String) {
             val local = value.substring(0, at)
             val domain = value.substring(at + 1)
             raise.ensure(local.split('.').all(localAtom::matches)) { Error.InvalidFormat(value) }
-            DomainName.from(domain) { Error.InvalidFormat(value) }
+            val _ = DomainName.from(domain) { Error.InvalidFormat(value) }
             return Email(value)
         }
     }

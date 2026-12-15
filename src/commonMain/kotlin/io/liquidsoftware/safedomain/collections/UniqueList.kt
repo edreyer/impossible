@@ -53,7 +53,7 @@ public class UniqueList<A> private constructor(public val value: List<A>) : Iter
                 override fun from(value: Iterable<A>): UniqueList<A> {
                     val snapshot = value.immutableListSnapshot()
                     val firstIndices = HashMap<A, Int>()
-                    raise.mapOrAccumulate(snapshot.withIndex()) { (index, element) ->
+                    val _ = raise.mapOrAccumulate(snapshot.withIndex()) { (index, element) ->
                         val firstIndex = firstIndices.getOrPut(element) { index }
                         if (firstIndex != index) this.raise(Error.Duplicate(firstIndex, index))
                     }
