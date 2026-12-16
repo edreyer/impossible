@@ -20,6 +20,7 @@ import io.liquidsoftware.safedomain.money.NegativeMoney
 import io.liquidsoftware.safedomain.money.NonNegativeMoney
 import io.liquidsoftware.safedomain.money.PositiveMoney
 import io.liquidsoftware.safedomain.numeric.BoundedInt
+import io.liquidsoftware.safedomain.numeric.Decimal
 import io.liquidsoftware.safedomain.numeric.NegativeDecimal
 import io.liquidsoftware.safedomain.numeric.NegativeInt
 import io.liquidsoftware.safedomain.numeric.NegativeLong
@@ -63,6 +64,7 @@ class ErrorLawsTest {
         NegativeInt.errorArb().map(ErrorMessages::describe),
         PositiveLong.errorArb().map(ErrorMessages::describe),
         NegativeLong.errorArb().map(ErrorMessages::describe),
+        Decimal.errorArb().map(ErrorMessages::describe),
         PositiveDecimal.errorArb().map(ErrorMessages::describe),
         NegativeDecimal.errorArb().map(ErrorMessages::describe),
         NonNegativeDecimal.errorArb().map(ErrorMessages::describe),
@@ -116,6 +118,7 @@ class ErrorLawsTest {
         "typed_id.invalid_format",
         "positive_int.non_positive", "positive_int.overflow",
         "positive_long.non_positive", "positive_long.overflow",
+        "decimal.invalid_format",
         "positive_decimal.non_positive",
         "negative_int.non_negative", "negative_int.overflow",
         "negative_long.non_negative", "negative_long.overflow",
@@ -183,6 +186,7 @@ class ErrorLawsTest {
         agreement(NegativeInt.errorArb()) { ErrorMessages.describe(it) },
         agreement(PositiveLong.errorArb()) { ErrorMessages.describe(it) },
         agreement(NegativeLong.errorArb()) { ErrorMessages.describe(it) },
+        agreement(Decimal.errorArb()) { ErrorMessages.describe(it) },
         agreement(PositiveDecimal.errorArb()) { ErrorMessages.describe(it) },
         agreement(NegativeDecimal.errorArb()) { ErrorMessages.describe(it) },
         agreement(NonNegativeDecimal.errorArb()) { ErrorMessages.describe(it) },

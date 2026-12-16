@@ -1,7 +1,7 @@
 package io.liquidsoftware.safedomain
 
 /**
- * Implemented by every error this library raises, so a boundary that only needs to
+ * Implemented by every validation error, so a boundary that only needs to
  * describe failures can handle them without naming each type: the boundary-mode
  * `fieldAt` overloads record them as they are, and `toProblemDetails()` describes them
  * with [describe].

@@ -26,6 +26,7 @@ public final class io/liquidsoftware/safedomain/testing/ErrorArbsKt {
 	public static final fun errorArb (Lio/liquidsoftware/safedomain/money/NonNegativeMoney$Companion;)Lio/kotest/property/Arb;
 	public static final fun errorArb (Lio/liquidsoftware/safedomain/money/PositiveMoney$Companion;)Lio/kotest/property/Arb;
 	public static final fun errorArb (Lio/liquidsoftware/safedomain/numeric/BoundedInt$Companion;Lkotlin/ranges/IntRange;)Lio/kotest/property/Arb;
+	public static final fun errorArb (Lio/liquidsoftware/safedomain/numeric/Decimal$Companion;)Lio/kotest/property/Arb;
 	public static final fun errorArb (Lio/liquidsoftware/safedomain/numeric/NegativeDecimal$Companion;)Lio/kotest/property/Arb;
 	public static final fun errorArb (Lio/liquidsoftware/safedomain/numeric/NegativeInt$Companion;)Lio/kotest/property/Arb;
 	public static final fun errorArb (Lio/liquidsoftware/safedomain/numeric/NegativeLong$Companion;)Lio/kotest/property/Arb;

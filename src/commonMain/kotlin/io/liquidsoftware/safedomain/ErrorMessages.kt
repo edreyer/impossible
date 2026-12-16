@@ -16,6 +16,7 @@ import io.liquidsoftware.safedomain.money.NegativeMoney
 import io.liquidsoftware.safedomain.money.NonNegativeMoney
 import io.liquidsoftware.safedomain.money.PositiveMoney
 import io.liquidsoftware.safedomain.numeric.BoundedInt
+import io.liquidsoftware.safedomain.numeric.Decimal
 import io.liquidsoftware.safedomain.numeric.NegativeDecimal
 import io.liquidsoftware.safedomain.numeric.NegativeInt
 import io.liquidsoftware.safedomain.numeric.NegativeLong
@@ -49,7 +50,7 @@ import io.liquidsoftware.safedomain.web.IpAddress
 public data class ErrorMessage(val code: String, val text: String, val arguments: Map<String, String> = emptyMap())
 
 /**
- * Default English descriptions of every error this library defines, one overload per
+ * Default English descriptions of each validation error, one overload per
  * error type. Describe a composite's own errors by delegating to these:
  *
  * ```kotlin
@@ -141,6 +142,10 @@ public object ErrorMessages {
 
     public fun describe(error: PositiveLong.Error): ErrorMessage = when (error) {
         is PositiveLong.Error.NonPositive -> greaterThanZero("positive_long.non_positive")
+    }
+
+    public fun describe(error: Decimal.Error): ErrorMessage = when (error) {
+        Decimal.Error.InvalidFormat -> ErrorMessage("decimal.invalid_format", "The value is not a decimal number.")
     }
 
     public fun describe(error: PositiveDecimal.Error): ErrorMessage = when (error) {

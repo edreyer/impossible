@@ -66,7 +66,7 @@ class SerializersTest {
     fun `values are written in their plain wire form`() {
         val order = Order(
             PositiveInt.fromTrusted(3),
-            PositiveMoney.fromTrusted(Money.fromTrusted(Money.Input(Decimal.parse("12.30"), "EUR"))),
+            PositiveMoney.fromTrusted(Money.fromTrusted(Money.Input(Decimal.fromTrusted("12.30"), "EUR"))),
             BoundedInt.factory(1..5).fromTrusted(4),
         )
         val text = json.encodeToString(Order.serializer(), order)
@@ -79,7 +79,7 @@ class SerializersTest {
         val error = rejects<Signup>("""{"email":"not-an-email","password":"pw"}""")
         assertEquals("io.liquidsoftware.safedomain.contact.Email", error.serialName)
         assertEquals(listOf("email.invalid_format"), error.messages.map { it.code })
-        assertTrue(error.error is Email.Error)
+        assertTrue(error.errors.single() is Email.Error)
         assertEquals(
             listOf("positive_int.non_positive"),
             rejects<Order>("""{"quantity":0,"price":{"amount":"1","currency":"EUR"},"rating":1}""").messages.map {
@@ -133,7 +133,7 @@ class SerializersTest {
     fun `the contextual module covers fields marked Contextual`() {
         val text = """{"email":"a@example.com","total":{"amount":"-5.00","currency":"EUR"},"tags":["a","b"]}"""
         val value = json.decodeFromString(Profile.serializer(), text)
-        assertEquals(Money.fromTrusted(Money.Input(Decimal.parse("-5"), "EUR")), value.total)
+        assertEquals(Money.fromTrusted(Money.Input(Decimal.fromTrusted("-5"), "EUR")), value.total)
         assertEquals(text, json.encodeToString(Profile.serializer(), value))
         assertEquals(
             listOf("unique_list.duplicate"),
@@ -177,7 +177,7 @@ class SerializersTest {
 
     @Test
     fun `decimals keep every digit and their scale`() {
-        val big = Decimal.parse("12345678901234567890.120")
+        val big = Decimal.fromTrusted("12345678901234567890.120")
         assertEquals("\"12345678901234567890.120\"", json.encodeToString(DecimalSerializer, big))
         assertEquals(big, json.decodeFromString(DecimalSerializer, "\"12345678901234567890.120\""))
         assertEquals(

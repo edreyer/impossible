@@ -68,9 +68,7 @@ class ParserLawsTest {
             { it.toString() },
         ) { attempt { IpAddress.from(it) } },
         Parser("HttpUrl", HttpUrl.arb().map { it.value }, { it.value }) { attempt { HttpUrl.from(it) } },
-        Parser("Decimal", Decimal.arb().map { it.toString() }, { it.toString() }) { text ->
-            Decimal.parseOrNull(text)?.let { Either.Right(it) } ?: Either.Left(Unit)
-        },
+        Parser("Decimal", Decimal.arb().map { it.toString() }, { it.toString() }) { attempt { Decimal.parse(it) } },
         Parser("Money", Money.arb().map { "${it.amount.toPlainString()} ${it.currency.code}" }, {
             "${it.amount.toPlainString()} ${it.currency.code}"
         }) { text ->

@@ -73,8 +73,8 @@ class RoundTripLawsTest {
     @Test
     fun `decimal text round trips exactly including scale`() = runTest {
         forAll(Decimal.arb()) { decimal ->
-            assertEquals(decimal, Decimal.parse(decimal.toString()))
-            assertEquals(0, Decimal.parse(decimal.toPlainString()).compareTo(decimal))
+            assertRoundTrip(decimal, attempt { Decimal.parse(decimal.toString()) })
+            assertEquals(0, valid { Decimal.parse(decimal.toPlainString()) }.compareTo(decimal))
         }
     }
 

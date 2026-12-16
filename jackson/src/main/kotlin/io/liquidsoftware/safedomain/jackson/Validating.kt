@@ -1,8 +1,9 @@
 package io.liquidsoftware.safedomain.jackson
 
 import arrow.core.Either
+import arrow.core.NonEmptyList
 import arrow.core.raise.either
-import io.liquidsoftware.safedomain.ErrorMessage
+import io.liquidsoftware.safedomain.ValidationError
 import io.liquidsoftware.safedomain.ValueFactory
 import tools.jackson.core.JsonGenerator
 import tools.jackson.core.JsonParser
@@ -14,18 +15,18 @@ import tools.jackson.databind.ValueSerializer
 /**
  * A deserializer that reads [input] with Jackson's usual rules and runs it through this
  * factory, so invalid data never becomes a value. A failure throws
- * [InvalidValueException] carrying the typed error, described by [describe].
+ * [InvalidValueException] carrying the validation failures returned by [errors].
  *
  * Use it for your own refined types, next to [jacksonSerializer]:
- * `module.addDeserializer(Sku::class.java, Sku.asJacksonDeserializer("com.example.Sku", String::class.java, ::describe))`.
+ * `module.addDeserializer(Sku::class.java, Sku.asJacksonDeserializer("com.example.Sku", String::class.java) { nonEmptyListOf(it) })`.
  */
 public fun <Input, Error, Value> ValueFactory<Input, Error, Value>.asJacksonDeserializer(
     typeName: String,
     input: Class<Input>,
-    describe: (Error) -> List<ErrorMessage>,
+    errors: (Error) -> NonEmptyList<ValidationError>,
 ): ValueDeserializer<Value> = ValidatingDeserializer(typeName, this, { parser, context ->
     context.readValue(parser, input)
-}, describe)
+}, errors)
 
 /** A serializer that writes [render] of a value with whatever serializer Jackson has for the result. */
 public fun <Value, Output> jacksonSerializer(render: (Value) -> Output): ValueSerializer<Value> =
@@ -42,7 +43,7 @@ internal class ValidatingDeserializer<Input, Error, Value>(
     private val typeName: String,
     private val factory: ValueFactory<Input, Error, Value>,
     private val read: Reader<Input>,
-    private val describe: (Error) -> List<ErrorMessage>,
+    private val errors: (Error) -> NonEmptyList<ValidationError>,
 ) : ValueDeserializer<Value>() {
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): Value {
         // Take the pointer before reading: an object or array has already opened its own context.
@@ -50,7 +51,7 @@ internal class ValidatingDeserializer<Input, Error, Value>(
         val raw = read(p, ctxt)
         return when (val result = either { factory.from(raw) }) {
             is Either.Right -> result.value
-            is Either.Left -> throw InvalidValueException(p, typeName, result.value, describe(result.value), pointer)
+            is Either.Left -> throw InvalidValueException(p, typeName, errors(result.value), pointer)
         }
     }
 }

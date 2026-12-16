@@ -1,9 +1,8 @@
 package io.liquidsoftware.safedomain.jackson
 
-import arrow.core.NonEmptyList
-import io.liquidsoftware.safedomain.ErrorMessage
-import io.liquidsoftware.safedomain.ErrorMessages
+import arrow.core.nonEmptyListOf
 import io.liquidsoftware.safedomain.RequiredError
+import io.liquidsoftware.safedomain.ValidationError
 import io.liquidsoftware.safedomain.ValueFactory
 import io.liquidsoftware.safedomain.collections.BoundedList
 import io.liquidsoftware.safedomain.collections.UniqueList
@@ -86,122 +85,116 @@ public class ImpossibleModule : SimpleModule("impossible") {
         addSerializer(type, serializer)
     }
 
-    private fun <A : Any, Error> string(
+    private fun <A : Any, Error : ValidationError> string(
         type: Class<A>,
         name: String,
         factory: ValueFactory<String, Error, A>,
         render: (A) -> String,
-        describe: (Error) -> ErrorMessage,
-    ) = add(type, ValidatingDeserializer(name, factory, readString, one(describe)), writeString(render))
+    ) = add(type, ValidatingDeserializer(name, factory, readString, { nonEmptyListOf(it) }), writeString(render))
 
     private fun text() {
         string(NonBlankString::class.java, "$PACKAGE.text.NonBlankString", NonBlankString, {
             it.value
-        }, ErrorMessages::describe)
-        string(Slug::class.java, "$PACKAGE.text.Slug", Slug, { it.value }, ErrorMessages::describe)
+        })
+        string(Slug::class.java, "$PACKAGE.text.Slug", Slug, { it.value })
         add(
             Secret::class.java,
-            ValidatingDeserializer("$PACKAGE.text.Secret", Secret, readString, one(ErrorMessages::describe)),
+            ValidatingDeserializer("$PACKAGE.text.Secret", Secret, readString, { nonEmptyListOf(it) }),
             object : ValueSerializer<Secret>() {
                 override fun serialize(value: Secret, gen: JsonGenerator, serializers: SerializationContext): Unit =
                     throw DatabindException.from(gen, "A Secret is never serialized; map it to a safe form first")
             },
         )
-        string(Email::class.java, "$PACKAGE.contact.Email", Email, { it.value }, ErrorMessages::describe)
-        string(Phone::class.java, "$PACKAGE.contact.Phone", Phone, { it.value }, ErrorMessages::describe)
+        string(Email::class.java, "$PACKAGE.contact.Email", Email, { it.value })
+        string(Phone::class.java, "$PACKAGE.contact.Phone", Phone, { it.value })
         string(CountryCode::class.java, "$PACKAGE.locale.CountryCode", CountryCode, {
             it.value
-        }, ErrorMessages::describe)
+        })
         string(LanguageTag::class.java, "$PACKAGE.locale.LanguageTag", LanguageTag, {
             it.value
-        }, ErrorMessages::describe)
+        })
         @Suppress("UNCHECKED_CAST") // The tag is a compile-time phantom; every TypedId has the same runtime class.
         string(
             TypedId::class.java as Class<TypedId<Any?>>,
             "$PACKAGE.identity.TypedId",
             TypedId.factory<Any?>(),
             { it.value.toString() },
-            ErrorMessages::describe,
         )
     }
 
     private fun numbers() {
-        add(Decimal::class.java, DecimalDeserializer, writeString { it.toString() })
+        add(Decimal::class.java, decimalDeserializer, writeString { it.toString() })
         add(
             PositiveInt::class.java,
-            ValidatingDeserializer("$PACKAGE.numeric.PositiveInt", PositiveInt, readInt, one(ErrorMessages::describe)),
+            ValidatingDeserializer("$PACKAGE.numeric.PositiveInt", PositiveInt, readInt, { nonEmptyListOf(it) }),
             writeInt { it.value },
         )
         add(
             NegativeInt::class.java,
-            ValidatingDeserializer("$PACKAGE.numeric.NegativeInt", NegativeInt, readInt, one(ErrorMessages::describe)),
+            ValidatingDeserializer("$PACKAGE.numeric.NegativeInt", NegativeInt, readInt, { nonEmptyListOf(it) }),
             writeInt { it.value },
         )
         add(
             PositiveLong::class.java,
-            ValidatingDeserializer("$PACKAGE.numeric.PositiveLong", PositiveLong, readLong, one(ErrorMessages::describe)),
+            ValidatingDeserializer("$PACKAGE.numeric.PositiveLong", PositiveLong, readLong, { nonEmptyListOf(it) }),
             writeLong { it.value },
         )
         add(
             NegativeLong::class.java,
-            ValidatingDeserializer("$PACKAGE.numeric.NegativeLong", NegativeLong, readLong, one(ErrorMessages::describe)),
+            ValidatingDeserializer("$PACKAGE.numeric.NegativeLong", NegativeLong, readLong, { nonEmptyListOf(it) }),
             writeLong { it.value },
         )
         decimal(PositiveDecimal::class.java, "$PACKAGE.numeric.PositiveDecimal", PositiveDecimal, {
             it.value
-        }, ErrorMessages::describe)
+        })
         decimal(
             NonNegativeDecimal::class.java,
             "$PACKAGE.numeric.NonNegativeDecimal",
             NonNegativeDecimal,
             { it.value },
-            ErrorMessages::describe,
         )
         decimal(NegativeDecimal::class.java, "$PACKAGE.numeric.NegativeDecimal", NegativeDecimal, {
             it.value
-        }, ErrorMessages::describe)
+        })
         decimal(Percentage::class.java, "$PACKAGE.numeric.Percentage", Percentage, {
             it.value
-        }, ErrorMessages::describe)
+        })
         add(BoundedInt::class.java, null, writeInt { it.value })
     }
 
-    private fun <A : Any, Error> decimal(
+    private fun <A : Any, Error : ValidationError> decimal(
         type: Class<A>,
         name: String,
         factory: ValueFactory<Decimal, Error, A>,
         render: (A) -> Decimal,
-        describe: (Error) -> ErrorMessage,
     ) = add(
         type,
-        ValidatingDeserializer(name, factory, readDecimal, one(describe)),
+        ValidatingDeserializer(name, factory, readDecimal, { nonEmptyListOf(it) }),
         writeString {
             render(it).toString()
         },
     )
 
     private fun money() {
-        string(Currency::class.java, "$PACKAGE.money.Currency", Currency, { it.code }, ErrorMessages::describe)
+        string(Currency::class.java, "$PACKAGE.money.Currency", Currency, { it.code })
         add(
             Money::class.java,
-            ValidatingDeserializer("$PACKAGE.money.Money", Money.parser, readMoneyText) { errors ->
-                errors.map(ErrorMessages::describe)
-            },
+            moneyDeserializer,
             writeMoney { it },
         )
         add(
             PositiveMoney::class.java,
-            refinedMoney("$PACKAGE.money.PositiveMoney", PositiveMoney, ErrorMessages::describe),
+            refinedMoney("$PACKAGE.money.PositiveMoney", PositiveMoney),
             writeMoney { it.money },
         )
         add(
             NonNegativeMoney::class.java,
-            refinedMoney("$PACKAGE.money.NonNegativeMoney", NonNegativeMoney, ErrorMessages::describe),
+            refinedMoney("$PACKAGE.money.NonNegativeMoney", NonNegativeMoney),
             writeMoney { it.money },
         )
         add(
             NegativeMoney::class.java,
-            refinedMoney("$PACKAGE.money.NegativeMoney", NegativeMoney, ErrorMessages::describe),
+            refinedMoney("$PACKAGE.money.NegativeMoney", NegativeMoney),
             writeMoney { it.money },
         )
     }
@@ -215,7 +208,7 @@ public class ImpossibleModule : SimpleModule("impossible") {
                 readObject("start", "endInclusive") {
                     DateRange.Input(parsed("start", "date", LocalDate::parse), parsed("endInclusive", "date", LocalDate::parse))
                 },
-                one(ErrorMessages::describe),
+                { nonEmptyListOf(it) },
             ),
             writeObject { range, gen ->
                 gen.writeStringProperty("start", range.start.toString())
@@ -230,7 +223,7 @@ public class ImpossibleModule : SimpleModule("impossible") {
                 readObject("start", "endExclusive") {
                     TimeWindow.Input(parsed("start", "instant", Instant::parse), parsed("endExclusive", "instant", Instant::parse))
                 },
-                one(ErrorMessages::describe),
+                { nonEmptyListOf(it) },
             ),
             writeObject { window, gen ->
                 gen.writeStringProperty("start", window.start.toString())
@@ -243,30 +236,30 @@ public class ImpossibleModule : SimpleModule("impossible") {
                 "$PACKAGE.time.PositiveDuration",
                 PositiveDuration,
                 readParsed("duration", Duration::parseIsoString),
-                one(ErrorMessages::describe),
+                { nonEmptyListOf(it) },
             ),
             writeString { it.value.toIsoString() },
         )
-        string(TimeZoneId::class.java, "$PACKAGE.time.TimeZoneId", TimeZoneId, { it.value }, ErrorMessages::describe)
+        string(TimeZoneId::class.java, "$PACKAGE.time.TimeZoneId", TimeZoneId, { it.value })
     }
 
     private fun webAndGeo() {
-        string(DomainName::class.java, "$PACKAGE.web.DomainName", DomainName, { it.value }, ErrorMessages::describe)
-        string(HttpUrl::class.java, "$PACKAGE.web.HttpUrl", HttpUrl, { it.value }, ErrorMessages::describe)
-        string(IpAddress::class.java, "$PACKAGE.web.IpAddress", IpAddress, { it.toString() }, ErrorMessages::describe)
+        string(DomainName::class.java, "$PACKAGE.web.DomainName", DomainName, { it.value })
+        string(HttpUrl::class.java, "$PACKAGE.web.HttpUrl", HttpUrl, { it.value })
+        string(IpAddress::class.java, "$PACKAGE.web.IpAddress", IpAddress, { it.toString() })
         string(IpAddress.V4::class.java, "$PACKAGE.web.IpAddress.V4", IpAddress.V4, {
             it.toString()
-        }, ErrorMessages::describe)
+        })
         string(IpAddress.V6::class.java, "$PACKAGE.web.IpAddress.V6", IpAddress.V6, {
             it.toString()
-        }, ErrorMessages::describe)
+        })
         add(
             GeoPoint::class.java,
             ValidatingDeserializer(
                 "$PACKAGE.geo.GeoPoint",
                 GeoPoint,
                 readObject("latitude", "longitude") { GeoPoint.Input(double("latitude"), double("longitude")) },
-            ) { errors -> errors.map(ErrorMessages::describe) },
+            ) { it },
             writeObject { point, gen ->
                 gen.writeNumberProperty("latitude", point.latitude)
                 gen.writeNumberProperty("longitude", point.longitude)
@@ -302,7 +295,7 @@ public open class BoundedIntDeserializer(bounds: IntRange) : ValueDeserializer<B
         "$PACKAGE.numeric.BoundedInt",
         BoundedInt.factory(bounds),
         readInt,
-        one(ErrorMessages::describe),
+        { nonEmptyListOf(it) },
     )
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): BoundedInt = delegate.deserialize(p, ctxt)
@@ -321,7 +314,7 @@ public open class BoundedListDeserializer(private val bounds: IntRange) :
                 "$PACKAGE.collections.BoundedList",
                 BoundedList.factory<Any?>(bounds),
                 elements,
-                one(ErrorMessages::describe),
+                { nonEmptyListOf(it) },
             )
         }
 
@@ -330,7 +323,7 @@ public open class BoundedListDeserializer(private val bounds: IntRange) :
             "$PACKAGE.collections.BoundedList",
             BoundedList.factory<Any?>(bounds),
             readList(null),
-            one(ErrorMessages::describe),
+            { nonEmptyListOf(it) },
         ).deserialize(p, ctxt)
 }
 
@@ -340,7 +333,7 @@ internal class UniqueListDeserializer(private val element: JavaType?) :
         UniqueListDeserializer(elementType(ctxt, property))
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): UniqueList<Any?> =
-        ValidatingDeserializer("$PACKAGE.collections.UniqueList", UniqueList.factory<Any?>(), readList(element), describeAll)
+        ValidatingDeserializer("$PACKAGE.collections.UniqueList", UniqueList.factory<Any?>(), readList(element)) { it }
             .deserialize(p, ctxt)
 }
 
@@ -364,45 +357,27 @@ private fun readList(element: JavaType?): Reader<List<Any?>> = { p, ctxt ->
     if (missing >= 0) {
         val error = RequiredError.Missing
         val name = type.contentType.rawClass.name
-        throw InvalidValueException(p, name, error, listOf(error.describe()), "$pointer/$missing")
+        throw InvalidValueException(p, name, nonEmptyListOf(error), "$pointer/$missing")
     }
     values
 }
 
-private val readDecimal: Reader<Decimal> = { p, ctxt ->
-    val text = readString(p, ctxt)
-    Decimal.parseOrNull(text) ?: throw InvalidValueException(
-        p,
-        "$PACKAGE.numeric.Decimal",
-        null,
-        listOf(ErrorMessage("decimal.invalid_format", "The value is not a decimal number.")),
-        pointerOf(p),
-    )
-}
+private val decimalDeserializer =
+    ValidatingDeserializer("$PACKAGE.numeric.Decimal", Decimal, readString) { nonEmptyListOf(it) }
 
-private object DecimalDeserializer : ValueDeserializer<Decimal>() {
-    override fun deserialize(p: JsonParser, ctxt: DeserializationContext): Decimal = readDecimal(p, ctxt)
-}
+private val readDecimal: Reader<Decimal> = { p, ctxt -> decimalDeserializer.deserialize(p, ctxt) }
 
 private val readMoneyText: Reader<Money.Text> = readObject("amount", "currency") {
     Money.Text(string("amount"), string("currency"))
 }
 
-private fun <A, Error> refinedMoney(name: String, factory: ValueFactory<Money, Error, A>, describe: (Error) -> ErrorMessage) =
-    ValidatingDeserializer(name, factory, readMoney, one(describe))
+private fun <A, Error : ValidationError> refinedMoney(name: String, factory: ValueFactory<Money, Error, A>) =
+    ValidatingDeserializer(name, factory, readMoney, { nonEmptyListOf(it) })
 
 private val moneyDeserializer =
-    ValidatingDeserializer("$PACKAGE.money.Money", Money.parser, readMoneyText) { errors ->
-        errors.map(ErrorMessages::describe)
-    }
+    ValidatingDeserializer("$PACKAGE.money.Money", Money.parser, readMoneyText) { it }
 
 private val readMoney: Reader<Money> = { p, ctxt -> moneyDeserializer.deserialize(p, ctxt) }
-
-private val describeAll: (NonEmptyList<UniqueList.Error>) -> List<ErrorMessage> = { errors ->
-    errors.map(ErrorMessages::describe)
-}
-
-private fun <E> one(describe: (E) -> ErrorMessage): (E) -> List<ErrorMessage> = { listOf(describe(it)) }
 
 private fun <A> writeString(render: (A) -> String): ValueSerializer<A> = object : ValueSerializer<A>() {
     override fun serialize(value: A, gen: JsonGenerator, serializers: SerializationContext) {

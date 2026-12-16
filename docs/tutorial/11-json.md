@@ -6,7 +6,7 @@ becomes a value.
 
 This step uses the `impossible-serialization` module and the Kotlin serialization
 compiler plugin. Imports: `io.liquidsoftware.safedomain.serialization.*` (the
-serializers, `asSerializer`, `InvalidValueException` and
+serializers, `asSerializer`, `decodeValidated` and
 `safeDomainSerializersModule`), `kotlinx.serialization.Serializable`,
 `kotlinx.serialization.Contextual`, `kotlinx.serialization.KSerializer`,
 `kotlinx.serialization.builtins.serializer` and `kotlinx.serialization.json.Json`.
@@ -16,18 +16,19 @@ serializers, `asSerializer`, `InvalidValueException` and
 Tests in this module can't see the library module's tests, so this step uses a
 condensed copy of step 3's `Isbn` (one error case, no check digit). `asSerializer`
 turns any `ValueFactory` into a serializer. You say how a value is written (`render`)
-and how its errors are described:
+and how to collect its errors. Here `Isbn.Error` implements `ValidationError`
+and defines `describe()` as in step 10. Import `arrow.core.nonEmptyListOf`.
 
 ```kotlin
 object IsbnSerializer : KSerializer<Isbn> by Isbn.asSerializer(
     serialName = "com.example.bookshop.Isbn",
     input = String.serializer(),
     render = Isbn::value,
-    describe = { listOf(ErrorMessage("isbn.invalid", "Enter the 13 digits of an ISBN.")) },
+    errors = { nonEmptyListOf(it) },
 )
 ```
 
-In a real project, `describe` would call the `describe` functions from step 10.
+If the factory already raises a non-empty list of validation errors, use `errors = { it }`.
 
 ## Library types
 
@@ -57,33 +58,37 @@ Text types are strings, integers are numbers, decimals are strings such as `"12.
 `{"amount":"12.30","currency":"EUR"}`, dates and durations are ISO 8601 text, and
 `UniqueList`/`BoundedList` are arrays.
 
-## Invalid data throws a typed failure
+## Handle invalid data with typed errors
 
-Decoding runs the factory. When the factory rejects a value, decoding throws
-`InvalidValueException`, a `SerializationException` that carries the type's
-`serialName`, the typed `error`, and its `messages` with their codes:
+Import `arrow.core.raise.either` and `io.liquidsoftware.safedomain.DecodingError`.
+The `decodeValidated` extension runs the real factory. Match both failure cases
+to decide how to respond.
 
 ```kotlin
 sealed interface ReviewSubmission {
     data class Accepted(val review: Review) : ReviewSubmission
     data class Rejected(val serialName: String, val codes: List<String>) : ReviewSubmission
+    data object Malformed : ReviewSubmission
 }
 
-fun submitReview(body: String): ReviewSubmission = try {
-    ReviewSubmission.Accepted(json.decodeFromString<Review>(body))
-} catch (e: InvalidValueException) {
-    ReviewSubmission.Rejected(e.serialName, e.messages.map { it.code })
-}
+fun submitReview(body: String): ReviewSubmission =
+    either { json.decodeValidated(Review.serializer(), body) }.fold(
+        { failure ->
+            when (failure) {
+                is DecodingError.Malformed -> ReviewSubmission.Malformed
+                is DecodingError.InvalidValue -> ReviewSubmission.Rejected(
+                    failure.typeName,
+                    failure.messages.map { it.code },
+                )
+            }
+        },
+        ReviewSubmission::Accepted,
+    )
 ```
 
-A rating of 6 fails with `bounded_int.out_of_range` and `error` is a
-`BoundedInt.Error.OutOfRange`. Neither the exception's message nor its codes quote the
-rejected input. JSON that's malformed for the format itself, such as a date that
-isn't a date, throws a plain `SerializationException`.
-
-Exceptions are how kotlinx.serialization reports failure, so here the typed error
-arrives inside one. Catch it at the boundary, as `submitReview` does, and you are
-back to typed values.
+A rating of 6 produces `BoundedInt.Error.OutOfRange` in `errors` with the code
+`bounded_int.out_of_range`. Malformed JSON produces `DecodingError.Malformed`.
+Only direct framework calls such as `decodeFromString` require handling exceptions.
 
 ## The contextual module
 
@@ -116,7 +121,7 @@ something safe, such as a hash, before writing.
 
 ## One error, or all of them?
 
-A decoder stops at the first invalid field, so the exception names only one problem.
+A decoder stops at the first rejected value. Its factory may report several errors.
 For a form or an API where the client should see every problem at once, decode into
 a DTO of plain strings and numbers (such as step 9's `OrderInput`) and build the
 domain value with the path-aware factory. Step 10 then turns all its failures into

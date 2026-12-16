@@ -30,7 +30,7 @@ class DecimalJdkParityTest {
     @Test
     fun `parsing and formatting match BigDecimal`() {
         for (raw in samples) {
-            val ours = Decimal.parse(raw)
+            val ours = Decimal.fromTrusted(raw)
             val jdk = BigDecimal(raw)
             assertEquals(jdk.toString(), ours.toString(), raw)
             assertEquals(jdk.toPlainString(), ours.toPlainString(), raw)
@@ -44,7 +44,7 @@ class DecimalJdkParityTest {
     fun `arithmetic comparison and rounding match BigDecimal`() {
         for (a in samples) {
             for (b in samples) {
-                val (x, y) = Decimal.parse(a) to Decimal.parse(b)
+                val (x, y) = Decimal.fromTrusted(a) to Decimal.fromTrusted(b)
                 val (p, q) = BigDecimal(a) to BigDecimal(b)
                 assertEquals(p.compareTo(q), x.compareTo(y), "$a <=> $b")
                 assertEquals(p == q, x == y, "$a == $b")
@@ -63,7 +63,7 @@ class DecimalJdkParityTest {
                 for (scale in -3..4) {
                     same({
                         BigDecimal(a).setScale(scale, mode(m))
-                    }, { Decimal.parse(a).setScale(scale, m) }, "$a setScale $scale $m")
+                    }, { Decimal.fromTrusted(a).setScale(scale, m) }, "$a setScale $scale $m")
                 }
             }
         }
@@ -104,7 +104,7 @@ class DecimalJdkParityTest {
         )
         same(
             { BigDecimal("7").divide(BigDecimal("1E+1000000"), 0, java.math.RoundingMode.CEILING) },
-            { Decimal.of(7).divide(Decimal.parse("1E+1000000"), 0, RoundingMode.CEILING) },
+            { Decimal.of(7).divide(Decimal.fromTrusted("1E+1000000"), 0, RoundingMode.CEILING) },
             "tiny quotient",
         )
     }
@@ -112,8 +112,8 @@ class DecimalJdkParityTest {
     @Test
     fun `numeric comparison works beyond the arithmetic expansion limit`() {
         val zeros = "0".repeat(Decimal.MAX_EXPANSION_DIGITS + 1)
-        val equal = Decimal.parse("1.$zeros")
-        val larger = Decimal.parse("1.${zeros}1")
+        val equal = Decimal.fromTrusted("1.$zeros")
+        val larger = Decimal.fromTrusted("1.${zeros}1")
         assertEquals(PositiveDecimal.fromTrusted(Decimal.ONE), PositiveDecimal.fromTrusted(equal))
         assertEquals(0, Decimal.ONE.compareTo(equal))
         assertEquals(-1, Decimal.ONE.compareTo(larger))

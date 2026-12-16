@@ -19,7 +19,11 @@ class MoneyTest {
     private val gold = Currency.fromTrusted("XAU")
 
     private fun money(amount: String, currency: Currency = usd): Money =
-        assertIs<Either.Right<Money>>(either<Money.Error, Money> { Money.of(Decimal.parse(amount), currency) }).value
+        assertIs<Either.Right<Money>>(
+            either<Money.Error, Money> {
+                Money.of(Decimal.from(amount) { Money.Error.InvalidAmount(amount) }, currency)
+            },
+        ).value
 
     @Test
     fun `amounts are stored as whole minor units of the currency`() {
@@ -28,19 +32,19 @@ class MoneyTest {
         assertEquals(12345L, money("12.345", kwd).minor)
         assertEquals(-1230L, money("-12.3").minor)
         assertEquals(1_000_000L, money("1E+4").minor)
-        assertEquals(Decimal.parse("12.30"), money("12.3").amount)
-        assertEquals(Decimal.parse("1234"), money("1234", jpy).amount)
+        assertEquals(Decimal.fromTrusted("12.30"), money("12.3").amount)
+        assertEquals(Decimal.fromTrusted("1234"), money("1234", jpy).amount)
     }
 
     @Test
     fun `amounts finer than the minor unit are rejected never rounded`() {
         assertEquals(
-            Either.Left(Money.Error.NotInMinorUnits(Decimal.parse("1.005"), 2)),
-            either<Money.Error, Money> { Money.of(Decimal.parse("1.005"), usd) },
+            Either.Left(Money.Error.NotInMinorUnits(Decimal.fromTrusted("1.005"), 2)),
+            either<Money.Error, Money> { Money.of(Decimal.fromTrusted("1.005"), usd) },
         )
         assertEquals(
-            Either.Left(Money.Error.NotInMinorUnits(Decimal.parse("0.5"), 0)),
-            either<Money.Error, Money> { Money.of(Decimal.parse("0.5"), jpy) },
+            Either.Left(Money.Error.NotInMinorUnits(Decimal.fromTrusted("0.5"), 0)),
+            either<Money.Error, Money> { Money.of(Decimal.fromTrusted("0.5"), jpy) },
         )
         assertEquals(money("1.00"), money("1.000"))
     }
@@ -54,7 +58,7 @@ class MoneyTest {
             },
         )
         assertEquals(Either.Left(Money.Error.NoMinorUnits(gold)), either<Money.Error, Money> { Money.ofMinor(1, gold) })
-        val huge = Decimal.parse("92233720368547758.08")
+        val huge = Decimal.fromTrusted("92233720368547758.08")
         assertEquals(Either.Left(Money.Error.OutOfRange(huge)), either<Money.Error, Money> { Money.of(huge, usd) })
         assertEquals(Long.MAX_VALUE, money("92233720368547758.07").minor)
     }
@@ -87,7 +91,7 @@ class MoneyTest {
             assertEquals(Either.Left(nonEmptyListOf(Money.Error.InvalidAmount(raw))), invalid)
         }
         assertEquals(
-            Either.Left(nonEmptyListOf(Money.Error.NotInMinorUnits(Decimal.parse("0.001"), 2))),
+            Either.Left(nonEmptyListOf(Money.Error.NotInMinorUnits(Decimal.fromTrusted("0.001"), 2))),
             either<NonEmptyList<Money.Error>, Money> { Money.parser.from(Money.Text("0.001", "USD")) },
         )
         assertEquals(
@@ -101,7 +105,7 @@ class MoneyTest {
         assertEquals(
             Either.Right(money("-1.50")),
             either<Money.Error, Money> {
-                Money.from(Money.Input(Decimal.parse("-1.50"), "USD"))
+                Money.from(Money.Input(Decimal.fromTrusted("-1.50"), "USD"))
             },
         )
         assertEquals(

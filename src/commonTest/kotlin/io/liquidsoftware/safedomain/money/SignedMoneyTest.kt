@@ -94,7 +94,7 @@ class SignedMoneyTest {
         assertEquals(NonNegativeMoney.fromTrusted(minor(1000)), total)
         assertEquals(
             Either.Right(NonNegativeMoney.fromTrusted(minor(83))),
-            calc { total.multiply(Percentage.fromTrusted(Decimal.parse("8.25")), RoundingMode.HALF_UP) },
+            calc { total.multiply(Percentage.fromTrusted(Decimal.fromTrusted("8.25")), RoundingMode.HALF_UP) },
         )
         assertEquals(listOf(334L, 333L, 333L), total.split(PositiveInt.fromTrusted(3)).map { it.money.minor })
         assertEquals(

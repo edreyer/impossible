@@ -4,6 +4,7 @@ import arrow.core.Either
 import arrow.core.NonEmptyList
 import arrow.core.nonEmptyListOf
 import arrow.core.raise.either
+import io.liquidsoftware.safedomain.fromTrusted
 import io.liquidsoftware.safedomain.numeric.Decimal
 import io.liquidsoftware.safedomain.numeric.PositiveDecimal
 import kotlin.test.Test
@@ -48,12 +49,12 @@ class UniqueListTest {
         assertEquals(Either.Left(nonEmptyListOf(UniqueList.Error.Duplicate(0, 2))), result)
         val first = assertIs<Either.Right<PositiveDecimal>>(
             either {
-                PositiveDecimal.from(Decimal.parse("1.0"))
+                PositiveDecimal.from(Decimal.fromTrusted("1.0"))
             },
         ).value
         val second = assertIs<Either.Right<PositiveDecimal>>(
             either {
-                PositiveDecimal.from(Decimal.parse("1.00"))
+                PositiveDecimal.from(Decimal.fromTrusted("1.00"))
             },
         ).value
         assertEquals(

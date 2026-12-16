@@ -19,14 +19,14 @@ class DecimalAndIdentityCompositionTest {
     @Test
     fun `parent accumulates precise failures from decimals percentages identifiers and URLs`() {
         val result: Either<NonEmptyList<Offer.Error>, Offer> = either {
-            Offer.from(OfferInput(Decimal.ZERO, Decimal.parse("-1"), Decimal.parse("101"), "invalid", "relative"))
+            Offer.from(OfferInput(Decimal.ZERO, Decimal.fromTrusted("-1"), Decimal.fromTrusted("101"), "invalid", "relative"))
         }
         assertEquals(
             Either.Left(
                 nonEmptyListOf(
                     Offer.Error.InvalidQuantity(PositiveDecimal.Error.NonPositive(Decimal.ZERO)),
-                    Offer.Error.InvalidInventory(NonNegativeDecimal.Error.Negative(Decimal.parse("-1"))),
-                    Offer.Error.InvalidDiscount(Percentage.Error.OutOfRange(Decimal.parse("101"))),
+                    Offer.Error.InvalidInventory(NonNegativeDecimal.Error.Negative(Decimal.fromTrusted("-1"))),
+                    Offer.Error.InvalidDiscount(Percentage.Error.OutOfRange(Decimal.fromTrusted("101"))),
                     Offer.Error.InvalidCustomer(TypedId.Error.InvalidFormat("invalid")),
                     Offer.Error.InvalidEndpoint(HttpUrl.Error.NotAbsolute("relative")),
                 ),
@@ -40,13 +40,19 @@ class DecimalAndIdentityCompositionTest {
         val rawId = "550e8400-e29b-41d4-a716-446655440000"
         val result = either {
             Offer.from(
-                OfferInput(Decimal.parse("2.500"), Decimal.parse("10.00"), Decimal.parse("12.50"), rawId, "HTTPS://Example.com/offers"),
+                OfferInput(
+                    Decimal.fromTrusted("2.500"),
+                    Decimal.fromTrusted("10.00"),
+                    Decimal.fromTrusted("12.50"),
+                    rawId,
+                    "HTTPS://Example.com/offers",
+                ),
             )
         }
         val offer = assertIs<Either.Right<Offer>>(result).value
-        assertEquals(Decimal.parse("2.500"), offer.quantity.value)
-        assertEquals(Decimal.parse("10.00"), offer.inventory.value)
-        assertEquals(Decimal.parse("12.50"), offer.discount.value)
+        assertEquals(Decimal.fromTrusted("2.500"), offer.quantity.value)
+        assertEquals(Decimal.fromTrusted("10.00"), offer.inventory.value)
+        assertEquals(Decimal.fromTrusted("12.50"), offer.discount.value)
         assertEquals(rawId, offer.customer.value.toString())
         assertEquals("HTTPS://Example.com/offers", offer.endpoint.value)
     }

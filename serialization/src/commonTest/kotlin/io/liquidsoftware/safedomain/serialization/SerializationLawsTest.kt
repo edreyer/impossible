@@ -1,11 +1,13 @@
 package io.liquidsoftware.safedomain.serialization
 
+import arrow.core.raise.either
 import io.kotest.common.ExperimentalKotest
 import io.kotest.property.Arb
 import io.kotest.property.PropTestConfig
 import io.kotest.property.arbitrary.choice
 import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
+import io.liquidsoftware.safedomain.DecodingError
 import io.liquidsoftware.safedomain.collections.BoundedList
 import io.liquidsoftware.safedomain.collections.UniqueList
 import io.liquidsoftware.safedomain.contact.Email
@@ -49,6 +51,7 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.fail
 
 /** Every serializer writes what it reads, and reads any input without an unexpected exception. */
@@ -70,7 +73,10 @@ class SerializationLawsTest {
             val encoded = json.encodeToString(String.serializer(), text)
             try {
                 val _ = json.decodeFromString(serializer, encoded)
-            } catch (_: InvalidValueException) {
+            } catch (invalid: InvalidValueException) {
+                val result = either { json.decodeValidated(serializer, encoded) }
+                val failure = assertIs<DecodingError.InvalidValue>(result.leftOrNull())
+                assertEquals(invalid.messages, failure.messages)
             } catch (e: Throwable) {
                 fail("${serializer.descriptor.serialName} threw ${e::class.simpleName} instead of InvalidValueException")
             }

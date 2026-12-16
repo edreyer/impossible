@@ -45,16 +45,16 @@ class NumericOperationsTest {
 
     @Test
     fun `decimal sums keep their sign invariant`() {
-        val half = PositiveDecimal.fromTrusted(Decimal.parse("0.5"))
-        assertEquals(PositiveDecimal.fromTrusted(Decimal.parse("1.0")), half + half)
-        assertEquals(NonNegativeDecimal.fromTrusted(Decimal.parse("0.5")), half.toNonNegativeDecimal())
-        assertEquals(NonNegativeDecimal.fromTrusted(Decimal.parse("0.5")), NonNegativeDecimal.ZERO + half.toNonNegativeDecimal())
+        val half = PositiveDecimal.fromTrusted(Decimal.fromTrusted("0.5"))
+        assertEquals(PositiveDecimal.fromTrusted(Decimal.fromTrusted("1.0")), half + half)
+        assertEquals(NonNegativeDecimal.fromTrusted(Decimal.fromTrusted("0.5")), half.toNonNegativeDecimal())
+        assertEquals(NonNegativeDecimal.fromTrusted(Decimal.fromTrusted("0.5")), NonNegativeDecimal.ZERO + half.toNonNegativeDecimal())
     }
 
     @Test
     fun `percentage exposes its exact ratio`() {
-        assertEquals(Decimal.parse("0.125"), Percentage.fromTrusted(Decimal.parse("12.5")).ratio)
-        assertEquals(Decimal.parse("1.00"), Percentage.fromTrusted(Decimal.of(100)).ratio)
+        assertEquals(Decimal.fromTrusted("0.125"), Percentage.fromTrusted(Decimal.fromTrusted("12.5")).ratio)
+        assertEquals(Decimal.fromTrusted("1.00"), Percentage.fromTrusted(Decimal.of(100)).ratio)
     }
 
     @Test
