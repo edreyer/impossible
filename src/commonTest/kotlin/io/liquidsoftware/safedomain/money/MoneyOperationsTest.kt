@@ -159,5 +159,17 @@ class MoneyOperationsTest {
         assertEquals(Either.Right(usdMinor(0)), calc { usdMinor(1).multiply(percent, RoundingMode.HALF_UP) })
     }
 
+    @Test
+    fun `allocation preserves both Long limits with large ratios`() {
+        val weight = PositiveInt.fromTrusted(Int.MAX_VALUE)
+        for (limit in listOf(Long.MIN_VALUE, Long.MAX_VALUE)) {
+            val total = usdMinor(limit)
+            assertEquals(nonEmptyListOf(total), total.allocate(nonEmptyListOf(weight)))
+            val halves = total.allocate(nonEmptyListOf(weight, weight))
+            assertEquals(limit / 2 + limit % 2, halves.first().minor)
+            assertEquals(limit / 2, halves.last().minor)
+        }
+    }
+
     private inline fun <A> calc(block: Raise<Money.ArithmeticError>.() -> A): Either<Money.ArithmeticError, A> = either(block)
 }

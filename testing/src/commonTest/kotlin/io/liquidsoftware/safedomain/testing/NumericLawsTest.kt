@@ -48,7 +48,7 @@ class NumericLawsTest {
     @Test
     fun `adding positive longs is exact or overflows`() = runTest {
         forAll(arbitrary { PositiveLong.arb().bind() to PositiveLong.arb().bind() }) { (left, right) ->
-            val exact = Decimal.of(left.value) + Decimal.of(right.value)
+            val exact = valid { Decimal.of(left.value) + Decimal.of(right.value) }
             val sum = attempt { left + right }
             if (exact > Decimal.of(Long.MAX_VALUE)) {
                 assertTrue(sum.isLeft())
@@ -82,8 +82,10 @@ class NumericLawsTest {
     @Test
     fun `positive decimals add exactly`() = runTest {
         forAll(arbitrary { PositiveDecimal.arb().bind() to PositiveDecimal.arb().bind() }) { (left, right) ->
-            assertEquals(0, (left + right).value.compareTo(left.value + right.value))
-            assertTrue(left + right > left)
+            valid<Decimal.ArithmeticError, Unit> {
+                assertEquals(0, (left + right).value.compareTo(left.value + right.value))
+                assertTrue(left + right > left)
+            }
         }
     }
 
@@ -91,11 +93,13 @@ class NumericLawsTest {
     fun `decimal addition and multiplication are commutative and associative`() = runTest {
         val small = Decimal.arb(maxDigits = 12, scales = -3..6)
         forAll(arbitrary { Triple(small.bind(), small.bind(), small.bind()) }) { (a, b, c) ->
-            assertEquals(a + b, b + a)
-            assertEquals((a + b) + c, a + (b + c))
-            assertEquals(a * b, b * a)
-            assertEquals((a * b) * c, a * (b * c))
-            assertEquals(0, (a + b - b).compareTo(a))
+            valid<Decimal.ArithmeticError, Unit> {
+                assertEquals(a + b, b + a)
+                assertEquals((a + b) + c, a + (b + c))
+                assertEquals(a * b, b * a)
+                assertEquals((a * b) * c, a * (b * c))
+                assertEquals(0, (a + b - b).compareTo(a))
+            }
         }
     }
 
@@ -103,18 +107,20 @@ class NumericLawsTest {
     fun `rounding brackets the exact value`() = runTest {
         val cases = arbitrary { Decimal.arb().bind() to Arb.int(-3..8).bind() }
         forAll(cases) { (value, scale) ->
-            val floor = value.setScale(scale, RoundingMode.FLOOR)
-            val ceiling = value.setScale(scale, RoundingMode.CEILING)
-            assertTrue(floor <= value && value <= ceiling, "$floor <= $value <= $ceiling")
-            assertTrue((ceiling - floor).compareTo(Decimal.of(1, scale)) <= 0)
-            for (mode in RoundingMode.entries - RoundingMode.UNNECESSARY) {
-                val rounded = value.setScale(scale, mode)
-                assertEquals(scale, rounded.scale)
-                assertTrue(rounded.compareTo(floor) == 0 || rounded.compareTo(ceiling) == 0, "$mode rounded $value to $rounded")
+            valid<Decimal.ArithmeticError, Unit> {
+                val floor = value.setScale(scale, RoundingMode.FLOOR)
+                val ceiling = value.setScale(scale, RoundingMode.CEILING)
+                assertTrue(floor <= value && value <= ceiling, "$floor <= $value <= $ceiling")
+                assertTrue((ceiling - floor).compareTo(Decimal.of(1, scale)) <= 0)
+                for (mode in RoundingMode.entries - RoundingMode.UNNECESSARY) {
+                    val rounded = value.setScale(scale, mode)
+                    assertEquals(scale, rounded.scale)
+                    assertTrue(rounded.compareTo(floor) == 0 || rounded.compareTo(ceiling) == 0, "$mode rounded $value to $rounded")
+                }
+                val down = value.setScale(scale, RoundingMode.DOWN)
+                assertTrue(down.abs() <= value.abs())
+                assertTrue(value.setScale(scale, RoundingMode.UP).abs() >= value.abs())
             }
-            val down = value.setScale(scale, RoundingMode.DOWN)
-            assertTrue(down.abs() <= value.abs())
-            assertTrue(value.setScale(scale, RoundingMode.UP).abs() >= value.abs())
         }
     }
 
@@ -122,14 +128,16 @@ class NumericLawsTest {
     fun `half modes pick the nearer neighbour`() = runTest {
         val cases = arbitrary { Decimal.arb(maxDigits = 10, scales = 0..6).bind() to Arb.element(0, 1, 2, 3).bind() }
         forAll(cases) { (value, scale) ->
-            val floor = value.setScale(scale, RoundingMode.FLOOR)
-            val ceiling = value.setScale(scale, RoundingMode.CEILING)
-            val towardFloor = (value - floor).compareTo(ceiling - value)
-            for (mode in listOf(RoundingMode.HALF_UP, RoundingMode.HALF_DOWN, RoundingMode.HALF_EVEN)) {
-                val rounded = value.setScale(scale, mode)
-                when {
-                    towardFloor < 0 -> assertEquals(0, rounded.compareTo(floor), "$mode $value")
-                    towardFloor > 0 -> assertEquals(0, rounded.compareTo(ceiling), "$mode $value")
+            valid<Decimal.ArithmeticError, Unit> {
+                val floor = value.setScale(scale, RoundingMode.FLOOR)
+                val ceiling = value.setScale(scale, RoundingMode.CEILING)
+                val towardFloor = (value - floor).compareTo(ceiling - value)
+                for (mode in listOf(RoundingMode.HALF_UP, RoundingMode.HALF_DOWN, RoundingMode.HALF_EVEN)) {
+                    val rounded = value.setScale(scale, mode)
+                    when {
+                        towardFloor < 0 -> assertEquals(0, rounded.compareTo(floor), "$mode $value")
+                        towardFloor > 0 -> assertEquals(0, rounded.compareTo(ceiling), "$mode $value")
+                    }
                 }
             }
         }

@@ -28,6 +28,7 @@ public class PositiveDecimal private constructor(public val value: Decimal) : Co
     override fun toString(): String = "PositiveDecimal(value=$value)"
 
     /** The sum of two positive decimals is always positive. */
+    context(raise: Raise<Decimal.ArithmeticError>)
     public operator fun plus(other: PositiveDecimal): PositiveDecimal = PositiveDecimal(value + other.value)
 
     public operator fun unaryMinus(): NegativeDecimal = NegativeDecimal.fromTrustedDecimal(-value)

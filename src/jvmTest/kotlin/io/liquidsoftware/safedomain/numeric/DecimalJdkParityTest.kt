@@ -1,5 +1,7 @@
 package io.liquidsoftware.safedomain.numeric
 
+import arrow.core.raise.Raise
+import arrow.core.raise.either
 import io.liquidsoftware.safedomain.fromTrusted
 import java.math.BigDecimal
 import kotlin.random.Random
@@ -16,14 +18,15 @@ class DecimalJdkParityTest {
 
     private fun mode(mode: RoundingMode) = java.math.RoundingMode.valueOf(mode.name)
 
-    private fun same(expected: () -> BigDecimal, actual: () -> Decimal, label: String) {
+    private fun same(expected: () -> BigDecimal, actual: Raise<Decimal.ArithmeticError>.() -> Decimal, label: String) {
         val jdk = runCatching(expected)
-        val ours = runCatching(actual)
+        val ours = either(actual)
         if (jdk.isFailure) {
-            assertEquals(true, ours.exceptionOrNull() is ArithmeticException, "$label: expected ArithmeticException, got $ours")
+            assertEquals(true, jdk.exceptionOrNull() is ArithmeticException, label)
+            assertEquals(true, ours.isLeft(), "$label: expected a typed failure, got $ours")
         } else {
-            assertEquals(jdk.getOrThrow().toString(), ours.getOrThrow().toString(), label)
-            assertEquals(jdk.getOrThrow().toPlainString(), ours.getOrThrow().toPlainString(), "$label plain")
+            assertEquals(jdk.getOrThrow().toString(), ours.getOrNull()?.toString(), label)
+            assertEquals(jdk.getOrThrow().toPlainString(), ours.getOrNull()?.toPlainString(), "$label plain")
         }
     }
 

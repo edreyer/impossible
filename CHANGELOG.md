@@ -10,6 +10,12 @@ version may change the public API.
 
 ### Breaking changes
 
+- Decimal binary `+`, `-`, `*`, `setScale`, `divide` and `movePointLeft`, refined
+  decimal sums and `Percentage.ratio` now require `Raise<Decimal.ArithmeticError>`.
+  Recompile callers. Replace `catch (ArithmeticException)` with `either { ... }` or
+  propagate the context. Handle `DivisionByZero`, `ScaleOverflow`, `RoundingRequired`
+  and `ExpansionLimitExceeded`. Money retains its own typed errors.
+
 - `Decimal.parse` now requires `Raise<Decimal.Error>`. Use
   `either { Decimal.parse(text) }`, `Decimal.fromEither(text)` or, for known valid
   literals, `Decimal.fromTrusted("12.30")`. The `decimal.invalid_format` code is unchanged.
@@ -20,6 +26,8 @@ version may change the public API.
   `errors` or `errors.single()`. The `messages` property remains available.
 
 ### Added
+
+- `Decimal.arithmeticErrorArb()` generates all four arithmetic failures using the real operations.
 
 - Both JSON adapters provide `decodeValidated` with `Raise<DecodingError>`. Handle
   malformed input separately from the ordered validation errors of a rejected value.

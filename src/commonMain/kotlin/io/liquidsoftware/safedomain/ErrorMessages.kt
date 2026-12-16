@@ -144,6 +144,14 @@ public object ErrorMessages {
         is PositiveLong.Error.NonPositive -> greaterThanZero("positive_long.non_positive")
     }
 
+    public fun describe(error: Decimal.ArithmeticError): ErrorMessage = when (error) {
+        Decimal.ArithmeticError.DivisionByZero -> ErrorMessage("decimal.division_by_zero", "A number cannot be divided by zero.")
+        Decimal.ArithmeticError.ScaleOverflow -> ErrorMessage("decimal.scale_overflow", "The result scale is out of range.")
+        Decimal.ArithmeticError.RoundingRequired -> ErrorMessage("decimal.rounding_required", "The result requires rounding.")
+        Decimal.ArithmeticError.ExpansionLimitExceeded ->
+            ErrorMessage("decimal.expansion_limit_exceeded", "The operation would expand too many digits.")
+    }
+
     public fun describe(error: Decimal.Error): ErrorMessage = when (error) {
         Decimal.Error.InvalidFormat -> ErrorMessage("decimal.invalid_format", "The value is not a decimal number.")
     }

@@ -11,6 +11,7 @@ public final class io/liquidsoftware/safedomain/testing/ContactArbsKt {
 
 public final class io/liquidsoftware/safedomain/testing/ErrorArbsKt {
 	public static final fun arithmeticErrorArb (Lio/liquidsoftware/safedomain/money/Money$Companion;)Lio/kotest/property/Arb;
+	public static final fun arithmeticErrorArb (Lio/liquidsoftware/safedomain/numeric/Decimal$Companion;)Lio/kotest/property/Arb;
 	public static final fun distinctError (Lio/kotest/property/Arb$Companion;)Lio/kotest/property/Arb;
 	public static final fun errorArb (Lio/liquidsoftware/safedomain/collections/BoundedList$Companion;Lkotlin/ranges/IntRange;)Lio/kotest/property/Arb;
 	public static final fun errorArb (Lio/liquidsoftware/safedomain/collections/UniqueList$Companion;)Lio/kotest/property/Arb;

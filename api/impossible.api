@@ -71,6 +71,7 @@ public final class io/liquidsoftware/safedomain/ErrorMessages {
 	public final fun describe (Lio/liquidsoftware/safedomain/money/NonNegativeMoney$Error;)Lio/liquidsoftware/safedomain/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/safedomain/money/PositiveMoney$Error;)Lio/liquidsoftware/safedomain/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/safedomain/numeric/BoundedInt$Error;)Lio/liquidsoftware/safedomain/ErrorMessage;
+	public final fun describe (Lio/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError;)Lio/liquidsoftware/safedomain/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/safedomain/numeric/Decimal$Error;)Lio/liquidsoftware/safedomain/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/safedomain/numeric/NegativeDecimal$Error;)Lio/liquidsoftware/safedomain/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/safedomain/numeric/NegativeInt$Error;)Lio/liquidsoftware/safedomain/ErrorMessage;
@@ -1121,20 +1122,60 @@ public final class io/liquidsoftware/safedomain/numeric/Decimal : java/lang/Comp
 	public final fun abs ()Lio/liquidsoftware/safedomain/numeric/Decimal;
 	public fun compareTo (Lio/liquidsoftware/safedomain/numeric/Decimal;)I
 	public synthetic fun compareTo (Ljava/lang/Object;)I
-	public final fun divide (Lio/liquidsoftware/safedomain/numeric/Decimal;ILio/liquidsoftware/safedomain/numeric/RoundingMode;)Lio/liquidsoftware/safedomain/numeric/Decimal;
+	public final fun divide (Larrow/core/raise/Raise;Lio/liquidsoftware/safedomain/numeric/Decimal;ILio/liquidsoftware/safedomain/numeric/RoundingMode;)Lio/liquidsoftware/safedomain/numeric/Decimal;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getPrecision ()I
 	public final fun getScale ()I
 	public final fun getSign ()I
 	public fun hashCode ()I
-	public final fun minus (Lio/liquidsoftware/safedomain/numeric/Decimal;)Lio/liquidsoftware/safedomain/numeric/Decimal;
-	public final fun movePointLeft (I)Lio/liquidsoftware/safedomain/numeric/Decimal;
-	public final fun plus (Lio/liquidsoftware/safedomain/numeric/Decimal;)Lio/liquidsoftware/safedomain/numeric/Decimal;
-	public final fun setScale (ILio/liquidsoftware/safedomain/numeric/RoundingMode;)Lio/liquidsoftware/safedomain/numeric/Decimal;
-	public final fun times (Lio/liquidsoftware/safedomain/numeric/Decimal;)Lio/liquidsoftware/safedomain/numeric/Decimal;
+	public final fun minus (Larrow/core/raise/Raise;Lio/liquidsoftware/safedomain/numeric/Decimal;)Lio/liquidsoftware/safedomain/numeric/Decimal;
+	public final fun movePointLeft (Larrow/core/raise/Raise;I)Lio/liquidsoftware/safedomain/numeric/Decimal;
+	public final fun plus (Larrow/core/raise/Raise;Lio/liquidsoftware/safedomain/numeric/Decimal;)Lio/liquidsoftware/safedomain/numeric/Decimal;
+	public final fun setScale (Larrow/core/raise/Raise;ILio/liquidsoftware/safedomain/numeric/RoundingMode;)Lio/liquidsoftware/safedomain/numeric/Decimal;
+	public final fun times (Larrow/core/raise/Raise;Lio/liquidsoftware/safedomain/numeric/Decimal;)Lio/liquidsoftware/safedomain/numeric/Decimal;
 	public final fun toPlainString ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 	public final fun unaryMinus ()Lio/liquidsoftware/safedomain/numeric/Decimal;
+}
+
+public abstract interface class io/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError : io/liquidsoftware/safedomain/ValidationError {
+	public fun describe ()Lio/liquidsoftware/safedomain/ErrorMessage;
+}
+
+public final class io/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError$DefaultImpls {
+	public static fun describe (Lio/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError;)Lio/liquidsoftware/safedomain/ErrorMessage;
+}
+
+public final class io/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError$DivisionByZero : io/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError {
+	public static final field INSTANCE Lio/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError$DivisionByZero;
+	public fun describe ()Lio/liquidsoftware/safedomain/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError$ExpansionLimitExceeded : io/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError {
+	public static final field INSTANCE Lio/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError$ExpansionLimitExceeded;
+	public fun describe ()Lio/liquidsoftware/safedomain/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError$RoundingRequired : io/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError {
+	public static final field INSTANCE Lio/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError$RoundingRequired;
+	public fun describe ()Lio/liquidsoftware/safedomain/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError$ScaleOverflow : io/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError {
+	public static final field INSTANCE Lio/liquidsoftware/safedomain/numeric/Decimal$ArithmeticError$ScaleOverflow;
+	public fun describe ()Lio/liquidsoftware/safedomain/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/liquidsoftware/safedomain/numeric/Decimal$Companion : io/liquidsoftware/safedomain/ValueFactory {
@@ -1180,7 +1221,7 @@ public final class io/liquidsoftware/safedomain/numeric/NegativeDecimal : java/l
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValue ()Lio/liquidsoftware/safedomain/numeric/Decimal;
 	public fun hashCode ()I
-	public final fun plus (Lio/liquidsoftware/safedomain/numeric/NegativeDecimal;)Lio/liquidsoftware/safedomain/numeric/NegativeDecimal;
+	public final fun plus (Larrow/core/raise/Raise;Lio/liquidsoftware/safedomain/numeric/NegativeDecimal;)Lio/liquidsoftware/safedomain/numeric/NegativeDecimal;
 	public fun toString ()Ljava/lang/String;
 	public final fun unaryMinus ()Lio/liquidsoftware/safedomain/numeric/PositiveDecimal;
 }
@@ -1332,7 +1373,7 @@ public final class io/liquidsoftware/safedomain/numeric/NonNegativeDecimal : jav
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValue ()Lio/liquidsoftware/safedomain/numeric/Decimal;
 	public fun hashCode ()I
-	public final fun plus (Lio/liquidsoftware/safedomain/numeric/NonNegativeDecimal;)Lio/liquidsoftware/safedomain/numeric/NonNegativeDecimal;
+	public final fun plus (Larrow/core/raise/Raise;Lio/liquidsoftware/safedomain/numeric/NonNegativeDecimal;)Lio/liquidsoftware/safedomain/numeric/NonNegativeDecimal;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -1369,7 +1410,7 @@ public final class io/liquidsoftware/safedomain/numeric/Percentage : java/lang/C
 	public fun compareTo (Lio/liquidsoftware/safedomain/numeric/Percentage;)I
 	public synthetic fun compareTo (Ljava/lang/Object;)I
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getRatio ()Lio/liquidsoftware/safedomain/numeric/Decimal;
+	public final fun getRatio (Larrow/core/raise/Raise;)Lio/liquidsoftware/safedomain/numeric/Decimal;
 	public final fun getValue ()Lio/liquidsoftware/safedomain/numeric/Decimal;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -1409,7 +1450,7 @@ public final class io/liquidsoftware/safedomain/numeric/PositiveDecimal : java/l
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValue ()Lio/liquidsoftware/safedomain/numeric/Decimal;
 	public fun hashCode ()I
-	public final fun plus (Lio/liquidsoftware/safedomain/numeric/PositiveDecimal;)Lio/liquidsoftware/safedomain/numeric/PositiveDecimal;
+	public final fun plus (Larrow/core/raise/Raise;Lio/liquidsoftware/safedomain/numeric/PositiveDecimal;)Lio/liquidsoftware/safedomain/numeric/PositiveDecimal;
 	public final fun toNonNegativeDecimal ()Lio/liquidsoftware/safedomain/numeric/NonNegativeDecimal;
 	public fun toString ()Ljava/lang/String;
 	public final fun unaryMinus ()Lio/liquidsoftware/safedomain/numeric/NegativeDecimal;

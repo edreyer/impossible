@@ -133,6 +133,14 @@ public fun NegativeLong.Companion.errorArb(): Arb<NegativeLong.Error> =
 public fun Decimal.Companion.errorArb(): Arb<Decimal.Error> =
     Arb.untrustedText(0..20).map { rejected { Decimal.parse("x$it") } }
 
+/** All four failure modes from real decimal operations. */
+public fun Decimal.Companion.arithmeticErrorArb(): Arb<Decimal.ArithmeticError> = Arb.element(
+    rejected { Decimal.ONE.divide(Decimal.ZERO, 0, RoundingMode.DOWN) },
+    rejected { Decimal.of(1, Int.MAX_VALUE).movePointLeft(1) },
+    rejected { Decimal.of(1, 1).setScale(0, RoundingMode.UNNECESSARY) },
+    rejected { Decimal.ONE.setScale(Decimal.MAX_EXPANSION_DIGITS + 1, RoundingMode.DOWN) },
+)
+
 /** [PositiveDecimal.Error.NonPositive] for zeros of several scales and negative decimals. */
 public fun PositiveDecimal.Companion.errorArb(): Arb<PositiveDecimal.Error> =
     Decimal.arb().map { if (it.sign > 0) -it else it }.map { rejected { PositiveDecimal.from(it) } }
@@ -159,7 +167,7 @@ public fun BoundedInt.Companion.errorArb(bounds: IntRange): Arb<BoundedInt.Error
 /** [Percentage.Error.OutOfRange] for decimals below 0 and above 100. */
 public fun Percentage.Companion.errorArb(): Arb<Percentage.Error> {
     val magnitudes = nonZeroMagnitudes(maxDigits = 20, scales = -2..8)
-    return Arb.choice(magnitudes.map { -it }, magnitudes.map { Decimal.of(100) + it })
+    return Arb.choice(magnitudes.map { -it }, magnitudes.map { valid { Decimal.of(100) + it } })
         .map { rejected { Percentage.from(it) } }
 }
 

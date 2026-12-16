@@ -526,25 +526,30 @@ platform. It stores an arbitrary-precision unscaled integer and an `Int` scale,
 and mirrors `java.math.BigDecimal`: `Decimal.fromTrusted("12.30")` keeps scale 2,
 `equals` includes scale while `compareTo` is numeric even beyond the arithmetic
 expansion limit, and `toString` matches
-`BigDecimal.toString()`. `+`, `-`, `*` and unary minus are exact; `divide` and
-`setScale` take an explicit `RoundingMode` with the JDK's eight modes. Operations
-throw `ArithmeticException` when the scale leaves the `Int` range, when
-`UNNECESSARY` would have to round, or when aligning scales would add more than
-`Decimal.MAX_EXPANSION_DIGITS` (10,000) digits. A JVM test checks it against
-`BigDecimal`. The arbitrary-precision integer comes from
-[bignum](https://github.com/ionspin/kotlin-multiplatform-bignum), an internal
-dependency that is not part of the public API.
+`BigDecimal.toString()`. A JVM test compares arithmetic with `BigDecimal`.
+The arbitrary-precision integer comes from
+[bignum](https://github.com/ionspin/kotlin-multiplatform-bignum), an internal dependency.
 
-`Decimal` arithmetic is plain arithmetic, not validation, so it follows
-`java.math.BigDecimal` and throws `ArithmeticException` on division by zero, on
-`UNNECESSARY` rounding that would lose digits, and on scale overflow. `Money`
-is different: its operations raise a typed `Money.ArithmeticError`. To make a decimal
-operation total inside a `Raise` scope, catch the exception and raise your own error:
+Use `Raise<Decimal.ArithmeticError>` for binary `+`, `-`, `*`, `divide`, `setScale`
+and `movePointLeft`. Operations are exact unless you specify a rounding mode.
+Unary negation, absolute value and comparison remain total.
 
+<!-- checked -->
 ```kotlin
-val perUnit = Either.catch { total.divide(count, 2, RoundingMode.HALF_EVEN) }
-    .mapLeft { PriceError.NotDivisible }.bind()
+context(raise: Raise<Decimal.ArithmeticError>)
+fun perUnit(total: Decimal, count: Decimal): Decimal =
+    total.divide(count, 2, RoundingMode.HALF_EVEN)
 ```
+
+Use `either { perUnit(total, count) }` to handle the result as a value.
+`Money` translates decimal failures into its own typed errors.
+
+| Decimal.ArithmeticError | Cause |
+| --- | --- |
+| `DivisionByZero` | The divisor is zero. |
+| `ScaleOverflow` | A nonzero result needs a scale outside the `Int` range. |
+| `RoundingRequired` | `UNNECESSARY` would discard nonzero digits. |
+| `ExpansionLimitExceeded` | A power of ten exceeds `Decimal.MAX_EXPANSION_DIGITS` (10,000). |
 
 `PositiveDecimal.from(Decimal.fromTrusted(...))` and `NonNegativeDecimal.from(Decimal.fromTrusted(...))`
 enforce their sign invariants. `Percentage.from(Decimal.fromTrusted("12.5"))` means **12.5%**
@@ -561,6 +566,8 @@ always keeps the invariant: `PositiveDecimal + PositiveDecimal`,
 `NonNegativeDecimal + NonNegativeDecimal`, `NegativeDecimal + NegativeDecimal`,
 `PositiveDecimal.toNonNegativeDecimal()`, and negation between `PositiveDecimal` and
 `NegativeDecimal`.
+Sums of refined decimals and `Percentage.ratio` also require
+`Raise<Decimal.ArithmeticError>` for scale alignment and movement.
 `Percentage.ratio` is the exact ratio (12.5% is `0.125`), and `Money` accepts a
 `Percentage` directly. Other arithmetic on extracted values has ordinary `Decimal` behavior.
 
@@ -1246,7 +1253,7 @@ of a few never overflow; pass a wider `minor` range to test overflow handling.
 parsers: mixed scripts, odd whitespace and surrogate pairs, or valid text one edit away.
 
 Every error type has a generator too, such as `Email.errorArb()`,
-`Money.arithmeticErrorArb()` or `BoundedList.errorArb(1..10)`. Each one runs the real
+`Decimal.arithmeticErrorArb()`, `Money.arithmeticErrorArb()` or `BoundedList.errorArb(1..10)`. Each one runs the real
 factory or operation on input built to fail, so it yields exactly the errors callers
 receive, every variant included. Use them to test how your application describes,
 translates, or reports failures:
