@@ -62,7 +62,8 @@ private class ValidatingSerializer<Input, Error, Value>(
         decoder.decodeSerializableValue(input)
     } catch (e: InvalidValueException) {
         throw e
-    } catch (ignored: IllegalArgumentException) {
+    } catch (failure: IllegalArgumentException) {
+        failure.rethrowCancellation()
         // Date, instant and duration parsers throw IllegalArgumentExceptions that quote the
         // input, and Json wraps them (and its own decoding errors) in exceptions that quote
         // the document, so report malformed data without either message.

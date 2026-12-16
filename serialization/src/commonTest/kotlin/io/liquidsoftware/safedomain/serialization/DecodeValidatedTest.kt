@@ -1,11 +1,15 @@
 package io.liquidsoftware.safedomain.serialization
 
+import arrow.core.nonEmptyListOf
 import arrow.core.raise.either
 import io.liquidsoftware.safedomain.DecodingError
 import io.liquidsoftware.safedomain.contact.Email
 import io.liquidsoftware.safedomain.money.Money
 import io.liquidsoftware.safedomain.numeric.Decimal
 import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.json.Json
 import kotlin.coroutines.cancellation.CancellationException
@@ -14,6 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertSame
 
 class DecodeValidatedTest {
     @Test
@@ -45,6 +50,17 @@ class DecodeValidatedTest {
             override fun deserialize(decoder: Decoder): Decimal = throw CancellationException("cancelled")
         }
         assertFailsWith<CancellationException> { either { Json.decodeValidated(cancelled, "\"1\"") } }
+    }
+
+    @Test
+    fun `a nested decoder preserves cancellation before redacting a framework exception`() {
+        val cancellation = CancellationException("cancelled")
+        val input = object : KSerializer<String> by String.serializer() {
+            override fun deserialize(decoder: Decoder): String = throw SerializationException("wrapped", cancellation)
+        }
+        val serializer = Decimal.asSerializer("example.Amount", input, Decimal::toString) { nonEmptyListOf(it) }
+        val thrown = assertFailsWith<CancellationException> { either { Json.decodeValidated(serializer, "\"1\"") } }
+        assertSame(cancellation, thrown)
     }
 
     @Test
