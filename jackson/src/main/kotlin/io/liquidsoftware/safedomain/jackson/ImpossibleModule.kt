@@ -90,7 +90,7 @@ public class ImpossibleModule : SimpleModule("impossible") {
         name: String,
         factory: ValueFactory<String, Error, A>,
         render: (A) -> String,
-    ) = add(type, ValidatingDeserializer(name, factory, readString, { nonEmptyListOf(it) }), writeString(render))
+    ) = add(type, validating(name, factory, readString), writeString(render))
 
     private fun text() {
         string(NonBlankString::class.java, "$PACKAGE.text.NonBlankString", NonBlankString, {
@@ -99,7 +99,7 @@ public class ImpossibleModule : SimpleModule("impossible") {
         string(Slug::class.java, "$PACKAGE.text.Slug", Slug, { it.value })
         add(
             Secret::class.java,
-            ValidatingDeserializer("$PACKAGE.text.Secret", Secret, readString, { nonEmptyListOf(it) }),
+            validating("$PACKAGE.text.Secret", Secret, readString),
             object : ValueSerializer<Secret>() {
                 override fun serialize(value: Secret, gen: JsonGenerator, serializers: SerializationContext): Unit =
                     throw DatabindException.from(gen, "A Secret is never serialized; map it to a safe form first")
@@ -126,22 +126,22 @@ public class ImpossibleModule : SimpleModule("impossible") {
         add(Decimal::class.java, decimalDeserializer, writeString { it.toString() })
         add(
             PositiveInt::class.java,
-            ValidatingDeserializer("$PACKAGE.numeric.PositiveInt", PositiveInt, readInt, { nonEmptyListOf(it) }),
+            validating("$PACKAGE.numeric.PositiveInt", PositiveInt, readInt),
             writeInt { it.value },
         )
         add(
             NegativeInt::class.java,
-            ValidatingDeserializer("$PACKAGE.numeric.NegativeInt", NegativeInt, readInt, { nonEmptyListOf(it) }),
+            validating("$PACKAGE.numeric.NegativeInt", NegativeInt, readInt),
             writeInt { it.value },
         )
         add(
             PositiveLong::class.java,
-            ValidatingDeserializer("$PACKAGE.numeric.PositiveLong", PositiveLong, readLong, { nonEmptyListOf(it) }),
+            validating("$PACKAGE.numeric.PositiveLong", PositiveLong, readLong),
             writeLong { it.value },
         )
         add(
             NegativeLong::class.java,
-            ValidatingDeserializer("$PACKAGE.numeric.NegativeLong", NegativeLong, readLong, { nonEmptyListOf(it) }),
+            validating("$PACKAGE.numeric.NegativeLong", NegativeLong, readLong),
             writeLong { it.value },
         )
         decimal(PositiveDecimal::class.java, "$PACKAGE.numeric.PositiveDecimal", PositiveDecimal, {
@@ -169,7 +169,7 @@ public class ImpossibleModule : SimpleModule("impossible") {
         render: (A) -> Decimal,
     ) = add(
         type,
-        ValidatingDeserializer(name, factory, readDecimal, { nonEmptyListOf(it) }),
+        validating(name, factory, readDecimal),
         writeString {
             render(it).toString()
         },
@@ -202,13 +202,12 @@ public class ImpossibleModule : SimpleModule("impossible") {
     private fun time() {
         add(
             DateRange::class.java,
-            ValidatingDeserializer(
+            validating(
                 "$PACKAGE.time.DateRange",
                 DateRange,
                 readObject("start", "endInclusive") {
                     DateRange.Input(parsed("start", "date", LocalDate::parse), parsed("endInclusive", "date", LocalDate::parse))
                 },
-                { nonEmptyListOf(it) },
             ),
             writeObject { range, gen ->
                 gen.writeStringProperty("start", range.start.toString())
@@ -217,13 +216,12 @@ public class ImpossibleModule : SimpleModule("impossible") {
         )
         add(
             TimeWindow::class.java,
-            ValidatingDeserializer(
+            validating(
                 "$PACKAGE.time.TimeWindow",
                 TimeWindow,
                 readObject("start", "endExclusive") {
                     TimeWindow.Input(parsed("start", "instant", Instant::parse), parsed("endExclusive", "instant", Instant::parse))
                 },
-                { nonEmptyListOf(it) },
             ),
             writeObject { window, gen ->
                 gen.writeStringProperty("start", window.start.toString())
@@ -232,11 +230,10 @@ public class ImpossibleModule : SimpleModule("impossible") {
         )
         add(
             PositiveDuration::class.java,
-            ValidatingDeserializer(
+            validating(
                 "$PACKAGE.time.PositiveDuration",
                 PositiveDuration,
                 readParsed("duration", Duration::parseIsoString),
-                { nonEmptyListOf(it) },
             ),
             writeString { it.value.toIsoString() },
         )
@@ -291,11 +288,10 @@ public class ImpossibleModule : SimpleModule("impossible") {
  * `@JsonDeserialize(using = RatingDeserializer::class)`.
  */
 public open class BoundedIntDeserializer(bounds: IntRange) : ValueDeserializer<BoundedInt>() {
-    private val delegate = ValidatingDeserializer(
+    private val delegate = validating(
         "$PACKAGE.numeric.BoundedInt",
         BoundedInt.factory(bounds),
         readInt,
-        { nonEmptyListOf(it) },
     )
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): BoundedInt = delegate.deserialize(p, ctxt)
@@ -310,20 +306,18 @@ public open class BoundedListDeserializer(private val bounds: IntRange) :
     ValueDeserializer<BoundedList<Any?>>() {
     override fun createContextual(ctxt: DeserializationContext, property: BeanProperty?): ValueDeserializer<*> =
         ElementsOf(elementType(ctxt, property)) { elements ->
-            ValidatingDeserializer(
+            validating(
                 "$PACKAGE.collections.BoundedList",
                 BoundedList.factory<Any?>(bounds),
                 elements,
-                { nonEmptyListOf(it) },
             )
         }
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): BoundedList<Any?> =
-        ValidatingDeserializer(
+        validating(
             "$PACKAGE.collections.BoundedList",
             BoundedList.factory<Any?>(bounds),
             readList(null),
-            { nonEmptyListOf(it) },
         ).deserialize(p, ctxt)
 }
 
@@ -363,7 +357,7 @@ private fun readList(element: JavaType?): Reader<List<Any?>> = { p, ctxt ->
 }
 
 private val decimalDeserializer =
-    ValidatingDeserializer("$PACKAGE.numeric.Decimal", Decimal, readString) { nonEmptyListOf(it) }
+    validating("$PACKAGE.numeric.Decimal", Decimal, readString)
 
 private val readDecimal: Reader<Decimal> = { p, ctxt -> decimalDeserializer.deserialize(p, ctxt) }
 
@@ -372,7 +366,7 @@ private val readMoneyText: Reader<Money.Text> = readObject("amount", "currency")
 }
 
 private fun <A, Error : ValidationError> refinedMoney(name: String, factory: ValueFactory<Money, Error, A>) =
-    ValidatingDeserializer(name, factory, readMoney, { nonEmptyListOf(it) })
+    validating(name, factory, readMoney)
 
 private val moneyDeserializer =
     ValidatingDeserializer("$PACKAGE.money.Money", Money.parser, readMoneyText) { it }

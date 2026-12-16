@@ -355,6 +355,8 @@ public object ErrorMessages {
         is DistinctError.Duplicate -> duplicate("collection.duplicate", error.firstIndex, error.duplicateIndex)
     }
 
+    internal fun malformed(): ErrorMessage = ErrorMessage("decoding.malformed", "The request could not be decoded.")
+
     internal fun missing(): ErrorMessage = ErrorMessage("required.missing", "A value is required.")
 
     private fun greaterThanZero(code: String) = ErrorMessage(code, "Enter a number greater than zero.")

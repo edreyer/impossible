@@ -30,6 +30,7 @@ public final class io/liquidsoftware/safedomain/jackson/InvalidValueException : 
 }
 
 public final class io/liquidsoftware/safedomain/jackson/ValidatingKt {
+	public static final fun asJacksonDeserializer (Lio/liquidsoftware/safedomain/ValueFactory;Ljava/lang/String;Ljava/lang/Class;)Ltools/jackson/databind/ValueDeserializer;
 	public static final fun asJacksonDeserializer (Lio/liquidsoftware/safedomain/ValueFactory;Ljava/lang/String;Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ltools/jackson/databind/ValueDeserializer;
 	public static final fun jacksonSerializer (Lkotlin/jvm/functions/Function1;)Ltools/jackson/databind/ValueSerializer;
 }

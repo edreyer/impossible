@@ -330,6 +330,7 @@ public final class io/liquidsoftware/safedomain/serialization/UniqueListSerializ
 }
 
 public final class io/liquidsoftware/safedomain/serialization/ValidatingSerializerKt {
+	public static final fun asSerializer (Lio/liquidsoftware/safedomain/ValueFactory;Ljava/lang/String;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function1;)Lkotlinx/serialization/KSerializer;
 	public static final fun asSerializer (Lio/liquidsoftware/safedomain/ValueFactory;Ljava/lang/String;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lkotlinx/serialization/KSerializer;
 }
 

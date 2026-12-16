@@ -1,6 +1,5 @@
 package io.liquidsoftware.safedomain.serialization
 
-import arrow.core.nonEmptyListOf
 import io.liquidsoftware.safedomain.collections.BoundedList
 import io.liquidsoftware.safedomain.collections.UniqueList
 import io.liquidsoftware.safedomain.contact.Email
@@ -56,7 +55,6 @@ public object NonBlankStringSerializer : KSerializer<NonBlankString> by NonBlank
     "$PACKAGE.text.NonBlankString",
     String.serializer(),
     NonBlankString::value,
-    { nonEmptyListOf(it) },
 )
 
 /** [Slug] as its text. */
@@ -64,7 +62,6 @@ public object SlugSerializer : KSerializer<Slug> by Slug.asSerializer(
     "$PACKAGE.text.Slug",
     String.serializer(),
     Slug::value,
-    { nonEmptyListOf(it) },
 )
 
 /**
@@ -77,7 +74,6 @@ public object SecretSerializer : KSerializer<Secret> {
         "$PACKAGE.text.Secret",
         String.serializer(),
         Secret::reveal,
-        { nonEmptyListOf(it) },
     )
     override val descriptor: SerialDescriptor = reader.descriptor
     override fun deserialize(decoder: Decoder): Secret = reader.deserialize(decoder)
@@ -92,7 +88,6 @@ public object EmailSerializer : KSerializer<Email> by Email.asSerializer(
     "$PACKAGE.contact.Email",
     String.serializer(),
     Email::value,
-    { nonEmptyListOf(it) },
 )
 
 /** [Phone] as E.164 text. */
@@ -100,7 +95,6 @@ public object PhoneSerializer : KSerializer<Phone> by Phone.asSerializer(
     "$PACKAGE.contact.Phone",
     String.serializer(),
     Phone::value,
-    { nonEmptyListOf(it) },
 )
 
 /** [CountryCode] as its ISO 3166-1 alpha-2 code. */
@@ -108,7 +102,6 @@ public object CountryCodeSerializer : KSerializer<CountryCode> by CountryCode.as
     "$PACKAGE.locale.CountryCode",
     String.serializer(),
     CountryCode::value,
-    { nonEmptyListOf(it) },
 )
 
 /** [LanguageTag] as its BCP 47 text. */
@@ -116,7 +109,6 @@ public object LanguageTagSerializer : KSerializer<LanguageTag> by LanguageTag.as
     "$PACKAGE.locale.LanguageTag",
     String.serializer(),
     LanguageTag::value,
-    { nonEmptyListOf(it) },
 )
 
 // Identity
@@ -129,7 +121,6 @@ public class TypedIdSerializer<Tag> : KSerializer<TypedId<Tag>> by TypedId.facto
     "$PACKAGE.identity.TypedId",
     String.serializer(),
     { it.value.toString() },
-    { nonEmptyListOf(it) },
 )
 
 // Numeric
@@ -142,7 +133,6 @@ public object DecimalSerializer : KSerializer<Decimal> by Decimal.asSerializer(
     "$PACKAGE.numeric.Decimal",
     String.serializer(),
     Decimal::toString,
-    { nonEmptyListOf(it) },
 )
 
 /** [PositiveInt] as a number. */
@@ -150,7 +140,6 @@ public object PositiveIntSerializer : KSerializer<PositiveInt> by PositiveInt.as
     "$PACKAGE.numeric.PositiveInt",
     Int.serializer(),
     PositiveInt::value,
-    { nonEmptyListOf(it) },
 )
 
 /** [NegativeInt] as a number. */
@@ -158,7 +147,6 @@ public object NegativeIntSerializer : KSerializer<NegativeInt> by NegativeInt.as
     "$PACKAGE.numeric.NegativeInt",
     Int.serializer(),
     NegativeInt::value,
-    { nonEmptyListOf(it) },
 )
 
 /** [PositiveLong] as a number. */
@@ -166,7 +154,6 @@ public object PositiveLongSerializer : KSerializer<PositiveLong> by PositiveLong
     "$PACKAGE.numeric.PositiveLong",
     Long.serializer(),
     PositiveLong::value,
-    { nonEmptyListOf(it) },
 )
 
 /** [NegativeLong] as a number. */
@@ -174,7 +161,6 @@ public object NegativeLongSerializer : KSerializer<NegativeLong> by NegativeLong
     "$PACKAGE.numeric.NegativeLong",
     Long.serializer(),
     NegativeLong::value,
-    { nonEmptyListOf(it) },
 )
 
 /** [PositiveDecimal] as decimal text, like [DecimalSerializer]. */
@@ -182,7 +168,6 @@ public object PositiveDecimalSerializer : KSerializer<PositiveDecimal> by Positi
     "$PACKAGE.numeric.PositiveDecimal",
     DecimalSerializer,
     PositiveDecimal::value,
-    { nonEmptyListOf(it) },
 )
 
 /** [NonNegativeDecimal] as decimal text, like [DecimalSerializer]. */
@@ -190,7 +175,6 @@ public object NonNegativeDecimalSerializer : KSerializer<NonNegativeDecimal> by 
     "$PACKAGE.numeric.NonNegativeDecimal",
     DecimalSerializer,
     NonNegativeDecimal::value,
-    { nonEmptyListOf(it) },
 )
 
 /** [NegativeDecimal] as decimal text, like [DecimalSerializer]. */
@@ -198,7 +182,6 @@ public object NegativeDecimalSerializer : KSerializer<NegativeDecimal> by Negati
     "$PACKAGE.numeric.NegativeDecimal",
     DecimalSerializer,
     NegativeDecimal::value,
-    { nonEmptyListOf(it) },
 )
 
 /** [Percentage] as decimal text, like [DecimalSerializer]. */
@@ -206,7 +189,6 @@ public object PercentageSerializer : KSerializer<Percentage> by Percentage.asSer
     "$PACKAGE.numeric.Percentage",
     DecimalSerializer,
     Percentage::value,
-    { nonEmptyListOf(it) },
 )
 
 /**
@@ -217,7 +199,6 @@ public class BoundedIntSerializer(bounds: IntRange) : KSerializer<BoundedInt> by
     "$PACKAGE.numeric.BoundedInt",
     Int.serializer(),
     BoundedInt::value,
-    { nonEmptyListOf(it) },
 )
 
 // Money
@@ -227,7 +208,6 @@ public object CurrencySerializer : KSerializer<Currency> by Currency.asSerialize
     "$PACKAGE.money.Currency",
     String.serializer(),
     Currency::code,
-    { nonEmptyListOf(it) },
 )
 
 @Serializable
@@ -254,7 +234,6 @@ public object PositiveMoneySerializer : KSerializer<PositiveMoney> by PositiveMo
     "$PACKAGE.money.PositiveMoney",
     MoneySerializer,
     PositiveMoney::money,
-    { nonEmptyListOf(it) },
 )
 
 /** [NonNegativeMoney] in the same form as [MoneySerializer]. */
@@ -262,7 +241,6 @@ public object NonNegativeMoneySerializer : KSerializer<NonNegativeMoney> by NonN
     "$PACKAGE.money.NonNegativeMoney",
     MoneySerializer,
     NonNegativeMoney::money,
-    { nonEmptyListOf(it) },
 )
 
 /** [NegativeMoney] in the same form as [MoneySerializer]. */
@@ -270,14 +248,33 @@ public object NegativeMoneySerializer : KSerializer<NegativeMoney> by NegativeMo
     "$PACKAGE.money.NegativeMoney",
     MoneySerializer,
     NegativeMoney::money,
-    { nonEmptyListOf(it) },
 )
 
 // Time
 
+// Only these built-in parsers report invalid wire text with IllegalArgumentException.
+private fun <T> KSerializer<T>.timeInput(): KSerializer<T> {
+    val delegate = this
+    return object : KSerializer<T> by delegate {
+        override fun deserialize(decoder: Decoder): T = try {
+            delegate.deserialize(decoder)
+        } catch (failure: SerializationException) {
+            throw failure
+        } catch (_: IllegalArgumentException) {
+            throw SerializationException("Malformed time value")
+        }
+    }
+}
+
+private object DateInput : KSerializer<LocalDate> by LocalDate.serializer().timeInput()
+private object InstantInput : KSerializer<Instant> by Instant.serializer().timeInput()
+
 @Serializable
 @SerialName("$PACKAGE.time.DateRange.Input")
-private class DateRangeInput(val start: LocalDate, val endInclusive: LocalDate)
+private class DateRangeInput(
+    @Serializable(with = DateInput::class) val start: LocalDate,
+    @Serializable(with = DateInput::class) val endInclusive: LocalDate,
+)
 
 /** [DateRange] as `{"start": "2026-01-01", "endInclusive": "2026-01-31"}`. */
 public object DateRangeSerializer : KSerializer<DateRange> by DateRange.asSerializer(
@@ -288,12 +285,14 @@ public object DateRangeSerializer : KSerializer<DateRange> by DateRange.asSerial
         { DateRangeInput(it.start, it.endInclusive) },
     ),
     { DateRange.Input(it.start, it.endInclusive) },
-    { nonEmptyListOf(it) },
 )
 
 @Serializable
 @SerialName("$PACKAGE.time.TimeWindow.Input")
-private class TimeWindowInput(val start: Instant, val endExclusive: Instant)
+private class TimeWindowInput(
+    @Serializable(with = InstantInput::class) val start: Instant,
+    @Serializable(with = InstantInput::class) val endExclusive: Instant,
+)
 
 /** [TimeWindow] as `{"start": "...Z", "endExclusive": "...Z"}` with ISO 8601 instants. */
 public object TimeWindowSerializer : KSerializer<TimeWindow> by TimeWindow.asSerializer(
@@ -304,15 +303,13 @@ public object TimeWindowSerializer : KSerializer<TimeWindow> by TimeWindow.asSer
         { TimeWindowInput(it.start, it.endExclusive) },
     ),
     { TimeWindow.Input(it.start, it.endExclusive) },
-    { nonEmptyListOf(it) },
 )
 
 /** [PositiveDuration] as ISO 8601 duration text such as `"PT1H30M"`. */
 public object PositiveDurationSerializer : KSerializer<PositiveDuration> by PositiveDuration.asSerializer(
     "$PACKAGE.time.PositiveDuration",
-    Duration.serializer(),
+    Duration.serializer().timeInput(),
     PositiveDuration::value,
-    { nonEmptyListOf(it) },
 )
 
 /** [TimeZoneId] as its IANA id. */
@@ -320,7 +317,6 @@ public object TimeZoneIdSerializer : KSerializer<TimeZoneId> by TimeZoneId.asSer
     "$PACKAGE.time.TimeZoneId",
     String.serializer(),
     TimeZoneId::value,
-    { nonEmptyListOf(it) },
 )
 
 // Web and geo
@@ -330,7 +326,6 @@ public object DomainNameSerializer : KSerializer<DomainName> by DomainName.asSer
     "$PACKAGE.web.DomainName",
     String.serializer(),
     DomainName::value,
-    { nonEmptyListOf(it) },
 )
 
 /** [HttpUrl] as its text. */
@@ -338,7 +333,6 @@ public object HttpUrlSerializer : KSerializer<HttpUrl> by HttpUrl.asSerializer(
     "$PACKAGE.web.HttpUrl",
     String.serializer(),
     HttpUrl::value,
-    { nonEmptyListOf(it) },
 )
 
 /** Either kind of [IpAddress] as its canonical text. */
@@ -346,7 +340,6 @@ public object IpAddressSerializer : KSerializer<IpAddress> by IpAddress.asSerial
     "$PACKAGE.web.IpAddress",
     String.serializer(),
     IpAddress::toString,
-    { nonEmptyListOf(it) },
 )
 
 /** [IpAddress.V4] as dotted quad text. */
@@ -354,7 +347,6 @@ public object Ipv4AddressSerializer : KSerializer<IpAddress.V4> by IpAddress.V4.
     "$PACKAGE.web.IpAddress.V4",
     String.serializer(),
     IpAddress.V4::toString,
-    { nonEmptyListOf(it) },
 )
 
 /** [IpAddress.V6] as canonical RFC 5952 text. */
@@ -362,7 +354,6 @@ public object Ipv6AddressSerializer : KSerializer<IpAddress.V6> by IpAddress.V6.
     "$PACKAGE.web.IpAddress.V6",
     String.serializer(),
     IpAddress.V6::toString,
-    { nonEmptyListOf(it) },
 )
 
 @Serializable
@@ -401,5 +392,4 @@ public class BoundedListSerializer<A>(element: KSerializer<A>, bounds: IntRange)
     "$PACKAGE.collections.BoundedList",
     ListSerializer(element),
     BoundedList<A>::value,
-    { nonEmptyListOf(it) },
 )

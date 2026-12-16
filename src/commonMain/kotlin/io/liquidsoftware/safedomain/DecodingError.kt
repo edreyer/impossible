@@ -7,8 +7,13 @@ public sealed interface DecodingError {
     /** The requested type for malformed input or the rejected value's type for a validation failure. */
     public val typeName: String
 
+    /** RFC 6901 location, empty at the root and null if the decoder has no reliable path. */
+    public val pointer: String?
+
     /** The format could not read the document as the requested type. No parser text or cause is retained. */
-    public data class Malformed(override val typeName: String) : DecodingError
+    public data class Malformed(override val typeName: String, override val pointer: String? = null) : DecodingError {
+        override fun toString(): String = "Malformed $typeName"
+    }
 
     /**
      * A factory rejected a value. [errors] preserves the factory's order and may contain sensitive
@@ -18,7 +23,7 @@ public sealed interface DecodingError {
     public data class InvalidValue(
         override val typeName: String,
         val errors: NonEmptyList<ValidationError>,
-        val pointer: String? = null,
+        override val pointer: String? = null,
     ) : DecodingError {
         public val messages: List<ErrorMessage> = errors.map { it.describe() }
 

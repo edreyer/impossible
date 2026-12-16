@@ -1107,7 +1107,22 @@ on any kotlinx.serialization `StringFormat`. Call it directly inside
 - `DecodingError.InvalidValue` names the rejected type. Its `errors` is a
   `NonEmptyList<ValidationError>` in factory order. Use `messages` for safe
   response codes and text. Individual domain errors may hold sensitive values.
-  Jackson also supplies a JSON Pointer. With kotlinx.serialization, `pointer` is null.
+
+Both failures carry a JSON Pointer when the decoder can identify the location.
+An empty string identifies the root. A null pointer means the location is unknown.
+Jackson and kotlinx JSON retain available field and array locations for malformed input.
+The kotlinx adapter uses the JSON library for its structured error paths. A JSON null at a required root
+raises `InvalidValue` with `RequiredError.Missing` in both modules. An explicitly
+nullable kotlinx serializer accepts null.
+
+Call `failure.toProblemDetails()` for an RFC 9457 response. Malformed input
+defaults to HTTP 400 with code `decoding.malformed`. Rejected values default to
+422 with their original codes and arguments. Use `status = 400` to override this.
+An unavailable location is reported against the whole request.
+
+Custom kotlinx serializers should use `SerializationException` to signal malformed
+data. Unexpected exceptions, including a failed `require` in a custom serializer,
+propagate to the caller.
 
 To use contextual serializers, register `safeDomainSerializersModule` once and mark fields `@Contextual`.
 `Json { serializersModule = safeDomainSerializersModule }`.
@@ -1139,12 +1154,15 @@ Some things to know:
   `@Serializable(with = TypedIdSerializer::class)`, which works on both.
 - **Your own types.** `asSerializer` turns any `ValueFactory` into a validating
   serializer. For an error implementing `ValidationError`, use
-  `Sku.asSerializer("com.example.Sku", String.serializer(), Sku::value) { nonEmptyListOf(it) }`.
+  `Sku.asSerializer("com.example.Sku", String.serializer(), Sku::value)`.
   Use `{ it }` when the factory already accumulates a non-empty list of validation errors.
 
-A decoder stops at the first invalid field. When a client needs every problem at once,
-decode into a DTO of plain strings and numbers and build the domain value with the
-path-aware helpers under [Field paths, messages, and problem details](#field-paths-messages-and-problem-details).
+### Choosing between decoding and validation
+
+Use `decodeValidated` when the first rejected value is enough. Its factory can
+still report several errors, such as both the amount and currency of one `Money`.
+To report errors across independent fields, decode a DTO of plain strings and
+numbers and run `validate { }` with the path-aware helpers under [Field paths, messages, and problem details](#field-paths-messages-and-problem-details).
 [SerializersTest](serialization/src/commonTest/kotlin/io/liquidsoftware/safedomain/serialization/SerializersTest.kt)
 shows each case, and `SerializationLawsTest` checks that every serializer reads back
 what it writes and turns arbitrary text into a value or an `InvalidValueException`.
@@ -1190,7 +1208,7 @@ string. Unknown fields in the object forms (money, ranges, points) follow the ma
 - Kotlin classes that hold value classes such as `Email` need jackson-module-kotlin as
   well (`jacksonMapperBuilder().addModule(ImpossibleModule()).build()`), which Spring Boot
   registers automatically when it is on the classpath.
-- Your own types: `Sku.asJacksonDeserializer("com.example.Sku", String::class.java) { nonEmptyListOf(it) }`
+- Your own types: `Sku.asJacksonDeserializer("com.example.Sku", String::class.java)`
   and `jacksonSerializer(Sku::value)`.
 
 The [Spring recipe](docs/recipes/spring.md) shows the module in a Spring Boot application.

@@ -2,6 +2,9 @@ package io.liquidsoftware.safedomain
 
 import arrow.core.NonEmptyList
 
+private const val BAD_REQUEST = 400
+private const val UNPROCESSABLE_CONTENT = 422
+
 /**
  * An RFC 9457 problem details object for an HTTP API error response, with the RFC's
  * `errors` extension listing each invalid field. This is plain data: render it as
@@ -44,7 +47,7 @@ public data class ProblemDetails(
 public fun <Error> NonEmptyList<FieldError<Error>>.toProblemDetails(
     describe: (Error) -> ErrorMessage,
     title: String = "The request is not valid.",
-    status: Int = 422,
+    status: Int = UNPROCESSABLE_CONTENT,
     type: String = "about:blank",
     instance: String? = null,
     detail: String? = if (size == 1) "The request has 1 problem." else "The request has $size problems.",
@@ -63,8 +66,32 @@ public fun <Error> NonEmptyList<FieldError<Error>>.toProblemDetails(
  */
 public fun NonEmptyList<FieldError<ValidationError>>.toProblemDetails(
     title: String = "The request is not valid.",
-    status: Int = 422,
+    status: Int = UNPROCESSABLE_CONTENT,
     type: String = "about:blank",
     instance: String? = null,
     detail: String? = if (size == 1) "The request has 1 problem." else "The request has $size problems.",
 ): ProblemDetails = toProblemDetails({ it.describe() }, title, status, type, instance, detail)
+
+/**
+ * Renders a decoding failure as RFC 9457 problem details. Malformed input defaults to 400
+ * and rejected values to 422. A missing location is reported against the whole request.
+ */
+public fun DecodingError.toProblemDetails(
+    status: Int = when (this) {
+        is DecodingError.Malformed -> BAD_REQUEST
+        is DecodingError.InvalidValue -> UNPROCESSABLE_CONTENT
+    },
+    title: String = "The request is not valid.",
+    type: String = "about:blank",
+    instance: String? = null,
+    detail: String? = null,
+): ProblemDetails {
+    val descriptions = when (this) {
+        is DecodingError.Malformed -> listOf(ErrorMessages.malformed())
+        is DecodingError.InvalidValue -> messages
+    }
+    val fields = descriptions.map { message ->
+        ProblemDetails.InvalidField(pointer.orEmpty(), message.code, message.text, message.arguments)
+    }
+    return ProblemDetails(type, title, status, detail, instance, fields)
+}

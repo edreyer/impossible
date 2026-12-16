@@ -2,6 +2,7 @@ package io.liquidsoftware.safedomain.serialization
 
 import arrow.core.Either
 import arrow.core.NonEmptyList
+import arrow.core.nonEmptyListOf
 import arrow.core.raise.either
 import io.liquidsoftware.safedomain.DecodingError
 import io.liquidsoftware.safedomain.ValidationError
@@ -14,6 +15,13 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
+/** Adapts a factory that reports a single validation error. */
+public fun <Input, Error : ValidationError, Value> ValueFactory<Input, Error, Value>.asSerializer(
+    serialName: String,
+    input: KSerializer<Input>,
+    render: (Value) -> Input,
+): KSerializer<Value> = asSerializer(serialName, input, render) { nonEmptyListOf(it) }
+
 /**
  * A serializer that writes [render] of a value with [input] and reads by running the
  * decoded input through this factory, so invalid data never becomes a value. A failure
@@ -22,7 +30,7 @@ import kotlinx.serialization.encoding.Encoder
  * [SerializationException] that does not quote it.
  *
  * Use it to serialize your own refined types:
- * `object SkuSerializer : KSerializer<Sku> by Sku.asSerializer("com.example.Sku", String.serializer(), Sku::value) { nonEmptyListOf(it) }`.
+ * `object SkuSerializer : KSerializer<Sku> by Sku.asSerializer("com.example.Sku", String.serializer(), Sku::value)`.
  */
 public fun <Input, Error, Value> ValueFactory<Input, Error, Value>.asSerializer(
     serialName: String,
@@ -62,12 +70,9 @@ private class ValidatingSerializer<Input, Error, Value>(
         decoder.decodeSerializableValue(input)
     } catch (e: InvalidValueException) {
         throw e
-    } catch (failure: IllegalArgumentException) {
+    } catch (failure: SerializationException) {
         failure.rethrowCancellation()
-        // Date, instant and duration parsers throw IllegalArgumentExceptions that quote the
-        // input, and Json wraps them (and its own decoding errors) in exceptions that quote
-        // the document, so report malformed data without either message.
-        throw SerializationException("Malformed $serialName")
+        throw MalformedInput(serialName, failure)
     }
 }
 

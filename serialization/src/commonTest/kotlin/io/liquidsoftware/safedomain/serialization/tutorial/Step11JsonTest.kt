@@ -1,6 +1,5 @@
 package io.liquidsoftware.safedomain.serialization.tutorial
 
-import arrow.core.nonEmptyListOf
 import arrow.core.raise.either
 import io.liquidsoftware.safedomain.DecodingError
 import io.liquidsoftware.safedomain.ErrorMessage
@@ -58,7 +57,6 @@ object IsbnSerializer : KSerializer<Isbn> by Isbn.asSerializer(
     serialName = "com.example.bookshop.Isbn",
     input = String.serializer(),
     render = Isbn::value,
-    errors = { nonEmptyListOf(it) },
 )
 
 object RatingSerializer : KSerializer<BoundedInt> by BoundedIntSerializer(1..5)

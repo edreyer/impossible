@@ -2,6 +2,7 @@ package io.liquidsoftware.safedomain.jackson
 
 import arrow.core.Either
 import arrow.core.NonEmptyList
+import arrow.core.nonEmptyListOf
 import arrow.core.raise.either
 import io.liquidsoftware.safedomain.ValidationError
 import io.liquidsoftware.safedomain.ValueFactory
@@ -12,13 +13,19 @@ import tools.jackson.databind.SerializationContext
 import tools.jackson.databind.ValueDeserializer
 import tools.jackson.databind.ValueSerializer
 
+/** Adapts a factory that reports a single validation error. */
+public fun <Input, Error : ValidationError, Value> ValueFactory<Input, Error, Value>.asJacksonDeserializer(
+    typeName: String,
+    input: Class<Input>,
+): ValueDeserializer<Value> = asJacksonDeserializer(typeName, input) { nonEmptyListOf(it) }
+
 /**
  * A deserializer that reads [input] with Jackson's usual rules and runs it through this
  * factory, so invalid data never becomes a value. A failure throws
  * [InvalidValueException] carrying the validation failures returned by [errors].
  *
  * Use it for your own refined types, next to [jacksonSerializer]:
- * `module.addDeserializer(Sku::class.java, Sku.asJacksonDeserializer("com.example.Sku", String::class.java) { nonEmptyListOf(it) })`.
+ * `module.addDeserializer(Sku::class.java, Sku.asJacksonDeserializer("com.example.Sku", String::class.java))`.
  */
 public fun <Input, Error, Value> ValueFactory<Input, Error, Value>.asJacksonDeserializer(
     typeName: String,
@@ -38,6 +45,12 @@ public fun <Value, Output> jacksonSerializer(render: (Value) -> Output): ValueSe
 
 /** Reads a factory's input from the parser's current token. */
 internal typealias Reader<Input> = (JsonParser, DeserializationContext) -> Input
+
+internal fun <Input, Error : ValidationError, Value> validating(
+    typeName: String,
+    factory: ValueFactory<Input, Error, Value>,
+    read: Reader<Input>,
+): ValueDeserializer<Value> = ValidatingDeserializer(typeName, factory, read) { nonEmptyListOf(it) }
 
 internal class ValidatingDeserializer<Input, Error, Value>(
     private val typeName: String,

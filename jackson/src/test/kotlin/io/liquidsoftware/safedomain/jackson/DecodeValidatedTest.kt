@@ -7,6 +7,7 @@ import io.liquidsoftware.safedomain.collections.UniqueList
 import io.liquidsoftware.safedomain.money.Money
 import io.liquidsoftware.safedomain.numeric.Decimal
 import io.liquidsoftware.safedomain.numeric.PositiveInt
+import io.liquidsoftware.safedomain.toProblemDetails
 import tools.jackson.core.type.TypeReference
 import tools.jackson.databind.exc.InvalidDefinitionException
 import tools.jackson.databind.json.JsonMapper
@@ -64,5 +65,23 @@ class DecodeValidatedTest {
         assertIs<Money.Error.InvalidCurrency>(failure.errors.last())
         assertEquals(2, failure.errors.size)
         assertFalse("secret" in failure.toString())
+    }
+
+    @Test
+    fun `a wrong token retains the nested wire field`() {
+        val input = """{"price":{"amount":123,"currency":"EUR"}}"""
+        val result = either { mapper.decodeValidated(Review::class.java, input) }
+        val failure = assertIs<DecodingError.Malformed>(result.leftOrNull())
+        assertEquals("/price/amount", failure.pointer)
+        assertEquals("/price/amount", failure.toProblemDetails().errors.single().pointer)
+    }
+
+    @Test
+    fun `a single error factory needs no boilerplate`() {
+        val reader = Sku.asJacksonDeserializer("example.Sku", String::class.java)
+        val module = tools.jackson.databind.module.SimpleModule().addDeserializer(Sku::class.java, reader)
+        val skus = JsonMapper.builder().addModule(module).build()
+        val invalid = either { skus.decodeValidated(Sku::class.java, "\"A B\"") }
+        assertIs<DecodingError.InvalidValue>(invalid.leftOrNull())
     }
 }

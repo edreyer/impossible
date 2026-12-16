@@ -131,6 +131,8 @@ sealed interface io.liquidsoftware.safedomain.time/EffectivePeriod { // io.liqui
 }
 
 sealed interface io.liquidsoftware.safedomain/DecodingError { // io.liquidsoftware.safedomain/DecodingError|null[0]
+    abstract val pointer // io.liquidsoftware.safedomain/DecodingError.pointer|{}pointer[0]
+        abstract fun <get-pointer>(): kotlin/String? // io.liquidsoftware.safedomain/DecodingError.pointer.<get-pointer>|<get-pointer>(){}[0]
     abstract val typeName // io.liquidsoftware.safedomain/DecodingError.typeName|{}typeName[0]
         abstract fun <get-typeName>(): kotlin/String // io.liquidsoftware.safedomain/DecodingError.typeName.<get-typeName>|<get-typeName>(){}[0]
 
@@ -156,13 +158,16 @@ sealed interface io.liquidsoftware.safedomain/DecodingError { // io.liquidsoftwa
     }
 
     final class Malformed : io.liquidsoftware.safedomain/DecodingError { // io.liquidsoftware.safedomain/DecodingError.Malformed|null[0]
-        constructor <init>(kotlin/String) // io.liquidsoftware.safedomain/DecodingError.Malformed.<init>|<init>(kotlin.String){}[0]
+        constructor <init>(kotlin/String, kotlin/String? = ...) // io.liquidsoftware.safedomain/DecodingError.Malformed.<init>|<init>(kotlin.String;kotlin.String?){}[0]
 
+        final val pointer // io.liquidsoftware.safedomain/DecodingError.Malformed.pointer|{}pointer[0]
+            final fun <get-pointer>(): kotlin/String? // io.liquidsoftware.safedomain/DecodingError.Malformed.pointer.<get-pointer>|<get-pointer>(){}[0]
         final val typeName // io.liquidsoftware.safedomain/DecodingError.Malformed.typeName|{}typeName[0]
             final fun <get-typeName>(): kotlin/String // io.liquidsoftware.safedomain/DecodingError.Malformed.typeName.<get-typeName>|<get-typeName>(){}[0]
 
         final fun component1(): kotlin/String // io.liquidsoftware.safedomain/DecodingError.Malformed.component1|component1(){}[0]
-        final fun copy(kotlin/String = ...): io.liquidsoftware.safedomain/DecodingError.Malformed // io.liquidsoftware.safedomain/DecodingError.Malformed.copy|copy(kotlin.String){}[0]
+        final fun component2(): kotlin/String? // io.liquidsoftware.safedomain/DecodingError.Malformed.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String? = ...): io.liquidsoftware.safedomain/DecodingError.Malformed // io.liquidsoftware.safedomain/DecodingError.Malformed.copy|copy(kotlin.String;kotlin.String?){}[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.safedomain/DecodingError.Malformed.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain/DecodingError.Malformed.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // io.liquidsoftware.safedomain/DecodingError.Malformed.toString|toString(){}[0]
@@ -1894,6 +1899,7 @@ final object io.liquidsoftware.safedomain/ErrorMessages { // io.liquidsoftware.s
 }
 
 final fun (arrow.core/NonEmptyList<io.liquidsoftware.safedomain/FieldError<io.liquidsoftware.safedomain/ValidationError>>).io.liquidsoftware.safedomain/toProblemDetails(kotlin/String = ..., kotlin/Int = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ...): io.liquidsoftware.safedomain/ProblemDetails // io.liquidsoftware.safedomain/toProblemDetails|toProblemDetails@arrow.core.NonEmptyList<io.liquidsoftware.safedomain.FieldError<io.liquidsoftware.safedomain.ValidationError>>(kotlin.String;kotlin.Int;kotlin.String;kotlin.String?;kotlin.String?){}[0]
+final fun (io.liquidsoftware.safedomain/DecodingError).io.liquidsoftware.safedomain/toProblemDetails(kotlin/Int = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ...): io.liquidsoftware.safedomain/ProblemDetails // io.liquidsoftware.safedomain/toProblemDetails|toProblemDetails@io.liquidsoftware.safedomain.DecodingError(kotlin.Int;kotlin.String;kotlin.String;kotlin.String?;kotlin.String?){}[0]
 final fun <#A: kotlin/Any, #B: kotlin/Any?, #C: kotlin/Any> (io.liquidsoftware.safedomain/ValueFactory<#A, #B, #C>).io.liquidsoftware.safedomain/optional(): io.liquidsoftware.safedomain/ValueFactory<#A?, #B, #C?> // io.liquidsoftware.safedomain/optional|optional@io.liquidsoftware.safedomain.ValueFactory<0:0,0:1,0:2>(){0§<kotlin.Any>;1§<kotlin.Any?>;2§<kotlin.Any>}[0]
 final fun <#A: kotlin/Any, #B: kotlin/Any?, #C: kotlin/Any?> (io.liquidsoftware.safedomain/ValueFactory<#A, #B, #C>).io.liquidsoftware.safedomain/required(): io.liquidsoftware.safedomain/ValueFactory<#A?, io.liquidsoftware.safedomain/RequiredError<#B>, #C> // io.liquidsoftware.safedomain/required|required@io.liquidsoftware.safedomain.ValueFactory<0:0,0:1,0:2>(){0§<kotlin.Any>;1§<kotlin.Any?>;2§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?, #B: io.liquidsoftware.safedomain/ValidationError, #C: kotlin/Any?> (context(io.liquidsoftware.safedomain/ValidationScope<io.liquidsoftware.safedomain/FieldError<io.liquidsoftware.safedomain/ValidationError>>), io.liquidsoftware.safedomain/ValueFactory<#A, #B, #C>).io.liquidsoftware.safedomain/eachFieldAt(kotlin.collections/Iterable<#A>, kotlin/String? = ...): io.liquidsoftware.safedomain/PathField<kotlin.collections/List<#C>> // io.liquidsoftware.safedomain/eachFieldAt|eachFieldAt(io.liquidsoftware.safedomain.ValidationScope<io.liquidsoftware.safedomain.FieldError<io.liquidsoftware.safedomain.ValidationError>>)@io.liquidsoftware.safedomain.ValueFactory<0:0,0:1,0:2>(kotlin.collections.Iterable<0:0>;kotlin.String?){0§<kotlin.Any?>;1§<io.liquidsoftware.safedomain.ValidationError>;2§<kotlin.Any?>}[0]

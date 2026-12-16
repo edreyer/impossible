@@ -17,14 +17,13 @@ Tests in this module can't see the library module's tests, so this step uses a
 condensed copy of step 3's `Isbn` (one error case, no check digit). `asSerializer`
 turns any `ValueFactory` into a serializer. You say how a value is written (`render`)
 and how to collect its errors. Here `Isbn.Error` implements `ValidationError`
-and defines `describe()` as in step 10. Import `arrow.core.nonEmptyListOf`.
+and defines `describe()` as in step 10.
 
 ```kotlin
 object IsbnSerializer : KSerializer<Isbn> by Isbn.asSerializer(
     serialName = "com.example.bookshop.Isbn",
     input = String.serializer(),
     render = Isbn::value,
-    errors = { nonEmptyListOf(it) },
 )
 ```
 
@@ -121,10 +120,12 @@ something safe, such as a hash, before writing.
 
 ## One error, or all of them?
 
-A decoder stops at the first rejected value. Its factory may report several errors.
+Use `decodeValidated` to stop at the first rejected value. Its factory may report
+several errors. Call `toProblemDetails()` on the failure to get a 400 for malformed
+input or a 422 for rejected values.
 For a form or an API where the client should see every problem at once, decode into
 a DTO of plain strings and numbers (such as step 9's `OrderInput`) and build the
-domain value with the path-aware factory. Step 10 then turns all its failures into
+domain value with `validate { }` and the path-aware field helpers. Step 10 then turns all its failures into
 one problem details response.
 
 ## What you have now
