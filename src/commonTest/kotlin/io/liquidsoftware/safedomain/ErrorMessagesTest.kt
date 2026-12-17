@@ -38,11 +38,11 @@ class ErrorMessagesTest {
         val jpy = Currency.fromTrusted("JPY")
         assertEquals(
             "Enter an amount with at most 2 decimal places.",
-            ErrorMessages.describe(Money.Error.NotInMinorUnits(Decimal.parse("1.234"), 2)).text,
+            ErrorMessages.describe(Money.Error.NotInMinorUnits(Decimal.fromTrusted("1.234"), 2)).text,
         )
         assertEquals(
             "Enter a whole amount, without decimal places.",
-            ErrorMessages.describe(Money.Error.NotInMinorUnits(Decimal.parse("1.5"), 0)).text,
+            ErrorMessages.describe(Money.Error.NotInMinorUnits(Decimal.fromTrusted("1.5"), 0)).text,
         )
         assertEquals(
             ErrorMessages.describe(Currency.Error.UnsupportedCode("ZZZ")),

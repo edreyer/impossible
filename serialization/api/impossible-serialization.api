@@ -52,6 +52,10 @@ public final class io/liquidsoftware/safedomain/serialization/DecimalSerializer 
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
+public final class io/liquidsoftware/safedomain/serialization/DecodeValidatedKt {
+	public static final fun decodeValidated (Larrow/core/raise/Raise;Lkotlinx/serialization/StringFormat;Lkotlinx/serialization/DeserializationStrategy;Ljava/lang/String;)Ljava/lang/Object;
+}
+
 public final class io/liquidsoftware/safedomain/serialization/DomainNameSerializer : kotlinx/serialization/KSerializer {
 	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/DomainNameSerializer;
 	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/web/DomainName;
@@ -89,8 +93,9 @@ public final class io/liquidsoftware/safedomain/serialization/HttpUrlSerializer 
 }
 
 public final class io/liquidsoftware/safedomain/serialization/InvalidValueException : kotlinx/serialization/SerializationException {
-	public fun <init> (Ljava/lang/String;Ljava/lang/Object;Ljava/util/List;)V
-	public final fun getError ()Ljava/lang/Object;
+	public fun <init> (Lio/liquidsoftware/safedomain/DecodingError$InvalidValue;)V
+	public final fun getErrors-1X0FA-Y ()Ljava/util/List;
+	public final fun getFailure ()Lio/liquidsoftware/safedomain/DecodingError$InvalidValue;
 	public final fun getMessages ()Ljava/util/List;
 	public final fun getSerialName ()Ljava/lang/String;
 }
@@ -325,6 +330,7 @@ public final class io/liquidsoftware/safedomain/serialization/UniqueListSerializ
 }
 
 public final class io/liquidsoftware/safedomain/serialization/ValidatingSerializerKt {
+	public static final fun asSerializer (Lio/liquidsoftware/safedomain/ValueFactory;Ljava/lang/String;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function1;)Lkotlinx/serialization/KSerializer;
 	public static final fun asSerializer (Lio/liquidsoftware/safedomain/ValueFactory;Ljava/lang/String;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lkotlinx/serialization/KSerializer;
 }
 

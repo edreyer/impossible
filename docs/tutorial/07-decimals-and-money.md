@@ -12,11 +12,11 @@ from the root package `field`, `flatField`, `optional`, `validate`, `fromTrusted
 ## Exact decimals
 
 Prices never go through `Double`. The library's own `Decimal` behaves the same on
-every platform and mirrors `java.math.BigDecimal`: `Decimal.parse("12.30")` keeps its
+every platform and mirrors `java.math.BigDecimal`: `Decimal.fromTrusted("12.30")` keeps its
 scale of 2, `equals` includes the scale, and `compareTo` compares the number. So
 `12.30` and `12.3` are not equal but compare as the same amount.
 
-`Percentage` is a `Decimal` from 0 to 100: `Percentage.from(Decimal.parse("12.5"))`
+`Percentage` is a `Decimal` from 0 to 100: `Percentage.from(Decimal.fromTrusted("12.5"))`
 means 12.5%, and its `ratio` is exactly `0.125`.
 
 ## Money is counted in minor units
@@ -28,16 +28,18 @@ never rounds:
 ```kotlin
 val usd: Currency = Currency.fromTrusted("USD")
 
-fun dollars(amount: String): Money = Money.fromTrusted(Money.Input(Decimal.parse(amount), "USD"))
+fun dollars(amount: String): Money = Money.fromTrusted(Money.Input(Decimal.fromTrusted(amount), "USD"))
 
 context(raise: Raise<Money.Error>)
-fun price(amount: String, currency: Currency): Money = Money.of(Decimal.parse(amount), currency)
+fun price(amount: String, currency: Currency): Money =
+    Money.of(Decimal.from(amount) { Money.Error.InvalidAmount(amount) }, currency)
 ```
 
 `price("12.99", usd)` is 1299 cents. `price("12.995", usd)` raises
 `NotInMinorUnits(12.995, 2)`: deciding how to round is your job, not the parser's.
-(`dollars` is a helper for literals in the tests; `Decimal.parse` throws on text that
-isn't a number, so use it only on literals too.)
+Use `dollars` only with trusted literals. For input from a user, `Decimal.parse`
+raises `Decimal.Error.InvalidFormat`. The `price` function uses the same parser
+through `Decimal.from` and maps that failure to `Money.Error.InvalidAmount`.
 
 ## A price tag: parse, refine, accumulate
 
@@ -74,7 +76,7 @@ class PriceTag private constructor(val price: PositiveMoney, val discount: Perce
 }
 ```
 
-`PriceTagInput(Money.Text("twelve", "usd"), Decimal.parse("150"))` reports three
+`PriceTagInput(Money.Text("twelve", "usd"), Decimal.fromTrusted("150"))` reports three
 errors: `InvalidPrice(InvalidAmount("twelve"))`,
 `InvalidPrice(InvalidCurrency(UnsupportedCode("usd")))` (codes are case-sensitive) and
 `InvalidDiscount(OutOfRange(150))`. A price of `0.00` is valid money but gives

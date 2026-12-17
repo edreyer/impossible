@@ -1,7 +1,9 @@
 package io.liquidsoftware.safedomain.jackson
 
+import arrow.core.nonEmptyListOf
 import io.liquidsoftware.safedomain.ErrorMessage
 import io.liquidsoftware.safedomain.RequiredError
+import io.liquidsoftware.safedomain.ValidationError
 import io.liquidsoftware.safedomain.ValueFactory
 import io.liquidsoftware.safedomain.collections.BoundedList
 import io.liquidsoftware.safedomain.collections.UniqueList
@@ -57,14 +59,18 @@ value class Sku private constructor(val value: String) {
 }
 
 class JacksonModuleTest {
+    private data object InvalidSku : ValidationError {
+        override fun describe(): ErrorMessage = ErrorMessage("sku.invalid", "Not a SKU.")
+    }
+
     private val mapper = JsonMapper.builder().addModule(ImpossibleModule()).build()
 
     @Test
     fun `text and numbers use their plain JSON forms`() {
         assertEquals("\"ann@example.com\"", mapper.writeValueAsString(Email.fromTrusted("ann@example.com")))
         assertEquals("7", mapper.writeValueAsString(PositiveInt.fromTrusted(7)))
-        assertEquals("\"12.30\"", mapper.writeValueAsString(Decimal.parse("12.30")))
-        assertEquals(Decimal.parse("12.30"), mapper.readValue("\"12.30\"", Decimal::class.java))
+        assertEquals("\"12.30\"", mapper.writeValueAsString(Decimal.fromTrusted("12.30")))
+        assertEquals(Decimal.fromTrusted("12.30"), mapper.readValue("\"12.30\"", Decimal::class.java))
     }
 
     @Test
@@ -152,7 +158,7 @@ class JacksonModuleTest {
             .addDeserializer(
                 Sku::class.java,
                 Sku.asJacksonDeserializer("com.example.Sku", String::class.java) {
-                    listOf(ErrorMessage("sku.invalid", "Not a SKU."))
+                    nonEmptyListOf(InvalidSku)
                 },
             )
             .addSerializer(Sku::class.java, jacksonSerializer(Sku::value))
@@ -182,7 +188,7 @@ class JacksonModuleTest {
     fun `unique lists report a missing element at its index`() {
         val type = object : TypeReference<UniqueList<PositiveInt>>() {}
         val failure = assertFailsWith<InvalidValueException> { mapper.readValue("[1,null]", type) }
-        assertEquals(RequiredError.Missing, failure.error)
+        assertEquals(RequiredError.Missing, failure.errors.single())
         assertEquals("/1", failure.pointer)
         assertEquals(listOf("required.missing"), failure.messages.map { it.code })
     }
@@ -192,7 +198,7 @@ class JacksonModuleTest {
         val failure = assertFailsWith<InvalidValueException> {
             mapper.readValue("""{"tags":[null]}""", Review::class.java)
         }
-        assertEquals(RequiredError.Missing, failure.error)
+        assertEquals(RequiredError.Missing, failure.errors.single())
         assertEquals("/tags/0", failure.pointer)
     }
 }

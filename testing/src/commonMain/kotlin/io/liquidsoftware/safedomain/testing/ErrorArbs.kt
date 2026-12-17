@@ -129,6 +129,10 @@ public fun PositiveLong.Companion.errorArb(): Arb<PositiveLong.Error> =
 public fun NegativeLong.Companion.errorArb(): Arb<NegativeLong.Error> =
     Arb.long(0..Long.MAX_VALUE).map { rejected { NegativeLong.from(it) } }
 
+/** Decimal text rejected by the parser. */
+public fun Decimal.Companion.errorArb(): Arb<Decimal.Error> =
+    Arb.untrustedText(0..20).map { rejected { Decimal.parse("x$it") } }
+
 /** [PositiveDecimal.Error.NonPositive] for zeros of several scales and negative decimals. */
 public fun PositiveDecimal.Companion.errorArb(): Arb<PositiveDecimal.Error> =
     Decimal.arb().map { if (it.sign > 0) -it else it }.map { rejected { PositiveDecimal.from(it) } }
@@ -188,7 +192,7 @@ public fun Money.Companion.errorArb(): Arb<Money.Error> {
     val outOfRange = arbitrary { rs ->
         val digits = (1..rs.random.nextInt(20, 31)).joinToString("") { DIGITS.drop(1).random(rs.random).toString() }
         val sign = if (rs.random.nextBoolean()) "-" else ""
-        rejected { Money.of(Decimal.parse(sign + digits), monetary.bind()) }
+        rejected { Money.of(Decimal.fromTrusted(sign + digits), monetary.bind()) }
     }
     return Arb.choice(invalidAmount, invalidCurrency, noMinorUnits, notInMinorUnits, outOfRange)
 }

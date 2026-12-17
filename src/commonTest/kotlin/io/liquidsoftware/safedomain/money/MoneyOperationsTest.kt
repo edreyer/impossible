@@ -21,7 +21,7 @@ class MoneyOperationsTest {
     private fun money(amount: Decimal, currency: Currency): Money =
         either<Money.Error, Money> { Money.of(amount, currency) }.getOrNull()!!
 
-    private fun usd(amount: String): Money = money(Decimal.parse(amount), usd)
+    private fun usd(amount: String): Money = money(Decimal.fromTrusted(amount), usd)
 
     private fun usdMinor(minor: Long): Money = either<Money.Error, Money> { Money.ofMinor(minor, usd) }.getOrNull()!!
 
@@ -60,23 +60,23 @@ class MoneyOperationsTest {
         )
         assertEquals(
             Either.Right(usd("1.23")),
-            calc { usd("9.87").multiply(Percentage.fromTrusted(Decimal.parse("12.5")), RoundingMode.HALF_EVEN) },
+            calc { usd("9.87").multiply(Percentage.fromTrusted(Decimal.fromTrusted("12.5")), RoundingMode.HALF_EVEN) },
         )
         assertEquals(
             Either.Right(usd("1.24")),
-            calc { usd("9.87").multiply(Percentage.fromTrusted(Decimal.parse("12.5")), RoundingMode.UP) },
+            calc { usd("9.87").multiply(Percentage.fromTrusted(Decimal.fromTrusted("12.5")), RoundingMode.UP) },
         )
         assertEquals(
             Either.Right(usd("0.02")),
             calc {
-                usd("0.10").multiply(Decimal.parse("0.15"), RoundingMode.HALF_UP)
+                usd("0.10").multiply(Decimal.fromTrusted("0.15"), RoundingMode.HALF_UP)
             },
         )
-        assertEquals(Either.Right(usd("0.33")), calc { usd("1").divide(Decimal.parse("3"), RoundingMode.DOWN) })
-        assertEquals(Either.Right(usd("0.34")), calc { usd("1").divide(Decimal.parse("3"), RoundingMode.UP) })
+        assertEquals(Either.Right(usd("0.33")), calc { usd("1").divide(Decimal.fromTrusted("3"), RoundingMode.DOWN) })
+        assertEquals(Either.Right(usd("0.34")), calc { usd("1").divide(Decimal.fromTrusted("3"), RoundingMode.UP) })
         assertEquals(
             Either.Left(Money.ArithmeticError.RoundingRequired),
-            calc { usd("1").divide(Decimal.parse("3"), RoundingMode.UNNECESSARY) },
+            calc { usd("1").divide(Decimal.fromTrusted("3"), RoundingMode.UNNECESSARY) },
         )
         assertEquals(
             Either.Left(Money.ArithmeticError.DivisionByZero),
@@ -84,7 +84,10 @@ class MoneyOperationsTest {
                 usd("1").divide(Decimal.ZERO, RoundingMode.DOWN)
             },
         )
-        assertEquals(Either.Right(usd("0.50")), calc { usd("1").divide(Decimal.parse("2"), RoundingMode.UNNECESSARY) })
+        assertEquals(
+            Either.Right(usd("0.50")),
+            calc { usd("1").divide(Decimal.fromTrusted("2"), RoundingMode.UNNECESSARY) },
+        )
     }
 
     @Test

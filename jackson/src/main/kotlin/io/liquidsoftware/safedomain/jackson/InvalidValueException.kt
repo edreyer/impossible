@@ -1,20 +1,26 @@
 package io.liquidsoftware.safedomain.jackson
 
+import arrow.core.NonEmptyList
+import io.liquidsoftware.safedomain.DecodingError
 import io.liquidsoftware.safedomain.ErrorMessage
+import io.liquidsoftware.safedomain.ValidationError
 import tools.jackson.core.JsonParser
 import tools.jackson.databind.DatabindException
 
-/**
- * Reading found well-formed JSON that the type's factory rejected. [error] is the
- * factory's typed error (cast it to the type's `Error`), [messages] describe it with
- * stable codes, and [pointer] is the RFC 6901 JSON Pointer of the rejected value, such as
- * `/email`, ready for a problem-details response. The exception message lists only the
- * codes, never the rejected input, which may be personal data or a secret.
- */
-public class InvalidValueException(
+/** Jackson bridge for a factory rejection. Use [decodeValidated] for typed decoding. */
+public class InvalidValueException private constructor(
     parser: JsonParser?,
-    public val typeName: String,
-    public val error: Any?,
-    public val messages: List<ErrorMessage>,
+    public val failure: DecodingError.InvalidValue,
     public val pointer: String,
-) : DatabindException(parser, "Invalid $typeName: ${messages.joinToString { it.code }}")
+) : DatabindException(parser, failure.toString()) {
+    public constructor(
+        parser: JsonParser?,
+        typeName: String,
+        errors: NonEmptyList<ValidationError>,
+        pointer: String,
+    ) : this(parser, DecodingError.InvalidValue(typeName, errors, pointer), pointer)
+
+    public val typeName: String get() = failure.typeName
+    public val errors: NonEmptyList<ValidationError> get() = failure.errors
+    public val messages: List<ErrorMessage> get() = failure.messages
+}

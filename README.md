@@ -516,9 +516,14 @@ programmer-supplied values only, never untrusted input. Common constants are pro
 
 ## Decimals and percentages
 
+Parse untrusted text with `either { Decimal.parse(raw) }` or `Decimal.fromEither(raw)`.
+Both return `Either<Decimal.Error, Decimal>`. Invalid syntax and scales outside the
+`Int` range raise `Decimal.Error.InvalidFormat` with code `decimal.invalid_format`.
+Use `Decimal.fromTrusted("12.30")` for literals.
+
 Exact decimals use the library's own `Decimal`, which works the same on every
 platform. It stores an arbitrary-precision unscaled integer and an `Int` scale,
-and mirrors `java.math.BigDecimal`: `Decimal.parse("12.30")` keeps scale 2,
+and mirrors `java.math.BigDecimal`: `Decimal.fromTrusted("12.30")` keeps scale 2,
 `equals` includes scale while `compareTo` is numeric even beyond the arithmetic
 expansion limit, and `toString` matches
 `BigDecimal.toString()`. `+`, `-`, `*` and unary minus are exact; `divide` and
@@ -541,8 +546,8 @@ val perUnit = Either.catch { total.divide(count, 2, RoundingMode.HALF_EVEN) }
     .mapLeft { PriceError.NotDivisible }.bind()
 ```
 
-`PositiveDecimal.from(Decimal.parse(...))` and `NonNegativeDecimal.from(Decimal.parse(...))`
-enforce their sign invariants. `Percentage.from(Decimal.parse("12.5"))` means **12.5%**
+`PositiveDecimal.from(Decimal.fromTrusted(...))` and `NonNegativeDecimal.from(Decimal.fromTrusted(...))`
+enforce their sign invariants. `Percentage.from(Decimal.fromTrusted("12.5"))` means **12.5%**
 and accepts the inclusive range `0..100`. It is suitable for bounded proportions,
 discounts, and progress; growth rates above 100% require a different domain type.
 These factories accept already parsed `Decimal` values, like the integer
@@ -571,14 +576,15 @@ configuration, so an empty range throws.
 
 ```kotlin
 import arrow.core.raise.either
+import io.liquidsoftware.safedomain.fromTrusted
 import io.liquidsoftware.safedomain.numeric.Decimal
 import io.liquidsoftware.safedomain.numeric.NonNegativeDecimal
 import io.liquidsoftware.safedomain.numeric.Percentage
 import io.liquidsoftware.safedomain.numeric.PositiveDecimal
 
-val quantity = either { PositiveDecimal.from(Decimal.parse("2.500")) }
-val balance = either { NonNegativeDecimal.from(Decimal.parse("0.00")) }
-val discount = either { Percentage.from(Decimal.parse("12.50")) }
+val quantity = either { PositiveDecimal.from(Decimal.fromTrusted("2.500")) }
+val balance = either { NonNegativeDecimal.from(Decimal.fromTrusted("0.00")) }
+val discount = either { Percentage.from(Decimal.fromTrusted("12.50")) }
 ```
 
 ## Typed identifiers
@@ -1008,7 +1014,7 @@ pairs your precise error with a `FieldPath`, which renders as `lines[2].price` o
 APIs, as the JSON Pointer `/lines/2/price`. The original `field` helpers are unchanged
 for composites that don't need paths.
 
-`ErrorMessages.describe(error)` gives every error this library defines a stable code,
+`ErrorMessages.describe(error)` gives each validation error a stable code,
 such as `email.invalid_format`, a default English sentence, and the arguments a
 translation needs. Descriptions never quote rejected text, which may be personal data
 or a secret. Describe your own errors by delegating to it. To localize, look up the code
@@ -1086,15 +1092,39 @@ data class Signup(
     @Serializable(with = TypedIdSerializer::class) val referrer: TypedId<User>? = null,
 )
 
-try {
-    Json.decodeFromString<Signup>(body)
-} catch (e: InvalidValueException) {
-    e.error     // Email.Error.InvalidFormat, the factory's typed error
-    e.messages  // [ErrorMessage(code = "email.invalid_format", ...)]
+val result: Either<DecodingError, Signup> = either {
+    Json.decodeValidated(Signup.serializer(), body)
 }
 ```
 
-Or register `safeDomainSerializersModule` once and mark fields `@Contextual`:
+Import `io.liquidsoftware.safedomain.DecodingError` and
+`io.liquidsoftware.safedomain.serialization.decodeValidated`. The extension works
+on any kotlinx.serialization `StringFormat`. Call it directly inside
+`Raise<DecodingError>` or use `either` as above. Handle both cases exhaustively.
+
+- `DecodingError.Malformed` names the requested type when the format cannot read
+  the document. It discards parser messages and causes that may contain input.
+- `DecodingError.InvalidValue` names the rejected type. Its `errors` is a
+  `NonEmptyList<ValidationError>` in factory order. Use `messages` for safe
+  response codes and text. Individual domain errors may hold sensitive values.
+
+Both failures carry a JSON Pointer when the decoder can identify the location.
+An empty string identifies the root. A null pointer means the location is unknown.
+Jackson and kotlinx JSON retain available field and array locations for malformed input.
+The kotlinx adapter uses the JSON library for its structured error paths. A JSON null at a required root
+raises `InvalidValue` with `RequiredError.Missing` in both modules. An explicitly
+nullable kotlinx serializer accepts null.
+
+Call `failure.toProblemDetails()` for an RFC 9457 response. Malformed input
+defaults to HTTP 400 with code `decoding.malformed`. Rejected values default to
+422 with their original codes and arguments. Use `status = 400` to override this.
+An unavailable location is reported against the whole request.
+
+Custom kotlinx serializers should use `SerializationException` to signal malformed
+data. Unexpected exceptions, including a failed `require` in a custom serializer,
+propagate to the caller.
+
+To use contextual serializers, register `safeDomainSerializersModule` once and mark fields `@Contextual`.
 `Json { serializersModule = safeDomainSerializersModule }`.
 
 | Type | Wire form |
@@ -1110,10 +1140,10 @@ Or register `safeDomainSerializersModule` once and mark fields `@Contextual`:
 | `UniqueList`, `BoundedList` | an array |
 
 Some things to know:
-- **Failures.** A value the factory rejects throws `InvalidValueException`, a
-  `SerializationException` carrying the typed error and its `ErrorMessages` codes.
-  Data the format cannot read, such as a malformed date, throws a plain
-  `SerializationException`. Neither message quotes the rejected input.
+- **Framework calls.** Direct `decodeFromString` calls still follow the framework
+  contract. A rejection throws `InvalidValueException`, a `SerializationException`
+  carrying `errors` and `messages`. Use `decodeValidated` to handle input failures
+  without catching exceptions.
 - **Secrets.** `SecretSerializer` reads secrets but refuses to write one, so a
   password cannot end up in a response or a log by accident.
 - **Configured types.** `BoundedInt` and `BoundedList` need their bounds, so declare a
@@ -1123,11 +1153,16 @@ Some things to know:
   `@Contextual` for a generic value class, so on 2.4 mark `TypedId` fields
   `@Serializable(with = TypedIdSerializer::class)`, which works on both.
 - **Your own types.** `asSerializer` turns any `ValueFactory` into a validating
-  serializer: `Sku.asSerializer("com.example.Sku", String.serializer(), Sku::value) { listOf(describe(it)) }`.
+  serializer. For an error implementing `ValidationError`, use
+  `Sku.asSerializer("com.example.Sku", String.serializer(), Sku::value)`.
+  Use `{ it }` when the factory already accumulates a non-empty list of validation errors.
 
-A decoder stops at the first invalid field. When a client needs every problem at once,
-decode into a DTO of plain strings and numbers and build the domain value with the
-path-aware helpers under [Field paths, messages, and problem details](#field-paths-messages-and-problem-details).
+### Choosing between decoding and validation
+
+Use `decodeValidated` when the first rejected value is enough. Its factory can
+still report several errors, such as both the amount and currency of one `Money`.
+To report errors across independent fields, decode a DTO of plain strings and
+numbers and run `validate { }` with the path-aware helpers under [Field paths, messages, and problem details](#field-paths-messages-and-problem-details).
 [SerializersTest](serialization/src/commonTest/kotlin/io/liquidsoftware/safedomain/serialization/SerializersTest.kt)
 shows each case, and `SerializationLawsTest` checks that every serializer reads back
 what it writes and turns arbitrary text into a value or an `InvalidValueException`.
@@ -1136,20 +1171,28 @@ what it writes and turns arbitrary text into a value or an `InvalidValueExceptio
 
 The `impossible-jackson` module (in `jackson/`, JVM only, coordinates
 `io.liquidsoftware:impossible-jackson`) gives Jackson 3, the version Spring Boot 4 uses,
-the same support with one line:
+the same typed API. Import `io.liquidsoftware.safedomain.jackson.decodeValidated`
+and register the module on the mapper.
 
 ```kotlin
 val mapper = JsonMapper.builder().addModule(ImpossibleModule()).build()
+val result: Either<DecodingError, Money> = either {
+    mapper.decodeValidated(Money::class.java, body)
+}
 ```
+
+Pass a `TypeReference<A>` for generic types. A null root raises
+`DecodingError.InvalidValue` with `RequiredError.Missing` for required values.
+The mapper's parsing settings still apply.
 
 Version 0.1.0 of the module targets Jackson 2 (Spring Boot 3); later versions target
 Jackson 3.
 
 The JSON is the same as in the table above, and a test checks that for every type's
 generator both modules write equal JSON and read each other's output. Reading runs the
-real factory; a rejected value throws the module's `InvalidValueException`, a
-`DatabindException` with the typed `error`, its `messages`, and the JSON Pointer of
-the value (`pointer`, such as `/email`), and never the rejected input. Numbers are
+real factory. Direct `readValue` calls report rejections through the module's
+`InvalidValueException`, a `DatabindException` with `errors`, `messages` and
+`pointer` (for example `/email`). Numbers are
 never coerced: a float is not truncated into a `PositiveInt`, and a decimal must be a
 string. Unknown fields in the object forms (money, ranges, points) follow the mapper's
 `FAIL_ON_UNKNOWN_PROPERTIES` setting, which Jackson 3 turns off by default.
@@ -1165,7 +1208,7 @@ string. Unknown fields in the object forms (money, ranges, points) follow the ma
 - Kotlin classes that hold value classes such as `Email` need jackson-module-kotlin as
   well (`jacksonMapperBuilder().addModule(ImpossibleModule()).build()`), which Spring Boot
   registers automatically when it is on the classpath.
-- Your own types: `Sku.asJacksonDeserializer("com.example.Sku", String::class.java, ::describe)`
+- Your own types: `Sku.asJacksonDeserializer("com.example.Sku", String::class.java)`
   and `jacksonSerializer(Sku::value)`.
 
 The [Spring recipe](docs/recipes/spring.md) shows the module in a Spring Boot application.

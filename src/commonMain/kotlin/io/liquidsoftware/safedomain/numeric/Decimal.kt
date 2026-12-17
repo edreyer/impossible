@@ -3,7 +3,12 @@
 
 package io.liquidsoftware.safedomain.numeric
 
+import arrow.core.raise.Raise
 import com.ionspin.kotlin.bignum.integer.BigInteger
+import io.liquidsoftware.safedomain.ErrorMessage
+import io.liquidsoftware.safedomain.ErrorMessages
+import io.liquidsoftware.safedomain.ValidationError
+import io.liquidsoftware.safedomain.ValueFactory
 
 /**
  * An immutable, arbitrary-precision decimal: an unscaled integer and a [scale], so the
@@ -154,7 +159,14 @@ public class Decimal private constructor(
     private fun upscale(newScale: Int): BigInteger =
         if (sign == 0) unscaled else unscaled * powerOfTen(newScale.toLong() - scale)
 
-    public companion object {
+    /** Rejected decimal syntax or a scale outside the [Int] range. */
+    public sealed interface Error : ValidationError {
+        override fun describe(): ErrorMessage = ErrorMessages.describe(this)
+
+        public data object InvalidFormat : Error
+    }
+
+    public companion object : ValueFactory<String, Error, Decimal> {
         /** The most digits an operation may add when aligning or extending scales. */
         public const val MAX_EXPANSION_DIGITS: Int = 10_000
 
@@ -203,9 +215,12 @@ public class Decimal private constructor(
             return ofUnscaled((if (negative) "-" else "") + digits, scale.toInt())
         }
 
-        /** Like [parseOrNull], but throws [NumberFormatException] for invalid text. */
-        public fun parse(text: String): Decimal =
-            parseOrNull(text) ?: throw NumberFormatException("Invalid decimal: \"$text\"")
+        /** Parses the same syntax as [parseOrNull], raising [Error.InvalidFormat] on failure. */
+        context(raise: Raise<Error>)
+        public fun parse(text: String): Decimal = parseOrNull(text) ?: raise.raise(Error.InvalidFormat)
+
+        context(raise: Raise<Error>)
+        override fun from(value: String): Decimal = parse(value)
 
         /** Builds a value from a base-10 unscaled integer such as "-1234". */
         internal fun ofUnscaled(digits: String, scale: Int): Decimal {

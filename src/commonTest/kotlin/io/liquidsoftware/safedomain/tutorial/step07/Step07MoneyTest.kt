@@ -27,10 +27,11 @@ import kotlin.test.assertNotEquals
 
 val usd: Currency = Currency.fromTrusted("USD")
 
-fun dollars(amount: String): Money = Money.fromTrusted(Money.Input(Decimal.parse(amount), "USD"))
+fun dollars(amount: String): Money = Money.fromTrusted(Money.Input(Decimal.fromTrusted(amount), "USD"))
 
 context(raise: Raise<Money.Error>)
-fun price(amount: String, currency: Currency): Money = Money.of(Decimal.parse(amount), currency)
+fun price(amount: String, currency: Currency): Money =
+    Money.of(Decimal.from(amount) { Money.Error.InvalidAmount(amount) }, currency)
 
 data class PriceTagInput(val price: Money.Text, val discount: Decimal?)
 
@@ -66,19 +67,19 @@ class Step07MoneyTest {
 
     @Test
     fun `decimals keep their scale and compare by value`() {
-        val a = Decimal.parse("12.30")
-        val b = Decimal.parse("12.3")
+        val a = Decimal.fromTrusted("12.30")
+        val b = Decimal.fromTrusted("12.3")
         assertEquals("12.30", a.toString())
         assertNotEquals(a, b)
         assertEquals(0, a.compareTo(b))
-        assertEquals(Decimal.parse("0.125"), Percentage.fromTrusted(Decimal.parse("12.5")).ratio)
+        assertEquals(Decimal.fromTrusted("0.125"), Percentage.fromTrusted(Decimal.fromTrusted("12.5")).ratio)
     }
 
     @Test
     fun `money is exact in minor units and never rounds on the way in`() {
         assertEquals(1299L, either<Money.Error, Money> { price("12.99", usd) }.getOrNull()?.minor)
         assertEquals(
-            Either.Left(Money.Error.NotInMinorUnits(Decimal.parse("12.995"), 2)),
+            Either.Left(Money.Error.NotInMinorUnits(Decimal.fromTrusted("12.995"), 2)),
             either<Money.Error, Money> { price("12.995", usd) },
         )
     }
@@ -90,10 +91,10 @@ class Step07MoneyTest {
                 nonEmptyListOf(
                     PriceTag.Error.InvalidPrice(Money.Error.InvalidAmount("twelve")),
                     PriceTag.Error.InvalidPrice(Money.Error.InvalidCurrency(Currency.Error.UnsupportedCode("usd"))),
-                    PriceTag.Error.InvalidDiscount(Percentage.Error.OutOfRange(Decimal.parse("150"))),
+                    PriceTag.Error.InvalidDiscount(Percentage.Error.OutOfRange(Decimal.fromTrusted("150"))),
                 ),
             ),
-            tag(PriceTagInput(Money.Text("twelve", "usd"), Decimal.parse("150"))),
+            tag(PriceTagInput(Money.Text("twelve", "usd"), Decimal.fromTrusted("150"))),
         )
     }
 
@@ -110,14 +111,14 @@ class Step07MoneyTest {
     fun `arithmetic rounds only where you say so`() {
         val total: Either<Money.ArithmeticError, Money> =
             either {
-                lineTotal(dollars("12.99"), PositiveInt.fromTrusted(3), Percentage.fromTrusted(Decimal.parse("10")))
+                lineTotal(dollars("12.99"), PositiveInt.fromTrusted(3), Percentage.fromTrusted(Decimal.fromTrusted("10")))
             }
         assertEquals(Either.Right(dollars("35.07")), total)
     }
 
     @Test
     fun `currencies never mix`() {
-        val euros = Money.fromTrusted(Money.Input(Decimal.parse("1.00"), "EUR"))
+        val euros = Money.fromTrusted(Money.Input(Decimal.fromTrusted("1.00"), "EUR"))
         val mixed: Either<Money.ArithmeticError, Money> = either { dollars("1.00").add(euros) }
         assertEquals(Either.Left(Money.ArithmeticError.CurrencyMismatch(expected = usd, actual = euros.currency)), mixed)
     }

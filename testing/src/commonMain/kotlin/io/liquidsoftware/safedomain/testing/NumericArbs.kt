@@ -59,7 +59,7 @@ public fun Decimal.Companion.arb(maxDigits: Int = 30, scales: IntRange = -5..12)
         val digits = (1..digitCount).map { DIGITS.random(rs.random) }.joinToString("")
         val sign = if (rs.random.nextBoolean()) "-" else ""
         val scale = rs.random.nextInt(scales.first, scales.last + 1)
-        Decimal.parse("$sign${digits}E${-scale.toLong()}")
+        Decimal.fromTrusted("$sign${digits}E${-scale.toLong()}")
     }
 }
 

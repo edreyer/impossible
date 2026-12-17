@@ -1,6 +1,9 @@
 package io.liquidsoftware.safedomain.serialization.tutorial
 
+import arrow.core.raise.either
+import io.liquidsoftware.safedomain.DecodingError
 import io.liquidsoftware.safedomain.ErrorMessage
+import io.liquidsoftware.safedomain.ValidationError
 import io.liquidsoftware.safedomain.ValueFactory
 import io.liquidsoftware.safedomain.contact.Email
 import io.liquidsoftware.safedomain.ensure
@@ -14,6 +17,7 @@ import io.liquidsoftware.safedomain.serialization.InvalidValueException
 import io.liquidsoftware.safedomain.serialization.NonBlankStringSerializer
 import io.liquidsoftware.safedomain.serialization.SecretSerializer
 import io.liquidsoftware.safedomain.serialization.asSerializer
+import io.liquidsoftware.safedomain.serialization.decodeValidated
 import io.liquidsoftware.safedomain.serialization.safeDomainSerializersModule
 import io.liquidsoftware.safedomain.text.NonBlankString
 import io.liquidsoftware.safedomain.text.Secret
@@ -35,7 +39,9 @@ import kotlin.test.assertIs
 /** The ISBN-13 type from step 3, condensed: tests in this module cannot see the library module's tests. */
 @JvmInline
 value class Isbn private constructor(val value: String) {
-    sealed interface Error {
+    sealed interface Error : ValidationError {
+        override fun describe(): ErrorMessage = ErrorMessage("isbn.invalid", "Enter the 13 digits of an ISBN.")
+
         data object Invalid : Error
     }
 
@@ -51,7 +57,6 @@ object IsbnSerializer : KSerializer<Isbn> by Isbn.asSerializer(
     serialName = "com.example.bookshop.Isbn",
     input = String.serializer(),
     render = Isbn::value,
-    describe = { listOf(ErrorMessage("isbn.invalid", "Enter the 13 digits of an ISBN.")) },
 )
 
 object RatingSerializer : KSerializer<BoundedInt> by BoundedIntSerializer(1..5)
@@ -75,13 +80,22 @@ data class Login(@Contextual val email: Email, @Serializable(with = SecretSerial
 sealed interface ReviewSubmission {
     data class Accepted(val review: Review) : ReviewSubmission
     data class Rejected(val serialName: String, val codes: List<String>) : ReviewSubmission
+    data object Malformed : ReviewSubmission
 }
 
-fun submitReview(body: String): ReviewSubmission = try {
-    ReviewSubmission.Accepted(json.decodeFromString<Review>(body))
-} catch (e: InvalidValueException) {
-    ReviewSubmission.Rejected(e.serialName, e.messages.map { it.code })
-}
+fun submitReview(body: String): ReviewSubmission =
+    either { json.decodeValidated(Review.serializer(), body) }.fold(
+        { failure ->
+            when (failure) {
+                is DecodingError.Malformed -> ReviewSubmission.Malformed
+                is DecodingError.InvalidValue -> ReviewSubmission.Rejected(
+                    failure.typeName,
+                    failure.messages.map { it.code },
+                )
+            }
+        },
+        ReviewSubmission::Accepted,
+    )
 
 class Step11JsonTest {
     private val body = """{"isbn":"9780441013593","reviewer":"ada@example.com","rating":5,"text":"A classic."}"""
@@ -99,11 +113,12 @@ class Step11JsonTest {
         val failure = assertFailsWith<InvalidValueException> { json.decodeFromString<Review>(sixStars) }
         assertEquals("io.liquidsoftware.safedomain.numeric.BoundedInt", failure.serialName)
         assertEquals(listOf("bounded_int.out_of_range"), failure.messages.map { it.code })
-        assertIs<BoundedInt.Error.OutOfRange>(failure.error)
+        assertIs<BoundedInt.Error.OutOfRange>(failure.errors.single())
         assertEquals(
             ReviewSubmission.Rejected("com.example.bookshop.Isbn", listOf("isbn.invalid")),
             submitReview(body.replace("9780441013593", "978")),
         )
+        assertEquals(ReviewSubmission.Malformed, submitReview("{"))
         assertIs<ReviewSubmission.Accepted>(submitReview(body))
     }
 

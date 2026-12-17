@@ -11,19 +11,26 @@ public class io/liquidsoftware/safedomain/jackson/BoundedListDeserializer : tool
 	public synthetic fun deserialize (Ltools/jackson/core/JsonParser;Ltools/jackson/databind/DeserializationContext;)Ljava/lang/Object;
 }
 
+public final class io/liquidsoftware/safedomain/jackson/DecodeValidatedKt {
+	public static final fun decodeValidated (Larrow/core/raise/Raise;Ltools/jackson/databind/ObjectMapper;Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Object;
+	public static final fun decodeValidated (Larrow/core/raise/Raise;Ltools/jackson/databind/ObjectMapper;Ltools/jackson/core/type/TypeReference;Ljava/lang/String;)Ljava/lang/Object;
+}
+
 public final class io/liquidsoftware/safedomain/jackson/ImpossibleModule : tools/jackson/databind/module/SimpleModule {
 	public fun <init> ()V
 }
 
 public final class io/liquidsoftware/safedomain/jackson/InvalidValueException : tools/jackson/databind/DatabindException {
-	public fun <init> (Ltools/jackson/core/JsonParser;Ljava/lang/String;Ljava/lang/Object;Ljava/util/List;Ljava/lang/String;)V
-	public final fun getError ()Ljava/lang/Object;
+	public synthetic fun <init> (Ltools/jackson/core/JsonParser;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getErrors-1X0FA-Y ()Ljava/util/List;
+	public final fun getFailure ()Lio/liquidsoftware/safedomain/DecodingError$InvalidValue;
 	public final fun getMessages ()Ljava/util/List;
 	public final fun getPointer ()Ljava/lang/String;
 	public final fun getTypeName ()Ljava/lang/String;
 }
 
 public final class io/liquidsoftware/safedomain/jackson/ValidatingKt {
+	public static final fun asJacksonDeserializer (Lio/liquidsoftware/safedomain/ValueFactory;Ljava/lang/String;Ljava/lang/Class;)Ltools/jackson/databind/ValueDeserializer;
 	public static final fun asJacksonDeserializer (Lio/liquidsoftware/safedomain/ValueFactory;Ljava/lang/String;Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ltools/jackson/databind/ValueDeserializer;
 	public static final fun jacksonSerializer (Lkotlin/jvm/functions/Function1;)Ltools/jackson/databind/ValueSerializer;
 }

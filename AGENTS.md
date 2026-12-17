@@ -23,11 +23,12 @@ their domain names, policies, authorization decisions, and workflows.
   or Arrow's `Ior` instead of nullable fields.
 - Make illegal states unrepresentable where practical. Validate untrusted
   input at boundaries, then construct types that enforce their invariants.
-- Use typed results for expected validation, authorization, capability, and
-  operation outcomes. Do not use exceptions for ordinary domain decisions.
-- Reserve exceptions for unexpected failures, programmer errors, unrecoverable
-  conditions, and framework contracts that require them. Translate infrastructure
-  and framework failures into appropriate errors at system boundaries.
+- Represent every expected failure with a precise typed error, including
+  validation, parsing, authorization, capability, and operation failures.
+  Use exceptions for expected failures only where an external framework
+  contract requires them. Confine those exceptions to the adapter and
+  translate them back into typed errors at the earliest available boundary.
+  Never turn cancellation or unexpected defects into validation failures.
 - Validate model-produced structured output deterministically through the same
   construction rules as other untrusted input.
 - Handle closed domain states and failures exhaustively.
@@ -52,7 +53,7 @@ their domain names, policies, authorization decisions, and workflows.
   avoid a small explicit `when`. The one exception is the `ValidationError`
   interface: it exists so a boundary (an HTTP handler, a form) can collect and
   describe errors without wrapping each one. Its only member is `describe()`;
-  nothing branches on it inside a domain. Every error type the library defines
+  nothing branches on it inside a domain. Every validation error the library defines
   implements it with `override fun describe(): ErrorMessage =
   ErrorMessages.describe(this)`, keeping codes and texts in `ErrorMessages`, and
   joins the agreement check in `ErrorLawsTest`.
@@ -77,9 +78,13 @@ their domain names, policies, authorization decisions, and workflows.
   or a response may use boundary mode instead: raise
   `NonEmptyList<FieldError<ValidationError>>` and call the helpers without an
   `onError` lambda, so library errors are recorded as they are.
-- Every error type the library defines has a `describe` overload in
+- Every validation error the library defines has a `describe` overload in
   `ErrorMessages` with a stable snake_case `type.error` code. Codes are public API:
   never rename one. Descriptions never quote rejected free text.
+- Both serialization modules expose `decodeValidated` with `Raise<DecodingError>`.
+  This closed boundary outcome separates malformed input from a rejected
+  value. Preserve the non-empty list of validation errors, their order, and
+  any JSON Pointer. Never include a parser message or input in diagnostics.
 - Translate failures at meaningful domain boundaries. Higher layers should
   handle their own closed outcomes and retain lower-level failures as details,
   rather than enumerate a growing library-wide error hierarchy. Reuse an error

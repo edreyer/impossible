@@ -1,8 +1,11 @@
 package io.liquidsoftware.safedomain.serialization
 
 import arrow.core.Either
+import arrow.core.NonEmptyList
+import arrow.core.nonEmptyListOf
 import arrow.core.raise.either
-import io.liquidsoftware.safedomain.ErrorMessage
+import io.liquidsoftware.safedomain.DecodingError
+import io.liquidsoftware.safedomain.ValidationError
 import io.liquidsoftware.safedomain.ValueFactory
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
@@ -12,29 +15,36 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
+/** Adapts a factory that reports a single validation error. */
+public fun <Input, Error : ValidationError, Value> ValueFactory<Input, Error, Value>.asSerializer(
+    serialName: String,
+    input: KSerializer<Input>,
+    render: (Value) -> Input,
+): KSerializer<Value> = asSerializer(serialName, input, render) { nonEmptyListOf(it) }
+
 /**
  * A serializer that writes [render] of a value with [input] and reads by running the
  * decoded input through this factory, so invalid data never becomes a value. A failure
- * throws [InvalidValueException] carrying the typed error, described by [describe].
+ * throws [InvalidValueException] carrying the validation failures returned by [errors].
  * Input the wire format itself cannot read, such as a malformed date, throws a plain
  * [SerializationException] that does not quote it.
  *
  * Use it to serialize your own refined types:
- * `object SkuSerializer : KSerializer<Sku> by Sku.asSerializer("com.example.Sku", String.serializer(), Sku::value, ::describe)`.
+ * `object SkuSerializer : KSerializer<Sku> by Sku.asSerializer("com.example.Sku", String.serializer(), Sku::value)`.
  */
 public fun <Input, Error, Value> ValueFactory<Input, Error, Value>.asSerializer(
     serialName: String,
     input: KSerializer<Input>,
     render: (Value) -> Input,
-    describe: (Error) -> List<ErrorMessage>,
-): KSerializer<Value> = ValidatingSerializer(serialName, this, input, render, describe)
+    errors: (Error) -> NonEmptyList<ValidationError>,
+): KSerializer<Value> = ValidatingSerializer(serialName, this, input, render, errors)
 
 private class ValidatingSerializer<Input, Error, Value>(
     private val serialName: String,
     private val factory: ValueFactory<Input, Error, Value>,
     private val input: KSerializer<Input>,
     private val render: (Value) -> Input,
-    private val describe: (Error) -> List<ErrorMessage>,
+    private val errors: (Error) -> NonEmptyList<ValidationError>,
 ) : KSerializer<Value> {
     override val descriptor: SerialDescriptor = input.descriptor.let { original ->
         when (val kind = original.kind) {
@@ -53,18 +63,16 @@ private class ValidatingSerializer<Input, Error, Value>(
         }
     ) {
         is Either.Right -> result.value
-        is Either.Left -> throw InvalidValueException(serialName, result.value, describe(result.value))
+        is Either.Left -> throw InvalidValueException(DecodingError.InvalidValue(serialName, errors(result.value)))
     }
 
     private fun decodeInput(decoder: Decoder): Input = try {
         decoder.decodeSerializableValue(input)
     } catch (e: InvalidValueException) {
         throw e
-    } catch (ignored: IllegalArgumentException) {
-        // Date, instant and duration parsers throw IllegalArgumentExceptions that quote the
-        // input, and Json wraps them (and its own decoding errors) in exceptions that quote
-        // the document, so report malformed data without either message.
-        throw SerializationException("Malformed $serialName")
+    } catch (failure: SerializationException) {
+        failure.rethrowCancellation()
+        throw MalformedInput(serialName, failure)
     }
 }
 

@@ -8,6 +8,26 @@ version may change the public API.
 
 ## [Unreleased]
 
+### Breaking changes
+
+- `Decimal.parse` now requires `Raise<Decimal.Error>`. Use
+  `either { Decimal.parse(text) }`, `Decimal.fromEither(text)` or, for known valid
+  literals, `Decimal.fromTrusted("12.30")`. The `decimal.invalid_format` code is unchanged.
+- Recompile custom serializers and Jackson deserializers. Replace
+  the `describe` callback with `errors` returning `NonEmptyList<ValidationError>`
+  or omit it for a single validation error.
+  Both `InvalidValueException` constructors changed. Replace `error: Any?` with
+  `errors` or `errors.single()`. The `messages` property remains available.
+
+### Added
+
+- Both JSON adapters provide `decodeValidated` with `Raise<DecodingError>`. Handle
+  malformed input separately from the ordered validation errors of a rejected value.
+  Both adapters report required null roots as missing and retain available JSON
+  pointers. Use `DecodingError.toProblemDetails()` for a 400 or 422 response.
+- Single-error factories implementing `ValidationError` need no error mapper when
+  creating a serializer or Jackson deserializer.
+
 ## [0.3.0] - 2026-12-15
 
 ### Breaking changes

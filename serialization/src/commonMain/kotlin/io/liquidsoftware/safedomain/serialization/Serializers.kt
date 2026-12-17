@@ -1,7 +1,5 @@
 package io.liquidsoftware.safedomain.serialization
 
-import io.liquidsoftware.safedomain.ErrorMessage
-import io.liquidsoftware.safedomain.ErrorMessages
 import io.liquidsoftware.safedomain.collections.BoundedList
 import io.liquidsoftware.safedomain.collections.UniqueList
 import io.liquidsoftware.safedomain.contact.Email
@@ -42,8 +40,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.descriptors.PrimitiveKind
-import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
@@ -52,9 +48,6 @@ import kotlin.time.Instant
 
 private const val PACKAGE = "io.liquidsoftware.safedomain"
 
-private fun <E> one(describe: (E) -> ErrorMessage): (E) -> List<ErrorMessage> =
-    { listOf(describe(it)) }
-
 // Text
 
 /** [NonBlankString] as its exact text. */
@@ -62,7 +55,6 @@ public object NonBlankStringSerializer : KSerializer<NonBlankString> by NonBlank
     "$PACKAGE.text.NonBlankString",
     String.serializer(),
     NonBlankString::value,
-    one(ErrorMessages::describe),
 )
 
 /** [Slug] as its text. */
@@ -70,7 +62,6 @@ public object SlugSerializer : KSerializer<Slug> by Slug.asSerializer(
     "$PACKAGE.text.Slug",
     String.serializer(),
     Slug::value,
-    one(ErrorMessages::describe),
 )
 
 /**
@@ -83,7 +74,6 @@ public object SecretSerializer : KSerializer<Secret> {
         "$PACKAGE.text.Secret",
         String.serializer(),
         Secret::reveal,
-        one(ErrorMessages::describe),
     )
     override val descriptor: SerialDescriptor = reader.descriptor
     override fun deserialize(decoder: Decoder): Secret = reader.deserialize(decoder)
@@ -98,7 +88,6 @@ public object EmailSerializer : KSerializer<Email> by Email.asSerializer(
     "$PACKAGE.contact.Email",
     String.serializer(),
     Email::value,
-    one(ErrorMessages::describe),
 )
 
 /** [Phone] as E.164 text. */
@@ -106,7 +95,6 @@ public object PhoneSerializer : KSerializer<Phone> by Phone.asSerializer(
     "$PACKAGE.contact.Phone",
     String.serializer(),
     Phone::value,
-    one(ErrorMessages::describe),
 )
 
 /** [CountryCode] as its ISO 3166-1 alpha-2 code. */
@@ -114,7 +102,6 @@ public object CountryCodeSerializer : KSerializer<CountryCode> by CountryCode.as
     "$PACKAGE.locale.CountryCode",
     String.serializer(),
     CountryCode::value,
-    one(ErrorMessages::describe),
 )
 
 /** [LanguageTag] as its BCP 47 text. */
@@ -122,7 +109,6 @@ public object LanguageTagSerializer : KSerializer<LanguageTag> by LanguageTag.as
     "$PACKAGE.locale.LanguageTag",
     String.serializer(),
     LanguageTag::value,
-    one(ErrorMessages::describe),
 )
 
 // Identity
@@ -135,7 +121,6 @@ public class TypedIdSerializer<Tag> : KSerializer<TypedId<Tag>> by TypedId.facto
     "$PACKAGE.identity.TypedId",
     String.serializer(),
     { it.value.toString() },
-    one(ErrorMessages::describe),
 )
 
 // Numeric
@@ -144,30 +129,17 @@ public class TypedIdSerializer<Tag> : KSerializer<TypedId<Tag>> by TypedId.facto
  * [Decimal] as a JSON string such as `"12.30"`. Text keeps every digit and the scale on
  * every platform, where a JSON number would pass through a double on JS.
  */
-public object DecimalSerializer : KSerializer<Decimal> {
-    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("$PACKAGE.numeric.Decimal", PrimitiveKind.STRING)
-    override fun serialize(encoder: Encoder, value: Decimal): Unit = encoder.encodeString(value.toString())
-    override fun deserialize(decoder: Decoder): Decimal {
-        val text = try {
-            decoder.decodeString()
-        } catch (ignored: IllegalArgumentException) {
-            // The decoder's message and cause can include the surrounding document.
-            throw SerializationException("Malformed $PACKAGE.numeric.Decimal")
-        }
-        return Decimal.parseOrNull(text) ?: throw InvalidValueException(
-            "$PACKAGE.numeric.Decimal",
-            text,
-            listOf(ErrorMessage("decimal.invalid_format", "The value is not a decimal number.")),
-        )
-    }
-}
+public object DecimalSerializer : KSerializer<Decimal> by Decimal.asSerializer(
+    "$PACKAGE.numeric.Decimal",
+    String.serializer(),
+    Decimal::toString,
+)
 
 /** [PositiveInt] as a number. */
 public object PositiveIntSerializer : KSerializer<PositiveInt> by PositiveInt.asSerializer(
     "$PACKAGE.numeric.PositiveInt",
     Int.serializer(),
     PositiveInt::value,
-    one(ErrorMessages::describe),
 )
 
 /** [NegativeInt] as a number. */
@@ -175,7 +147,6 @@ public object NegativeIntSerializer : KSerializer<NegativeInt> by NegativeInt.as
     "$PACKAGE.numeric.NegativeInt",
     Int.serializer(),
     NegativeInt::value,
-    one(ErrorMessages::describe),
 )
 
 /** [PositiveLong] as a number. */
@@ -183,7 +154,6 @@ public object PositiveLongSerializer : KSerializer<PositiveLong> by PositiveLong
     "$PACKAGE.numeric.PositiveLong",
     Long.serializer(),
     PositiveLong::value,
-    one(ErrorMessages::describe),
 )
 
 /** [NegativeLong] as a number. */
@@ -191,7 +161,6 @@ public object NegativeLongSerializer : KSerializer<NegativeLong> by NegativeLong
     "$PACKAGE.numeric.NegativeLong",
     Long.serializer(),
     NegativeLong::value,
-    one(ErrorMessages::describe),
 )
 
 /** [PositiveDecimal] as decimal text, like [DecimalSerializer]. */
@@ -199,7 +168,6 @@ public object PositiveDecimalSerializer : KSerializer<PositiveDecimal> by Positi
     "$PACKAGE.numeric.PositiveDecimal",
     DecimalSerializer,
     PositiveDecimal::value,
-    one(ErrorMessages::describe),
 )
 
 /** [NonNegativeDecimal] as decimal text, like [DecimalSerializer]. */
@@ -207,7 +175,6 @@ public object NonNegativeDecimalSerializer : KSerializer<NonNegativeDecimal> by 
     "$PACKAGE.numeric.NonNegativeDecimal",
     DecimalSerializer,
     NonNegativeDecimal::value,
-    one(ErrorMessages::describe),
 )
 
 /** [NegativeDecimal] as decimal text, like [DecimalSerializer]. */
@@ -215,7 +182,6 @@ public object NegativeDecimalSerializer : KSerializer<NegativeDecimal> by Negati
     "$PACKAGE.numeric.NegativeDecimal",
     DecimalSerializer,
     NegativeDecimal::value,
-    one(ErrorMessages::describe),
 )
 
 /** [Percentage] as decimal text, like [DecimalSerializer]. */
@@ -223,7 +189,6 @@ public object PercentageSerializer : KSerializer<Percentage> by Percentage.asSer
     "$PACKAGE.numeric.Percentage",
     DecimalSerializer,
     Percentage::value,
-    one(ErrorMessages::describe),
 )
 
 /**
@@ -234,7 +199,6 @@ public class BoundedIntSerializer(bounds: IntRange) : KSerializer<BoundedInt> by
     "$PACKAGE.numeric.BoundedInt",
     Int.serializer(),
     BoundedInt::value,
-    one(ErrorMessages::describe),
 )
 
 // Money
@@ -244,7 +208,6 @@ public object CurrencySerializer : KSerializer<Currency> by Currency.asSerialize
     "$PACKAGE.money.Currency",
     String.serializer(),
     Currency::code,
-    one(ErrorMessages::describe),
 )
 
 @Serializable
@@ -263,7 +226,7 @@ public object MoneySerializer : KSerializer<Money> by Money.parser.asSerializer(
         { MoneyText(it.amount, it.currency) },
     ),
     { Money.Text(it.amount.toPlainString(), it.currency.code) },
-    { errors -> errors.map(ErrorMessages::describe) },
+    { it },
 )
 
 /** [PositiveMoney] in the same form as [MoneySerializer]. */
@@ -271,7 +234,6 @@ public object PositiveMoneySerializer : KSerializer<PositiveMoney> by PositiveMo
     "$PACKAGE.money.PositiveMoney",
     MoneySerializer,
     PositiveMoney::money,
-    one(ErrorMessages::describe),
 )
 
 /** [NonNegativeMoney] in the same form as [MoneySerializer]. */
@@ -279,7 +241,6 @@ public object NonNegativeMoneySerializer : KSerializer<NonNegativeMoney> by NonN
     "$PACKAGE.money.NonNegativeMoney",
     MoneySerializer,
     NonNegativeMoney::money,
-    one(ErrorMessages::describe),
 )
 
 /** [NegativeMoney] in the same form as [MoneySerializer]. */
@@ -287,14 +248,33 @@ public object NegativeMoneySerializer : KSerializer<NegativeMoney> by NegativeMo
     "$PACKAGE.money.NegativeMoney",
     MoneySerializer,
     NegativeMoney::money,
-    one(ErrorMessages::describe),
 )
 
 // Time
 
+// Only these built-in parsers report invalid wire text with IllegalArgumentException.
+private fun <T> KSerializer<T>.timeInput(): KSerializer<T> {
+    val delegate = this
+    return object : KSerializer<T> by delegate {
+        override fun deserialize(decoder: Decoder): T = try {
+            delegate.deserialize(decoder)
+        } catch (failure: SerializationException) {
+            throw failure
+        } catch (_: IllegalArgumentException) {
+            throw SerializationException("Malformed time value")
+        }
+    }
+}
+
+private object DateInput : KSerializer<LocalDate> by LocalDate.serializer().timeInput()
+private object InstantInput : KSerializer<Instant> by Instant.serializer().timeInput()
+
 @Serializable
 @SerialName("$PACKAGE.time.DateRange.Input")
-private class DateRangeInput(val start: LocalDate, val endInclusive: LocalDate)
+private class DateRangeInput(
+    @Serializable(with = DateInput::class) val start: LocalDate,
+    @Serializable(with = DateInput::class) val endInclusive: LocalDate,
+)
 
 /** [DateRange] as `{"start": "2026-01-01", "endInclusive": "2026-01-31"}`. */
 public object DateRangeSerializer : KSerializer<DateRange> by DateRange.asSerializer(
@@ -305,12 +285,14 @@ public object DateRangeSerializer : KSerializer<DateRange> by DateRange.asSerial
         { DateRangeInput(it.start, it.endInclusive) },
     ),
     { DateRange.Input(it.start, it.endInclusive) },
-    one(ErrorMessages::describe),
 )
 
 @Serializable
 @SerialName("$PACKAGE.time.TimeWindow.Input")
-private class TimeWindowInput(val start: Instant, val endExclusive: Instant)
+private class TimeWindowInput(
+    @Serializable(with = InstantInput::class) val start: Instant,
+    @Serializable(with = InstantInput::class) val endExclusive: Instant,
+)
 
 /** [TimeWindow] as `{"start": "...Z", "endExclusive": "...Z"}` with ISO 8601 instants. */
 public object TimeWindowSerializer : KSerializer<TimeWindow> by TimeWindow.asSerializer(
@@ -321,15 +303,13 @@ public object TimeWindowSerializer : KSerializer<TimeWindow> by TimeWindow.asSer
         { TimeWindowInput(it.start, it.endExclusive) },
     ),
     { TimeWindow.Input(it.start, it.endExclusive) },
-    one(ErrorMessages::describe),
 )
 
 /** [PositiveDuration] as ISO 8601 duration text such as `"PT1H30M"`. */
 public object PositiveDurationSerializer : KSerializer<PositiveDuration> by PositiveDuration.asSerializer(
     "$PACKAGE.time.PositiveDuration",
-    Duration.serializer(),
+    Duration.serializer().timeInput(),
     PositiveDuration::value,
-    one(ErrorMessages::describe),
 )
 
 /** [TimeZoneId] as its IANA id. */
@@ -337,7 +317,6 @@ public object TimeZoneIdSerializer : KSerializer<TimeZoneId> by TimeZoneId.asSer
     "$PACKAGE.time.TimeZoneId",
     String.serializer(),
     TimeZoneId::value,
-    one(ErrorMessages::describe),
 )
 
 // Web and geo
@@ -347,7 +326,6 @@ public object DomainNameSerializer : KSerializer<DomainName> by DomainName.asSer
     "$PACKAGE.web.DomainName",
     String.serializer(),
     DomainName::value,
-    one(ErrorMessages::describe),
 )
 
 /** [HttpUrl] as its text. */
@@ -355,7 +333,6 @@ public object HttpUrlSerializer : KSerializer<HttpUrl> by HttpUrl.asSerializer(
     "$PACKAGE.web.HttpUrl",
     String.serializer(),
     HttpUrl::value,
-    one(ErrorMessages::describe),
 )
 
 /** Either kind of [IpAddress] as its canonical text. */
@@ -363,7 +340,6 @@ public object IpAddressSerializer : KSerializer<IpAddress> by IpAddress.asSerial
     "$PACKAGE.web.IpAddress",
     String.serializer(),
     IpAddress::toString,
-    one(ErrorMessages::describe),
 )
 
 /** [IpAddress.V4] as dotted quad text. */
@@ -371,7 +347,6 @@ public object Ipv4AddressSerializer : KSerializer<IpAddress.V4> by IpAddress.V4.
     "$PACKAGE.web.IpAddress.V4",
     String.serializer(),
     IpAddress.V4::toString,
-    one(ErrorMessages::describe),
 )
 
 /** [IpAddress.V6] as canonical RFC 5952 text. */
@@ -379,7 +354,6 @@ public object Ipv6AddressSerializer : KSerializer<IpAddress.V6> by IpAddress.V6.
     "$PACKAGE.web.IpAddress.V6",
     String.serializer(),
     IpAddress.V6::toString,
-    one(ErrorMessages::describe),
 )
 
 @Serializable
@@ -395,7 +369,7 @@ public object GeoPointSerializer : KSerializer<GeoPoint> by GeoPoint.asSerialize
         { GeoPointInput(it.latitude, it.longitude) },
     ),
     { GeoPoint.Input(it.latitude, it.longitude) },
-    { errors -> errors.map(ErrorMessages::describe) },
+    { it },
 )
 
 // Collections
@@ -405,7 +379,7 @@ public class UniqueListSerializer<A>(element: KSerializer<A>) : KSerializer<Uniq
     "$PACKAGE.collections.UniqueList",
     ListSerializer(element),
     UniqueList<A>::value,
-    { errors -> errors.map(ErrorMessages::describe) },
+    { it },
 )
 
 /**
@@ -418,5 +392,4 @@ public class BoundedListSerializer<A>(element: KSerializer<A>, bounds: IntRange)
     "$PACKAGE.collections.BoundedList",
     ListSerializer(element),
     BoundedList<A>::value,
-    one(ErrorMessages::describe),
 )

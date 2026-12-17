@@ -25,8 +25,8 @@ class JvmInteropTest {
     @Test
     fun `decimals convert to and from BigDecimal without losing scale`() {
         for (raw in listOf("0", "0.00", "-12.30", "1E+4", "123456789012345678901234567890.5")) {
-            assertEquals(BigDecimal(raw), Decimal.parse(raw).toJavaBigDecimal())
-            assertEquals(Decimal.parse(raw), BigDecimal(raw).toDecimal())
+            assertEquals(BigDecimal(raw), Decimal.fromTrusted(raw).toJavaBigDecimal())
+            assertEquals(Decimal.fromTrusted(raw), BigDecimal(raw).toDecimal())
         }
         val extreme = BigDecimal(BigInteger.TEN, Int.MIN_VALUE)
         assertEquals(extreme, extreme.toDecimal().toJavaBigDecimal())

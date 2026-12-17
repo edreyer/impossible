@@ -11,9 +11,9 @@ kotlin {
     commonMain.dependencies {
       api(project(":"))
       api(libs.kotlinx.serialization.core)
+      implementation(libs.kotlinx.serialization.json)
     }
     commonTest.dependencies {
-      implementation(libs.kotlinx.serialization.json)
       implementation(project(":impossible-testing"))
       implementation(libs.kotlinx.coroutines.test)
     }

@@ -249,6 +249,6 @@ public class Money private constructor(public val minor: Long, public val curren
 
         context(raise: Raise<Error>)
         private fun parseAmount(value: String): Decimal =
-            Decimal.parseOrNull(value) ?: raise.raise(Error.InvalidAmount(value))
+            Decimal.from(value) { Error.InvalidAmount(value) }
     }
 }

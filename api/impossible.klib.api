@@ -130,6 +130,50 @@ sealed interface io.liquidsoftware.safedomain.time/EffectivePeriod { // io.liqui
     }
 }
 
+sealed interface io.liquidsoftware.safedomain/DecodingError { // io.liquidsoftware.safedomain/DecodingError|null[0]
+    abstract val pointer // io.liquidsoftware.safedomain/DecodingError.pointer|{}pointer[0]
+        abstract fun <get-pointer>(): kotlin/String? // io.liquidsoftware.safedomain/DecodingError.pointer.<get-pointer>|<get-pointer>(){}[0]
+    abstract val typeName // io.liquidsoftware.safedomain/DecodingError.typeName|{}typeName[0]
+        abstract fun <get-typeName>(): kotlin/String // io.liquidsoftware.safedomain/DecodingError.typeName.<get-typeName>|<get-typeName>(){}[0]
+
+    final class InvalidValue : io.liquidsoftware.safedomain/DecodingError { // io.liquidsoftware.safedomain/DecodingError.InvalidValue|null[0]
+        constructor <init>(kotlin/String, arrow.core/NonEmptyList<io.liquidsoftware.safedomain/ValidationError>, kotlin/String? = ...) // io.liquidsoftware.safedomain/DecodingError.InvalidValue.<init>|<init>(kotlin.String;arrow.core.NonEmptyList<io.liquidsoftware.safedomain.ValidationError>;kotlin.String?){}[0]
+
+        final val errors // io.liquidsoftware.safedomain/DecodingError.InvalidValue.errors|{}errors[0]
+            final fun <get-errors>(): arrow.core/NonEmptyList<io.liquidsoftware.safedomain/ValidationError> // io.liquidsoftware.safedomain/DecodingError.InvalidValue.errors.<get-errors>|<get-errors>(){}[0]
+        final val messages // io.liquidsoftware.safedomain/DecodingError.InvalidValue.messages|{}messages[0]
+            final fun <get-messages>(): kotlin.collections/List<io.liquidsoftware.safedomain/ErrorMessage> // io.liquidsoftware.safedomain/DecodingError.InvalidValue.messages.<get-messages>|<get-messages>(){}[0]
+        final val pointer // io.liquidsoftware.safedomain/DecodingError.InvalidValue.pointer|{}pointer[0]
+            final fun <get-pointer>(): kotlin/String? // io.liquidsoftware.safedomain/DecodingError.InvalidValue.pointer.<get-pointer>|<get-pointer>(){}[0]
+        final val typeName // io.liquidsoftware.safedomain/DecodingError.InvalidValue.typeName|{}typeName[0]
+            final fun <get-typeName>(): kotlin/String // io.liquidsoftware.safedomain/DecodingError.InvalidValue.typeName.<get-typeName>|<get-typeName>(){}[0]
+
+        final fun component1(): kotlin/String // io.liquidsoftware.safedomain/DecodingError.InvalidValue.component1|component1(){}[0]
+        final fun component2(): arrow.core/NonEmptyList<io.liquidsoftware.safedomain/ValidationError> // io.liquidsoftware.safedomain/DecodingError.InvalidValue.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // io.liquidsoftware.safedomain/DecodingError.InvalidValue.component3|component3(){}[0]
+        final fun copy(kotlin/String = ..., arrow.core/NonEmptyList<io.liquidsoftware.safedomain/ValidationError> = ..., kotlin/String? = ...): io.liquidsoftware.safedomain/DecodingError.InvalidValue // io.liquidsoftware.safedomain/DecodingError.InvalidValue.copy|copy(kotlin.String;arrow.core.NonEmptyList<io.liquidsoftware.safedomain.ValidationError>;kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.safedomain/DecodingError.InvalidValue.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain/DecodingError.InvalidValue.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.liquidsoftware.safedomain/DecodingError.InvalidValue.toString|toString(){}[0]
+    }
+
+    final class Malformed : io.liquidsoftware.safedomain/DecodingError { // io.liquidsoftware.safedomain/DecodingError.Malformed|null[0]
+        constructor <init>(kotlin/String, kotlin/String? = ...) // io.liquidsoftware.safedomain/DecodingError.Malformed.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+        final val pointer // io.liquidsoftware.safedomain/DecodingError.Malformed.pointer|{}pointer[0]
+            final fun <get-pointer>(): kotlin/String? // io.liquidsoftware.safedomain/DecodingError.Malformed.pointer.<get-pointer>|<get-pointer>(){}[0]
+        final val typeName // io.liquidsoftware.safedomain/DecodingError.Malformed.typeName|{}typeName[0]
+            final fun <get-typeName>(): kotlin/String // io.liquidsoftware.safedomain/DecodingError.Malformed.typeName.<get-typeName>|<get-typeName>(){}[0]
+
+        final fun component1(): kotlin/String // io.liquidsoftware.safedomain/DecodingError.Malformed.component1|component1(){}[0]
+        final fun component2(): kotlin/String? // io.liquidsoftware.safedomain/DecodingError.Malformed.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String? = ...): io.liquidsoftware.safedomain/DecodingError.Malformed // io.liquidsoftware.safedomain/DecodingError.Malformed.copy|copy(kotlin.String;kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.safedomain/DecodingError.Malformed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain/DecodingError.Malformed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.liquidsoftware.safedomain/DecodingError.Malformed.toString|toString(){}[0]
+    }
+}
+
 final class <#A: kotlin/Any?> io.liquidsoftware.safedomain.collections/BoundedList : kotlin.collections/Iterable<#A> { // io.liquidsoftware.safedomain.collections/BoundedList|null[0]
     final val bounds // io.liquidsoftware.safedomain.collections/BoundedList.bounds|{}bounds[0]
         final fun <get-bounds>(): kotlin.ranges/IntRange // io.liquidsoftware.safedomain.collections/BoundedList.bounds.<get-bounds>|<get-bounds>(){}[0]
@@ -594,7 +638,17 @@ final class io.liquidsoftware.safedomain.numeric/Decimal : kotlin/Comparable<io.
     final fun toString(): kotlin/String // io.liquidsoftware.safedomain.numeric/Decimal.toString|toString(){}[0]
     final fun unaryMinus(): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.unaryMinus|unaryMinus(){}[0]
 
-    final object Companion { // io.liquidsoftware.safedomain.numeric/Decimal.Companion|null[0]
+    sealed interface Error : io.liquidsoftware.safedomain/ValidationError { // io.liquidsoftware.safedomain.numeric/Decimal.Error|null[0]
+        open fun describe(): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain.numeric/Decimal.Error.describe|describe(){}[0]
+
+        final object InvalidFormat : io.liquidsoftware.safedomain.numeric/Decimal.Error { // io.liquidsoftware.safedomain.numeric/Decimal.Error.InvalidFormat|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.safedomain.numeric/Decimal.Error.InvalidFormat.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain.numeric/Decimal.Error.InvalidFormat.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.liquidsoftware.safedomain.numeric/Decimal.Error.InvalidFormat.toString|toString(){}[0]
+        }
+    }
+
+    final object Companion : io.liquidsoftware.safedomain/ValueFactory<kotlin/String, io.liquidsoftware.safedomain.numeric/Decimal.Error, io.liquidsoftware.safedomain.numeric/Decimal> { // io.liquidsoftware.safedomain.numeric/Decimal.Companion|null[0]
         final const val MAX_EXPANSION_DIGITS // io.liquidsoftware.safedomain.numeric/Decimal.Companion.MAX_EXPANSION_DIGITS|{}MAX_EXPANSION_DIGITS[0]
             final fun <get-MAX_EXPANSION_DIGITS>(): kotlin/Int // io.liquidsoftware.safedomain.numeric/Decimal.Companion.MAX_EXPANSION_DIGITS.<get-MAX_EXPANSION_DIGITS>|<get-MAX_EXPANSION_DIGITS>(){}[0]
 
@@ -603,9 +657,10 @@ final class io.liquidsoftware.safedomain.numeric/Decimal : kotlin/Comparable<io.
         final val ZERO // io.liquidsoftware.safedomain.numeric/Decimal.Companion.ZERO|{}ZERO[0]
             final fun <get-ZERO>(): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.Companion.ZERO.<get-ZERO>|<get-ZERO>(){}[0]
 
+        final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.numeric/Decimal.Error>)).from(kotlin/String): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.Companion.from|from(arrow.core.raise.Raise<io.liquidsoftware.safedomain.numeric.Decimal.Error>)(kotlin.String){}[0]
+        final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.numeric/Decimal.Error>)).parse(kotlin/String): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.Companion.parse|parse(arrow.core.raise.Raise<io.liquidsoftware.safedomain.numeric.Decimal.Error>)(kotlin.String){}[0]
         final fun of(kotlin/Long): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.Companion.of|of(kotlin.Long){}[0]
         final fun of(kotlin/Long, kotlin/Int): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.Companion.of|of(kotlin.Long;kotlin.Int){}[0]
-        final fun parse(kotlin/String): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.Companion.parse|parse(kotlin.String){}[0]
         final fun parseOrNull(kotlin/String): io.liquidsoftware.safedomain.numeric/Decimal? // io.liquidsoftware.safedomain.numeric/Decimal.Companion.parseOrNull|parseOrNull(kotlin.String){}[0]
     }
 }
@@ -1816,6 +1871,7 @@ final object io.liquidsoftware.safedomain/ErrorMessages { // io.liquidsoftware.s
     final fun describe(io.liquidsoftware.safedomain.money/NonNegativeMoney.Error): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.money.NonNegativeMoney.Error){}[0]
     final fun describe(io.liquidsoftware.safedomain.money/PositiveMoney.Error): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.money.PositiveMoney.Error){}[0]
     final fun describe(io.liquidsoftware.safedomain.numeric/BoundedInt.Error): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.numeric.BoundedInt.Error){}[0]
+    final fun describe(io.liquidsoftware.safedomain.numeric/Decimal.Error): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.numeric.Decimal.Error){}[0]
     final fun describe(io.liquidsoftware.safedomain.numeric/NegativeDecimal.Error): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.numeric.NegativeDecimal.Error){}[0]
     final fun describe(io.liquidsoftware.safedomain.numeric/NegativeInt.Error): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.numeric.NegativeInt.Error){}[0]
     final fun describe(io.liquidsoftware.safedomain.numeric/NegativeInt.Overflow): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.numeric.NegativeInt.Overflow){}[0]
@@ -1843,6 +1899,7 @@ final object io.liquidsoftware.safedomain/ErrorMessages { // io.liquidsoftware.s
 }
 
 final fun (arrow.core/NonEmptyList<io.liquidsoftware.safedomain/FieldError<io.liquidsoftware.safedomain/ValidationError>>).io.liquidsoftware.safedomain/toProblemDetails(kotlin/String = ..., kotlin/Int = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ...): io.liquidsoftware.safedomain/ProblemDetails // io.liquidsoftware.safedomain/toProblemDetails|toProblemDetails@arrow.core.NonEmptyList<io.liquidsoftware.safedomain.FieldError<io.liquidsoftware.safedomain.ValidationError>>(kotlin.String;kotlin.Int;kotlin.String;kotlin.String?;kotlin.String?){}[0]
+final fun (io.liquidsoftware.safedomain/DecodingError).io.liquidsoftware.safedomain/toProblemDetails(kotlin/Int = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ...): io.liquidsoftware.safedomain/ProblemDetails // io.liquidsoftware.safedomain/toProblemDetails|toProblemDetails@io.liquidsoftware.safedomain.DecodingError(kotlin.Int;kotlin.String;kotlin.String;kotlin.String?;kotlin.String?){}[0]
 final fun <#A: kotlin/Any, #B: kotlin/Any?, #C: kotlin/Any> (io.liquidsoftware.safedomain/ValueFactory<#A, #B, #C>).io.liquidsoftware.safedomain/optional(): io.liquidsoftware.safedomain/ValueFactory<#A?, #B, #C?> // io.liquidsoftware.safedomain/optional|optional@io.liquidsoftware.safedomain.ValueFactory<0:0,0:1,0:2>(){0§<kotlin.Any>;1§<kotlin.Any?>;2§<kotlin.Any>}[0]
 final fun <#A: kotlin/Any, #B: kotlin/Any?, #C: kotlin/Any?> (io.liquidsoftware.safedomain/ValueFactory<#A, #B, #C>).io.liquidsoftware.safedomain/required(): io.liquidsoftware.safedomain/ValueFactory<#A?, io.liquidsoftware.safedomain/RequiredError<#B>, #C> // io.liquidsoftware.safedomain/required|required@io.liquidsoftware.safedomain.ValueFactory<0:0,0:1,0:2>(){0§<kotlin.Any>;1§<kotlin.Any?>;2§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?, #B: io.liquidsoftware.safedomain/ValidationError, #C: kotlin/Any?> (context(io.liquidsoftware.safedomain/ValidationScope<io.liquidsoftware.safedomain/FieldError<io.liquidsoftware.safedomain/ValidationError>>), io.liquidsoftware.safedomain/ValueFactory<#A, #B, #C>).io.liquidsoftware.safedomain/eachFieldAt(kotlin.collections/Iterable<#A>, kotlin/String? = ...): io.liquidsoftware.safedomain/PathField<kotlin.collections/List<#C>> // io.liquidsoftware.safedomain/eachFieldAt|eachFieldAt(io.liquidsoftware.safedomain.ValidationScope<io.liquidsoftware.safedomain.FieldError<io.liquidsoftware.safedomain.ValidationError>>)@io.liquidsoftware.safedomain.ValueFactory<0:0,0:1,0:2>(kotlin.collections.Iterable<0:0>;kotlin.String?){0§<kotlin.Any?>;1§<io.liquidsoftware.safedomain.ValidationError>;2§<kotlin.Any?>}[0]
