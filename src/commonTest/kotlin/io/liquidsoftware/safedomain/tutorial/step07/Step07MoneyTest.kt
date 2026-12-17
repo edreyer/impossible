@@ -25,6 +25,10 @@ import kotlin.test.assertNotEquals
 // Code for docs/tutorial/07-decimals-and-money.md. Keep the two in step: TutorialSnippetsTest
 // checks that every snippet in the chapter appears here.
 
+context(raise: Raise<Decimal.ArithmeticError>)
+fun perUnit(total: Decimal, count: Decimal): Decimal =
+    total.divide(count, 2, RoundingMode.HALF_EVEN)
+
 val usd: Currency = Currency.fromTrusted("USD")
 
 fun dollars(amount: String): Money = Money.fromTrusted(Money.Input(Decimal.fromTrusted(amount), "USD"))
@@ -62,6 +66,14 @@ fun lineTotal(unitPrice: Money, copies: PositiveInt, discount: Percentage): Mone
 }
 
 class Step07MoneyTest {
+    @Test
+    fun `per unit prices handle zero counts explicitly`() {
+        val price = either { perUnit(Decimal.ONE, Decimal.of(3)) }
+        assertEquals(Decimal.of(33, 2), price.getOrNull())
+        val missing = either { perUnit(Decimal.ONE, Decimal.ZERO) }
+        assertEquals(Decimal.ArithmeticError.DivisionByZero, missing.leftOrNull())
+    }
+
     private fun tag(input: PriceTagInput): Either<NonEmptyList<PriceTag.Error>, PriceTag> =
         either { PriceTag.from(input) }
 
@@ -72,7 +84,8 @@ class Step07MoneyTest {
         assertEquals("12.30", a.toString())
         assertNotEquals(a, b)
         assertEquals(0, a.compareTo(b))
-        assertEquals(Decimal.fromTrusted("0.125"), Percentage.fromTrusted(Decimal.fromTrusted("12.5")).ratio)
+        val percent = Percentage.fromTrusted(Decimal.fromTrusted("12.5"))
+        assertEquals(Decimal.fromTrusted("0.125"), either { percent.ratio }.getOrNull())
     }
 
     @Test

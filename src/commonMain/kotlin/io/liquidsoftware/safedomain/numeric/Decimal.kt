@@ -4,6 +4,7 @@
 package io.liquidsoftware.safedomain.numeric
 
 import arrow.core.raise.Raise
+import arrow.core.raise.ensure
 import com.ionspin.kotlin.bignum.integer.BigInteger
 import io.liquidsoftware.safedomain.ErrorMessage
 import io.liquidsoftware.safedomain.ErrorMessages
@@ -17,7 +18,7 @@ import io.liquidsoftware.safedomain.ValueFactory
  * is numeric. Operations never round implicitly; [divide] and [setScale] take an
  * explicit [RoundingMode].
  *
- * Operations throw [ArithmeticException] when a result scale leaves the [Int] range,
+ * Operations raise [ArithmeticError] on division by zero, an unrepresentable result scale,
  * when [RoundingMode.UNNECESSARY] would have to round, or when aligning scales would
  * need more than [MAX_EXPANSION_DIGITS] extra digits.
  */
@@ -36,28 +37,45 @@ public class Decimal private constructor(
     /** The exponent of the leading digit in scientific notation. */
     private val adjustedExponent: Long get() = precision.toLong() - 1 - scale
 
+    /** Failures of exact arithmetic and explicit rounding. */
+    public sealed interface ArithmeticError : ValidationError {
+        override fun describe(): ErrorMessage = ErrorMessages.describe(this)
+
+        public data object DivisionByZero : ArithmeticError
+        public data object ScaleOverflow : ArithmeticError
+        public data object RoundingRequired : ArithmeticError
+        public data object ExpansionLimitExceeded : ArithmeticError
+    }
+
+    context(raise: Raise<ArithmeticError>)
     public operator fun plus(other: Decimal): Decimal = when {
         scale == other.scale -> Decimal(unscaled + other.unscaled, scale)
         scale < other.scale -> Decimal(upscale(other.scale) + other.unscaled, other.scale)
         else -> Decimal(unscaled + other.upscale(scale), scale)
     }
 
+    context(raise: Raise<ArithmeticError>)
     public operator fun minus(other: Decimal): Decimal = this + (-other)
 
-    public operator fun times(other: Decimal): Decimal =
-        Decimal(unscaled * other.unscaled, checkScale(scale.toLong() + other.scale, isZero = sign == 0 || other.sign == 0))
+    context(raise: Raise<ArithmeticError>)
+    public operator fun times(other: Decimal): Decimal {
+        val resultScale = checkScale(scale.toLong() + other.scale, isZero = sign == 0 || other.sign == 0)
+        return Decimal(unscaled * other.unscaled, resultScale)
+    }
 
     public operator fun unaryMinus(): Decimal = Decimal(unscaled.negate(), scale)
 
     /** This value divided by 10^[places], exactly; only the scale changes. */
+    context(raise: Raise<ArithmeticError>)
     public fun movePointLeft(places: Int): Decimal =
         Decimal(unscaled, checkScale(scale.toLong() + places, isZero = sign == 0))
 
     public fun abs(): Decimal = if (sign < 0) -this else this
 
     /** Divides and rounds the quotient to [scale] digits after the point. */
+    context(raise: Raise<ArithmeticError>)
     public fun divide(divisor: Decimal, scale: Int, roundingMode: RoundingMode): Decimal {
-        if (divisor.sign == 0) throw ArithmeticException("Division by zero")
+        raise.ensure(divisor.sign != 0) { ArithmeticError.DivisionByZero }
         if (sign == 0) return Decimal(BigInteger.ZERO, scale)
         // quotient = unscaled * 10^shift / divisor.unscaled, rounded to an integer.
         val shift = scale.toLong() - this.scale + divisor.scale
@@ -74,6 +92,7 @@ public class Decimal private constructor(
     }
 
     /** Returns this value with [scale] digits after the point, rounding only as [roundingMode] allows. */
+    context(raise: Raise<ArithmeticError>)
     public fun setScale(scale: Int, roundingMode: RoundingMode): Decimal = when {
         scale == this.scale -> this
         scale > this.scale -> Decimal(upscale(scale), scale)
@@ -156,6 +175,7 @@ public class Decimal private constructor(
         return 31 * significant.hashCode() + normalizedScale.hashCode()
     }
 
+    context(raise: Raise<ArithmeticError>)
     private fun upscale(newScale: Int): BigInteger =
         if (sign == 0) unscaled else unscaled * powerOfTen(newScale.toLong() - scale)
 
@@ -250,22 +270,23 @@ public class Decimal private constructor(
             return if (negative) -value else value
         }
 
+        context(raise: Raise<ArithmeticError>)
         private fun powerOfTen(exponent: Long): BigInteger {
-            if (exponent > MAX_EXPANSION_DIGITS) {
-                throw ArithmeticException("Result needs more than $MAX_EXPANSION_DIGITS extra digits")
-            }
+            raise.ensure(exponent <= MAX_EXPANSION_DIGITS) { ArithmeticError.ExpansionLimitExceeded }
             return BigInteger.TEN.pow(exponent)
         }
 
+        context(raise: Raise<ArithmeticError>)
         private fun checkScale(scale: Long, isZero: Boolean): Int = when {
             scale in Int.MIN_VALUE..Int.MAX_VALUE -> scale.toInt()
             isZero -> if (scale > 0) Int.MAX_VALUE else Int.MIN_VALUE
-            else -> throw ArithmeticException(if (scale > 0) "Scale underflow" else "Scale overflow")
+            else -> raise.raise(ArithmeticError.ScaleOverflow)
         }
 
         private val two = BigInteger.fromInt(2)
 
         /** Integer division rounded by [mode]. */
+        context(raise: Raise<ArithmeticError>)
         private fun roundedQuotient(numerator: BigInteger, divisor: BigInteger, mode: RoundingMode): BigInteger {
             val (quotient, remainder) = numerator.divideAndRemainder(divisor)
             if (remainder.isZero()) return quotient
@@ -279,6 +300,7 @@ public class Decimal private constructor(
         }
 
         /** Rounds a zero quotient whose nonzero remainder is less than half the divisor. */
+        context(raise: Raise<ArithmeticError>)
         private fun roundTinyRemainder(direction: Int, mode: RoundingMode): BigInteger =
             if (roundsAway(mode, direction, half = -1, quotientIsOdd = false)) BigInteger.fromInt(direction) else BigInteger.ZERO
 
@@ -286,6 +308,7 @@ public class Decimal private constructor(
          * Whether an inexact quotient moves one unit away from zero. [direction] is the sign of
          * the exact result and [half] compares twice the remainder with the divisor.
          */
+        context(raise: Raise<ArithmeticError>)
         private fun roundsAway(mode: RoundingMode, direction: Int, half: Int, quotientIsOdd: Boolean): Boolean =
             when (mode) {
                 RoundingMode.UP -> true
@@ -295,7 +318,7 @@ public class Decimal private constructor(
                 RoundingMode.HALF_UP -> half >= 0
                 RoundingMode.HALF_DOWN -> half > 0
                 RoundingMode.HALF_EVEN -> half > 0 || (half == 0 && quotientIsOdd)
-                RoundingMode.UNNECESSARY -> throw ArithmeticException("Rounding necessary")
+                RoundingMode.UNNECESSARY -> raise.raise(ArithmeticError.RoundingRequired)
             }
     }
 }

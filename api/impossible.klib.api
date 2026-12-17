@@ -624,19 +624,47 @@ final class io.liquidsoftware.safedomain.numeric/Decimal : kotlin/Comparable<io.
     final val sign // io.liquidsoftware.safedomain.numeric/Decimal.sign|{}sign[0]
         final fun <get-sign>(): kotlin/Int // io.liquidsoftware.safedomain.numeric/Decimal.sign.<get-sign>|<get-sign>(){}[0]
 
+    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError>)).divide(io.liquidsoftware.safedomain.numeric/Decimal, kotlin/Int, io.liquidsoftware.safedomain.numeric/RoundingMode): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.divide|divide(arrow.core.raise.Raise<io.liquidsoftware.safedomain.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.safedomain.numeric.Decimal;kotlin.Int;io.liquidsoftware.safedomain.numeric.RoundingMode){}[0]
+    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError>)).minus(io.liquidsoftware.safedomain.numeric/Decimal): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.minus|minus(arrow.core.raise.Raise<io.liquidsoftware.safedomain.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.safedomain.numeric.Decimal){}[0]
+    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError>)).movePointLeft(kotlin/Int): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.movePointLeft|movePointLeft(arrow.core.raise.Raise<io.liquidsoftware.safedomain.numeric.Decimal.ArithmeticError>)(kotlin.Int){}[0]
+    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError>)).plus(io.liquidsoftware.safedomain.numeric/Decimal): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.plus|plus(arrow.core.raise.Raise<io.liquidsoftware.safedomain.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.safedomain.numeric.Decimal){}[0]
+    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError>)).setScale(kotlin/Int, io.liquidsoftware.safedomain.numeric/RoundingMode): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.setScale|setScale(arrow.core.raise.Raise<io.liquidsoftware.safedomain.numeric.Decimal.ArithmeticError>)(kotlin.Int;io.liquidsoftware.safedomain.numeric.RoundingMode){}[0]
+    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError>)).times(io.liquidsoftware.safedomain.numeric/Decimal): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.times|times(arrow.core.raise.Raise<io.liquidsoftware.safedomain.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.safedomain.numeric.Decimal){}[0]
     final fun abs(): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.abs|abs(){}[0]
     final fun compareTo(io.liquidsoftware.safedomain.numeric/Decimal): kotlin/Int // io.liquidsoftware.safedomain.numeric/Decimal.compareTo|compareTo(io.liquidsoftware.safedomain.numeric.Decimal){}[0]
-    final fun divide(io.liquidsoftware.safedomain.numeric/Decimal, kotlin/Int, io.liquidsoftware.safedomain.numeric/RoundingMode): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.divide|divide(io.liquidsoftware.safedomain.numeric.Decimal;kotlin.Int;io.liquidsoftware.safedomain.numeric.RoundingMode){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.safedomain.numeric/Decimal.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain.numeric/Decimal.hashCode|hashCode(){}[0]
-    final fun minus(io.liquidsoftware.safedomain.numeric/Decimal): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.minus|minus(io.liquidsoftware.safedomain.numeric.Decimal){}[0]
-    final fun movePointLeft(kotlin/Int): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.movePointLeft|movePointLeft(kotlin.Int){}[0]
-    final fun plus(io.liquidsoftware.safedomain.numeric/Decimal): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.plus|plus(io.liquidsoftware.safedomain.numeric.Decimal){}[0]
-    final fun setScale(kotlin/Int, io.liquidsoftware.safedomain.numeric/RoundingMode): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.setScale|setScale(kotlin.Int;io.liquidsoftware.safedomain.numeric.RoundingMode){}[0]
-    final fun times(io.liquidsoftware.safedomain.numeric/Decimal): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.times|times(io.liquidsoftware.safedomain.numeric.Decimal){}[0]
     final fun toPlainString(): kotlin/String // io.liquidsoftware.safedomain.numeric/Decimal.toPlainString|toPlainString(){}[0]
     final fun toString(): kotlin/String // io.liquidsoftware.safedomain.numeric/Decimal.toString|toString(){}[0]
     final fun unaryMinus(): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Decimal.unaryMinus|unaryMinus(){}[0]
+
+    sealed interface ArithmeticError : io.liquidsoftware.safedomain/ValidationError { // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError|null[0]
+        open fun describe(): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.describe|describe(){}[0]
+
+        final object DivisionByZero : io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError { // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.DivisionByZero|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.DivisionByZero.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.DivisionByZero.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.DivisionByZero.toString|toString(){}[0]
+        }
+
+        final object ExpansionLimitExceeded : io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError { // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.ExpansionLimitExceeded|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.ExpansionLimitExceeded.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.ExpansionLimitExceeded.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.ExpansionLimitExceeded.toString|toString(){}[0]
+        }
+
+        final object RoundingRequired : io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError { // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.RoundingRequired|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.RoundingRequired.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.RoundingRequired.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.RoundingRequired.toString|toString(){}[0]
+        }
+
+        final object ScaleOverflow : io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError { // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.ScaleOverflow|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.ScaleOverflow.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.ScaleOverflow.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError.ScaleOverflow.toString|toString(){}[0]
+        }
+    }
 
     sealed interface Error : io.liquidsoftware.safedomain/ValidationError { // io.liquidsoftware.safedomain.numeric/Decimal.Error|null[0]
         open fun describe(): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain.numeric/Decimal.Error.describe|describe(){}[0]
@@ -669,10 +697,10 @@ final class io.liquidsoftware.safedomain.numeric/NegativeDecimal : kotlin/Compar
     final val value // io.liquidsoftware.safedomain.numeric/NegativeDecimal.value|{}value[0]
         final fun <get-value>(): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/NegativeDecimal.value.<get-value>|<get-value>(){}[0]
 
+    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError>)).plus(io.liquidsoftware.safedomain.numeric/NegativeDecimal): io.liquidsoftware.safedomain.numeric/NegativeDecimal // io.liquidsoftware.safedomain.numeric/NegativeDecimal.plus|plus(arrow.core.raise.Raise<io.liquidsoftware.safedomain.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.safedomain.numeric.NegativeDecimal){}[0]
     final fun compareTo(io.liquidsoftware.safedomain.numeric/NegativeDecimal): kotlin/Int // io.liquidsoftware.safedomain.numeric/NegativeDecimal.compareTo|compareTo(io.liquidsoftware.safedomain.numeric.NegativeDecimal){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.safedomain.numeric/NegativeDecimal.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain.numeric/NegativeDecimal.hashCode|hashCode(){}[0]
-    final fun plus(io.liquidsoftware.safedomain.numeric/NegativeDecimal): io.liquidsoftware.safedomain.numeric/NegativeDecimal // io.liquidsoftware.safedomain.numeric/NegativeDecimal.plus|plus(io.liquidsoftware.safedomain.numeric.NegativeDecimal){}[0]
     final fun toString(): kotlin/String // io.liquidsoftware.safedomain.numeric/NegativeDecimal.toString|toString(){}[0]
     final fun unaryMinus(): io.liquidsoftware.safedomain.numeric/PositiveDecimal // io.liquidsoftware.safedomain.numeric/NegativeDecimal.unaryMinus|unaryMinus(){}[0]
 
@@ -702,10 +730,10 @@ final class io.liquidsoftware.safedomain.numeric/NonNegativeDecimal : kotlin/Com
     final val value // io.liquidsoftware.safedomain.numeric/NonNegativeDecimal.value|{}value[0]
         final fun <get-value>(): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/NonNegativeDecimal.value.<get-value>|<get-value>(){}[0]
 
+    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError>)).plus(io.liquidsoftware.safedomain.numeric/NonNegativeDecimal): io.liquidsoftware.safedomain.numeric/NonNegativeDecimal // io.liquidsoftware.safedomain.numeric/NonNegativeDecimal.plus|plus(arrow.core.raise.Raise<io.liquidsoftware.safedomain.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.safedomain.numeric.NonNegativeDecimal){}[0]
     final fun compareTo(io.liquidsoftware.safedomain.numeric/NonNegativeDecimal): kotlin/Int // io.liquidsoftware.safedomain.numeric/NonNegativeDecimal.compareTo|compareTo(io.liquidsoftware.safedomain.numeric.NonNegativeDecimal){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.safedomain.numeric/NonNegativeDecimal.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain.numeric/NonNegativeDecimal.hashCode|hashCode(){}[0]
-    final fun plus(io.liquidsoftware.safedomain.numeric/NonNegativeDecimal): io.liquidsoftware.safedomain.numeric/NonNegativeDecimal // io.liquidsoftware.safedomain.numeric/NonNegativeDecimal.plus|plus(io.liquidsoftware.safedomain.numeric.NonNegativeDecimal){}[0]
     final fun toString(): kotlin/String // io.liquidsoftware.safedomain.numeric/NonNegativeDecimal.toString|toString(){}[0]
 
     sealed interface Error : io.liquidsoftware.safedomain/ValidationError { // io.liquidsoftware.safedomain.numeric/NonNegativeDecimal.Error|null[0]
@@ -734,8 +762,8 @@ final class io.liquidsoftware.safedomain.numeric/NonNegativeDecimal : kotlin/Com
 }
 
 final class io.liquidsoftware.safedomain.numeric/Percentage : kotlin/Comparable<io.liquidsoftware.safedomain.numeric/Percentage> { // io.liquidsoftware.safedomain.numeric/Percentage|null[0]
-    final val ratio // io.liquidsoftware.safedomain.numeric/Percentage.ratio|{}ratio[0]
-        final fun <get-ratio>(): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Percentage.ratio.<get-ratio>|<get-ratio>(){}[0]
+    final val ratio // io.liquidsoftware.safedomain.numeric/Percentage.ratio|(arrow.core.raise.Raise<io.liquidsoftware.safedomain.numeric.Decimal.ArithmeticError>){}ratio[0]
+        final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError>)).<get-ratio>(): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Percentage.ratio.<get-ratio>|<get-ratio>(arrow.core.raise.Raise<io.liquidsoftware.safedomain.numeric.Decimal.ArithmeticError>)(){}[0]
     final val value // io.liquidsoftware.safedomain.numeric/Percentage.value|{}value[0]
         final fun <get-value>(): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/Percentage.value.<get-value>|<get-value>(){}[0]
 
@@ -770,10 +798,10 @@ final class io.liquidsoftware.safedomain.numeric/PositiveDecimal : kotlin/Compar
     final val value // io.liquidsoftware.safedomain.numeric/PositiveDecimal.value|{}value[0]
         final fun <get-value>(): io.liquidsoftware.safedomain.numeric/Decimal // io.liquidsoftware.safedomain.numeric/PositiveDecimal.value.<get-value>|<get-value>(){}[0]
 
+    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError>)).plus(io.liquidsoftware.safedomain.numeric/PositiveDecimal): io.liquidsoftware.safedomain.numeric/PositiveDecimal // io.liquidsoftware.safedomain.numeric/PositiveDecimal.plus|plus(arrow.core.raise.Raise<io.liquidsoftware.safedomain.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.safedomain.numeric.PositiveDecimal){}[0]
     final fun compareTo(io.liquidsoftware.safedomain.numeric/PositiveDecimal): kotlin/Int // io.liquidsoftware.safedomain.numeric/PositiveDecimal.compareTo|compareTo(io.liquidsoftware.safedomain.numeric.PositiveDecimal){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.safedomain.numeric/PositiveDecimal.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.liquidsoftware.safedomain.numeric/PositiveDecimal.hashCode|hashCode(){}[0]
-    final fun plus(io.liquidsoftware.safedomain.numeric/PositiveDecimal): io.liquidsoftware.safedomain.numeric/PositiveDecimal // io.liquidsoftware.safedomain.numeric/PositiveDecimal.plus|plus(io.liquidsoftware.safedomain.numeric.PositiveDecimal){}[0]
     final fun toNonNegativeDecimal(): io.liquidsoftware.safedomain.numeric/NonNegativeDecimal // io.liquidsoftware.safedomain.numeric/PositiveDecimal.toNonNegativeDecimal|toNonNegativeDecimal(){}[0]
     final fun toString(): kotlin/String // io.liquidsoftware.safedomain.numeric/PositiveDecimal.toString|toString(){}[0]
     final fun unaryMinus(): io.liquidsoftware.safedomain.numeric/NegativeDecimal // io.liquidsoftware.safedomain.numeric/PositiveDecimal.unaryMinus|unaryMinus(){}[0]
@@ -1871,6 +1899,7 @@ final object io.liquidsoftware.safedomain/ErrorMessages { // io.liquidsoftware.s
     final fun describe(io.liquidsoftware.safedomain.money/NonNegativeMoney.Error): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.money.NonNegativeMoney.Error){}[0]
     final fun describe(io.liquidsoftware.safedomain.money/PositiveMoney.Error): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.money.PositiveMoney.Error){}[0]
     final fun describe(io.liquidsoftware.safedomain.numeric/BoundedInt.Error): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.numeric.BoundedInt.Error){}[0]
+    final fun describe(io.liquidsoftware.safedomain.numeric/Decimal.ArithmeticError): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.numeric.Decimal.ArithmeticError){}[0]
     final fun describe(io.liquidsoftware.safedomain.numeric/Decimal.Error): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.numeric.Decimal.Error){}[0]
     final fun describe(io.liquidsoftware.safedomain.numeric/NegativeDecimal.Error): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.numeric.NegativeDecimal.Error){}[0]
     final fun describe(io.liquidsoftware.safedomain.numeric/NegativeInt.Error): io.liquidsoftware.safedomain/ErrorMessage // io.liquidsoftware.safedomain/ErrorMessages.describe|describe(io.liquidsoftware.safedomain.numeric.NegativeInt.Error){}[0]

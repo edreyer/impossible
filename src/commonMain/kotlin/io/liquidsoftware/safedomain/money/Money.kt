@@ -4,6 +4,8 @@ import arrow.core.NonEmptyList
 import arrow.core.raise.Raise
 import arrow.core.raise.ensure
 import arrow.core.raise.ensureNotNull
+import arrow.core.raise.withError
+import com.ionspin.kotlin.bignum.integer.BigInteger
 import io.liquidsoftware.safedomain.ErrorMessage
 import io.liquidsoftware.safedomain.ErrorMessages
 import io.liquidsoftware.safedomain.ValidationError
@@ -134,12 +136,13 @@ public class Money private constructor(public val minor: Long, public val curren
      * allocated `1:1:1` is `3.34, 3.33, 3.33`. Never fails.
      */
     public fun allocate(ratios: NonEmptyList<PositiveInt>): NonEmptyList<Money> {
-        val ratioSum = Decimal.of(ratios.sumOf { it.value.toLong() })
-        val total = Decimal.of(minor)
+        val ratioSum = BigInteger.fromLong(ratios.sumOf { it.value.toLong() })
+        val total = BigInteger.fromLong(minor)
         val shares = ratios.map { ratio ->
-            // |share| <= |minor|, so it always fits in a Long.
-            val share = (total * Decimal.of(ratio.value.toLong())).divide(ratioSum, 0, RoundingMode.DOWN)
-            share.unscaledLongOrNull()!!
+            // Positive weights give a nonzero sum and |share| <= |minor|. Integer division
+            // truncates toward zero without scale expansion or overflow in the product.
+            val share = total * BigInteger.fromInt(ratio.value) / ratioSum
+            share.longValue(exactRequired = true)
         }.toMutableList()
         // Truncation leaves fewer than ratios.size units, with the total's sign.
         var remainder = minor - shares.sum()
@@ -172,12 +175,14 @@ public class Money private constructor(public val minor: Long, public val curren
 
     /** The unscaled integer returned by [operation] is a count of minor units. */
     context(raise: Raise<ArithmeticError>)
-    private inline fun calculate(operation: () -> Decimal): Money {
-        val result = try {
-            operation()
-        } catch (_: ArithmeticException) {
-            raise.raise(ArithmeticError.RoundingRequired)
-        }
+    private inline fun calculate(operation: Raise<Decimal.ArithmeticError>.() -> Decimal): Money {
+        val result = raise.withError({ error: Decimal.ArithmeticError ->
+            when (error) {
+                Decimal.ArithmeticError.DivisionByZero -> ArithmeticError.DivisionByZero
+                Decimal.ArithmeticError.RoundingRequired -> ArithmeticError.RoundingRequired
+                Decimal.ArithmeticError.ScaleOverflow, Decimal.ArithmeticError.ExpansionLimitExceeded -> ArithmeticError.Overflow
+            }
+        }) { operation() }
         val minorUnits = raise.ensureNotNull(result.unscaledLongOrNull()) { ArithmeticError.Overflow }
         return Money(minorUnits, currency, scale)
     }
@@ -221,11 +226,15 @@ public class Money private constructor(public val minor: Long, public val curren
         public fun of(amount: Decimal, currency: Currency): Money {
             val scale = minorUnitsOf(currency)
             raise.ensure(!amount.wouldOverflowOnExpansion(scale)) { Error.OutOfRange(amount) }
-            val exact = try {
-                amount.setScale(scale, RoundingMode.UNNECESSARY)
-            } catch (_: ArithmeticException) {
-                raise.raise(Error.NotInMinorUnits(amount, scale))
-            }
+            val exact = raise.withError({ error: Decimal.ArithmeticError ->
+                when (error) {
+                    Decimal.ArithmeticError.RoundingRequired -> Error.NotInMinorUnits(amount, scale)
+                    Decimal.ArithmeticError.ExpansionLimitExceeded,
+                    Decimal.ArithmeticError.ScaleOverflow,
+                    Decimal.ArithmeticError.DivisionByZero,
+                    -> Error.OutOfRange(amount)
+                }
+            }) { amount.setScale(scale, RoundingMode.UNNECESSARY) }
             val minor = raise.ensureNotNull(exact.unscaledLongOrNull()) { Error.OutOfRange(amount) }
             return Money(minor, currency, scale)
         }

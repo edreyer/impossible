@@ -21,6 +21,7 @@ public class Percentage private constructor(public val value: Decimal) : Compara
     }
 
     /** The same value as a ratio, exactly: 12.5% is 0.125. */
+    context(raise: Raise<Decimal.ArithmeticError>)
     public val ratio: Decimal get() = value.movePointLeft(2)
 
     override fun compareTo(other: Percentage): Int = value.compareTo(other.value)

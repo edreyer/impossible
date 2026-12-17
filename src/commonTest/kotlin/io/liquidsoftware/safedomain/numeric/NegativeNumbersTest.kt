@@ -72,7 +72,7 @@ class NegativeNumbersTest {
             either<NegativeDecimal.Error, NegativeDecimal> { NegativeDecimal.from(Decimal.fromTrusted("0.00")) },
         )
         val minusHalf = NegativeDecimal.fromTrusted(Decimal.fromTrusted("-0.5"))
-        assertEquals(NegativeDecimal.fromTrusted(Decimal.fromTrusted("-1.00")), minusHalf + minusHalf)
+        assertEquals(NegativeDecimal.fromTrusted(Decimal.fromTrusted("-1.00")), either { minusHalf + minusHalf }.getOrNull())
         assertEquals(PositiveDecimal.fromTrusted(Decimal.fromTrusted("0.5")), -minusHalf)
         assertEquals(minusHalf, -PositiveDecimal.fromTrusted(Decimal.fromTrusted("0.50")))
     }

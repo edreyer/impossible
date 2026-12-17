@@ -28,6 +28,7 @@ public class NegativeDecimal private constructor(public val value: Decimal) : Co
     override fun toString(): String = "NegativeDecimal(value=$value)"
 
     /** The sum of two negative decimals is always negative. */
+    context(raise: Raise<Decimal.ArithmeticError>)
     public operator fun plus(other: NegativeDecimal): NegativeDecimal = NegativeDecimal(value + other.value)
 
     /** The positive magnitude. */

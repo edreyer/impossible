@@ -53,7 +53,7 @@ class MoneyLawsTest {
     @Test
     fun `addition is exact or reports overflow`() = runTest {
         forAll(sameCurrency(2, Long.MIN_VALUE..Long.MAX_VALUE)) { (a, b) ->
-            val exact = Decimal.of(a.minor) + Decimal.of(b.minor)
+            val exact = valid { Decimal.of(a.minor) + Decimal.of(b.minor) }
             val fits = exact >= Decimal.of(Long.MIN_VALUE) && exact <= Decimal.of(Long.MAX_VALUE)
             val sum = attempt { a.add(b) }
             if (fits) {
@@ -113,7 +113,7 @@ class MoneyLawsTest {
     fun `amounts finer than the minor unit are rejected not rounded`() = runTest {
         forAll(arbitrary { Money.arb().bind() to Arb.int(1..9).bind() }) { (money, digit) ->
             val scale = money.currency.minorUnits!!
-            val finer = money.amount + Decimal.of(digit.toLong(), scale + 1)
+            val finer = valid { money.amount + Decimal.of(digit.toLong(), scale + 1) }
             assertEquals(
                 Either.Left(Money.Error.NotInMinorUnits(finer, scale)),
                 attempt<Money.Error, Money> { Money.of(finer, money.currency) },

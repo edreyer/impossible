@@ -17,7 +17,19 @@ scale of 2, `equals` includes the scale, and `compareTo` compares the number. So
 `12.30` and `12.3` are not equal but compare as the same amount.
 
 `Percentage` is a `Decimal` from 0 to 100: `Percentage.from(Decimal.fromTrusted("12.5"))`
-means 12.5%, and its `ratio` is exactly `0.125`.
+means 12.5%, and its `ratio` is exactly `0.125`. Access the ratio inside
+`Raise<Decimal.ArithmeticError>` because moving the point can overflow the scale.
+
+The same context lets you compose calculations and handle each possible failure.
+
+```kotlin
+context(raise: Raise<Decimal.ArithmeticError>)
+fun perUnit(total: Decimal, count: Decimal): Decimal =
+    total.divide(count, 2, RoundingMode.HALF_EVEN)
+```
+
+With `either { perUnit(Decimal.ONE, Decimal.ZERO) }` the caller receives
+`Either.Left(Decimal.ArithmeticError.DivisionByZero)`.
 
 ## Money is counted in minor units
 

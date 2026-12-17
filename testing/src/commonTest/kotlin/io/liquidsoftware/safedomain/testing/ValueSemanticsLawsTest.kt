@@ -67,12 +67,16 @@ class ValueSemanticsLawsTest {
     @Test
     fun `numeric types compare by value whatever their scale`() = runTest {
         forAll(PositiveDecimal.arb()) { number ->
-            val rescaled = PositiveDecimal.fromTrusted(number.value.setScale(number.value.scale + 3, RoundingMode.UNNECESSARY))
+            val rescaled = valid {
+                PositiveDecimal.fromTrusted(number.value.setScale(number.value.scale + 3, RoundingMode.UNNECESSARY))
+            }
             assertSameValue(number, rescaled)
             assertEquals(0, number.compareTo(rescaled))
         }
         forAll(Percentage.arb()) { percentage ->
-            val rescaled = Percentage.fromTrusted(percentage.value.setScale(percentage.value.scale + 2, RoundingMode.UNNECESSARY))
+            val rescaled = valid {
+                Percentage.fromTrusted(percentage.value.setScale(percentage.value.scale + 2, RoundingMode.UNNECESSARY))
+            }
             assertSameValue(percentage, rescaled)
         }
     }
@@ -80,7 +84,9 @@ class ValueSemanticsLawsTest {
     @Test
     fun `decimal equality includes scale while ordering does not`() = runTest {
         forAll(Decimal.arb()) { decimal ->
-            val rescaled = decimal.setScale(decimal.scale + 1, RoundingMode.UNNECESSARY)
+            val rescaled = valid {
+                decimal.setScale(decimal.scale + 1, RoundingMode.UNNECESSARY)
+            }
             assertNotEquals(decimal, rescaled)
             assertEquals(0, decimal.compareTo(rescaled))
         }
