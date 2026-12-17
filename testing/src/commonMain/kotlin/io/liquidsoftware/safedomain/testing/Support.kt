@@ -68,7 +68,7 @@ internal fun uppercaseCodes(length: Int, accepts: (String) -> Boolean): List<Str
     return candidates.filter(accepts)
 }
 
-/** Whether [construct] succeeds for [value]. */
+/** Whether [construct] completes without raising an error. */
 internal inline fun <Error> accepts(construct: Raise<Error>.() -> Any?): Boolean = either(construct).isRight()
 
 /**

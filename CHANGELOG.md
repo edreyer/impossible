@@ -8,6 +8,8 @@ version may change the public API.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-17
+
 ### Breaking changes
 
 - Decimal binary `+`, `-`, `*`, `setScale`, `divide` and `movePointLeft`, refined
@@ -15,7 +17,6 @@ version may change the public API.
   Recompile callers. Replace `catch (ArithmeticException)` with `either { ... }` or
   propagate the context. Handle `DivisionByZero`, `ScaleOverflow`, `RoundingRequired`
   and `ExpansionLimitExceeded`. Money retains its own typed errors.
-
 - `Decimal.parse` now requires `Raise<Decimal.Error>`. Use
   `either { Decimal.parse(text) }`, `Decimal.fromEither(text)` or, for known valid
   literals, `Decimal.fromTrusted("12.30")`. The `decimal.invalid_format` code is unchanged.
@@ -27,14 +28,18 @@ version may change the public API.
 
 ### Added
 
-- `Decimal.arithmeticErrorArb()` generates all four arithmetic failures using the real operations.
-
+- `impossible-testing`: `Decimal.arithmeticErrorArb()` generates all four arithmetic failures using the real operations.
 - Both JSON adapters provide `decodeValidated` with `Raise<DecodingError>`. Handle
   malformed input separately from the ordered validation errors of a rejected value.
   Both adapters report required null roots as missing and retain available JSON
   pointers. Use `DecodingError.toProblemDetails()` for a 400 or 422 response.
 - Single-error factories implementing `ValidationError` need no error mapper when
   creating a serializer or Jackson deserializer.
+
+### Changed
+
+- `impossible-serialization` now depends on `kotlinx-serialization-json` (1.13.0) at
+  runtime, to report the JSON location of a decoding failure.
 
 ## [0.3.0] - 2026-12-15
 
