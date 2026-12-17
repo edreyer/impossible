@@ -39,6 +39,19 @@ for module in impossible impossible-testing impossible-serialization; do
 done
 check impossible-jackson ""
 
+# JS and Wasm consumers need the time zone data that TimeZoneId loads at runtime. The Kotlin
+# Gradle plugin reads a library's npm dependencies from the package.json inside its klib.
+for target in -js -wasm-js; do
+  klib="${repo}/impossible${target}/${version}/impossible${target}-${version}.klib"
+  # Capture first instead of piping into grep -q, for the pipefail reason given above.
+  manifests="$(unzip -p "${klib}" '*package.json' 2> /dev/null || true)"
+  if [[ "${manifests}" != *'"@js-joda/timezone"'* ]]; then
+    echo "No @js-joda/timezone npm dependency in impossible${target}-${version}.klib"
+    echo "package.json found in the klib: ${manifests:-none}"
+    status=1
+  fi
+done
+
 if [[ ${status} -eq 0 ]]; then
   echo "Every publication of each module is complete."
 fi
