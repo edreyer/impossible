@@ -39,6 +39,16 @@ for module in impossible impossible-testing impossible-serialization; do
 done
 check impossible-jackson ""
 
+# JS and Wasm consumers need the time zone data that TimeZoneId loads at runtime, so the
+# Gradle module metadata of those targets must still declare the npm package.
+for target in -js -wasm-js; do
+  metadata="${repo}/impossible${target}/${version}/impossible${target}-${version}.module"
+  if [[ ! -f "${metadata}" ]] || ! grep -q '@js-joda/timezone' "${metadata}"; then
+    echo "No @js-joda/timezone npm dependency in impossible${target}-${version}.module"
+    status=1
+  fi
+done
+
 if [[ ${status} -eq 0 ]]; then
   echo "Every publication of each module is complete."
 fi

@@ -59,11 +59,11 @@ kotlin {
     jsMain.dependencies {
       // Time zone data for TimeZoneId; 2.23.0 is the newest release compatible with
       // the @js-joda/core version kotlinx-datetime ships.
-      implementation(npm("@js-joda/timezone", "2.23.0"))
+      npm("@js-joda/timezone", "2.23.0")
     }
     wasmJsMain.dependencies {
       // The same time zone data for TimeZoneId on Wasm.
-      implementation(npm("@js-joda/timezone", "2.23.0"))
+      npm("@js-joda/timezone", "2.23.0")
     }
   }
 }
