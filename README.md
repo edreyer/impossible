@@ -13,7 +13,7 @@ impossible is a construction kit for domain types plus an error pipeline: over 3
 validated value types (email, money, typed ids, date ranges, URLs, and more), a
 `validate { }` DSL that composes them into your own types and reports every failure at
 once, and stable error codes that become an RFC 9457 HTTP response in one call.
-Validation behaves identically on the JVM, JS, Wasm, iOS, macOS and Linux, and failures
+Validation behaves identically on the JVM, JS, Wasm, iOS and macOS, and failures
 are typed values built on Arrow's `Raise`, never exceptions.
 
 ### Before and after
@@ -71,7 +71,7 @@ a translation needs. The rejected email address never appears in it.
   `NonEmptyList`; the tutorial introduces them.
 - JSON through kotlinx.serialization (`impossible-serialization`) or Jackson 3
   (`impossible-jackson`, JVM); every decoder runs the real validation.
-- Targets: JVM 17+, JS, Wasm, Linux x64, macOS and iOS (arm64 and simulator).
+- Targets: JVM 17+, JS, Wasm, macOS and iOS (arm64 and simulator).
 - Version 0.x: the API may still change between minor versions, and every change shows
   up in the committed ABI dumps.
 
@@ -1309,12 +1309,11 @@ not installed. Targets:
 | `jvm` | `./gradlew jvmTest` |
 | `js` (browser and Node.js) | `./gradlew jsNodeTest`; browser tests are disabled because they would need a local browser |
 | `wasmJs` (browser and Node.js) | `./gradlew wasmJsNodeTest`; browser tests are disabled, as for `js` |
-| `linuxX64` | `./gradlew linuxX64Test` |
 | `macosArm64`, `iosArm64`, `iosSimulatorArm64` | `./gradlew macosArm64Test iosSimulatorArm64Test`; Apple targets build only on macOS |
 
 Every pull request runs the [Checks](.github/workflows/checks.yml) workflow:
-detekt, the JVM, JS, Wasm and Linux tests with a coverage floor on Linux, and the macOS and
-iOS simulator tests on macOS. A separate [Workflow lint](.github/workflows/workflow-lint.yml)
+detekt, the JVM, JS and Wasm tests with a coverage floor on a Linux runner, and the macOS
+and iOS simulator tests on macOS. A separate [Workflow lint](.github/workflows/workflow-lint.yml)
 workflow runs [actionlint](https://github.com/rhysd/actionlint) over the workflow files, so a
 broken `checks.yml`, which GitHub would otherwise skip without running a single job, fails
 visibly. The same checks run locally:

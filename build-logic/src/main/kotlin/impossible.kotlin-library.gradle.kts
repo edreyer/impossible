@@ -57,7 +57,6 @@ kotlin {
       testTask { useMocha { timeout = "60s" } }
     }
   }
-  linuxX64()
   macosArm64()
   iosArm64()
   iosSimulatorArm64()

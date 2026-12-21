@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Checks what publishToMavenLocal produced: every module publishes every target with a
-# POM, a sources jar and a non-empty javadoc jar, which Maven Central requires. The JVM-only
-# impossible-jackson module has one artifact and no target suffix.
+# POM, a sources jar and a javadoc jar, which Maven Central requires. The root artifact of each
+# module carries the Dokka HTML docs; every per-target javadoc jar holds only a README that
+# points to them. The JVM-only impossible-jackson module has one artifact, no target suffix,
+# and the full docs.
 set -euo pipefail
 
 version="$1"
 repo="${HOME}/.m2/repository/io/liquidsoftware"
-targets=("" -jvm -js -wasm-js -linuxx64 -macosarm64 -iosarm64 -iossimulatorarm64)
+targets=("" -jvm -js -wasm-js -macosarm64 -iosarm64 -iossimulatorarm64)
 status=0
 
 check() {
@@ -22,8 +24,11 @@ check() {
   # unzip lists only the matching member and exits non-zero when there is none. Piping the
   # listing into `grep -q` instead fails under pipefail: grep exits at the first match, unzip
   # dies of SIGPIPE on a large listing, and a full jar reads as empty.
-  if [[ -f "${base}-javadoc.jar" ]] && ! unzip -l "${base}-javadoc.jar" '*index.html' > /dev/null 2>&1; then
-    echo "Empty javadoc jar ${base#"${repo}/"}-javadoc.jar"
+  # The root artifact (no target suffix) has the full docs; a per-target one has the README.
+  local expected='*index.html'
+  [[ -n "${target}" ]] && expected='README.md'
+  if [[ -f "${base}-javadoc.jar" ]] && ! unzip -l "${base}-javadoc.jar" "${expected}" > /dev/null 2>&1; then
+    echo "No ${expected} in javadoc jar ${base#"${repo}/"}-javadoc.jar"
     status=1
   fi
   if [[ -f "${base}.pom" ]] && ! grep -q '<description>.\+</description>' "${base}.pom"; then
