@@ -76,6 +76,18 @@ and look at `build/nmcp/zip/aggregation.zip`.
 
 Each of `impossible`, `impossible-serialization` and `impossible-testing` publishes a root
 artifact with the Gradle module metadata and one artifact per target (`-jvm`, `-js`,
-`-wasm-js`, `-linuxx64`, `-macosarm64`, `-iosarm64`, `-iossimulatorarm64`), each with
-a sources jar and a javadoc jar holding the Dokka HTML docs. The JVM-only
-`impossible-jackson` publishes a single jar with its sources and javadoc jars.
+`-wasm-js`, `-macosarm64`, `-iosarm64`, `-iossimulatorarm64`), each with a sources jar and
+a javadoc jar. The root artifact's javadoc jar holds the Dokka HTML docs; each per-target
+javadoc jar holds only a short README (`config/javadoc-placeholder/README.md`) that points to
+them. The JVM-only `impossible-jackson` publishes a single jar with its sources jar and a
+javadoc jar holding the full docs. Every artifact is signed, and every file has `.md5` and `.sha1` checksums.
+
+### Central limits
+
+Maven Central limits how many files and how many bytes a namespace may publish each month.
+To stay within them, a release publishes the full Dokka docs once per module instead of once
+per target, and `gradle.properties` sets
+`systemProp.org.gradle.internal.publish.checksums.insecure=true` so Gradle writes only the
+`.md5` and `.sha1` checksums Central requires, not the optional `.sha256` and `.sha512` ones.
+Check the file count and size of `build/nmcp/zip/aggregation.zip` before uploading a release
+that adds a module or a target.

@@ -8,6 +8,18 @@ version may change the public API.
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The `linuxX64` target is no longer published. Projects that build a Linux native binary
+  against impossible stay on 0.4.0 or open an issue.
+
+### Changed
+
+- Only the root artifact of each module (and `impossible-jackson`) carries the Dokka HTML
+  docs in its javadoc jar; each per-target javadoc jar holds a short README that points to
+  them. Releases no longer include `.sha256` and `.sha512` checksum files; `.md5` and `.sha1`
+  remain. Both changes keep releases within Maven Central's monthly limits.
+
 ## [0.4.0] - 2026-12-17
 
 ### Breaking changes

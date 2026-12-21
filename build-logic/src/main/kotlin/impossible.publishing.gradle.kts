@@ -7,9 +7,14 @@ plugins {
   signing
 }
 
-// Maven Central requires a javadoc jar beside every published artifact. Each publication
-// gets its own copy of the Dokka HTML docs, so the signing tasks never share an output.
+// Maven Central requires a javadoc jar beside every published artifact. Only the root
+// publication of a module (kotlinMultiplatform, or maven for a JVM-only module) carries the
+// Dokka HTML docs. Every per-target publication gets a jar holding a short README that points
+// to them: Central accepts it, and it keeps a release within Central's monthly limits on file
+// count and size. Each publication gets its own jar, so the signing tasks never share an output.
 val dokkaHtml = tasks.named("dokkaGeneratePublicationHtml")
+val javadocPlaceholder = rootProject.layout.projectDirectory.file("config/javadoc-placeholder/README.md")
+val fullDocsPublications = setOf("kotlinMultiplatform", "maven")
 
 publishing {
   publications.withType<MavenPublication>().configureEach {
@@ -17,7 +22,11 @@ publishing {
     val javadocJar = tasks.register<Jar>("${publicationName}JavadocJar") {
       archiveClassifier.set("javadoc")
       archiveAppendix.set(publicationName)
-      from(dokkaHtml)
+      if (publicationName in fullDocsPublications) {
+        from(dokkaHtml)
+      } else {
+        from(javadocPlaceholder)
+      }
     }
     artifact(javadocJar)
 
