@@ -4,6 +4,7 @@ import io.kotest.property.Arb
 import io.kotest.property.arbitrary.map
 import io.liquidsoftware.impossible.ErrorMessage
 import io.liquidsoftware.impossible.ErrorMessages
+import io.liquidsoftware.impossible.Parse
 import io.liquidsoftware.impossible.RequiredError
 import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.collections.BoundedList
@@ -95,7 +96,7 @@ class ErrorLawsTest {
         PositiveInt.errorArb().map { ErrorMessages.describe(RequiredError.Invalid(it), ErrorMessages::describe) },
     )
 
-    /** Errors no generator yields: the arithmetic overflows, a missing required value and a value outside a range. */
+    /** Errors no generator yields: the arithmetic overflows, a missing value, and rules without a type. */
     private val fixed: List<ErrorMessage> = listOf(
         ErrorMessages.describe(PositiveInt.Overflow),
         ErrorMessages.describe(PositiveLong.Overflow),
@@ -103,6 +104,12 @@ class ErrorLawsTest {
         ErrorMessages.describe(NonNegativeLong.Overflow),
         ErrorMessages.describe(RequiredError.Missing) { error: Nothing -> error },
         within(1..5).fromEither(6).leftOrNull()!!.describe(),
+        ErrorMessages.describe(Parse.Error.NotAnInteger),
+        ErrorMessages.describe(Parse.Error.IntegerOutOfRange(-1, 1)),
+        ErrorMessages.describe(Parse.Error.NotABoolean),
+        ErrorMessages.describe(Parse.Error.NotADate),
+        ErrorMessages.describe(Parse.Error.NotAnInstant),
+        ErrorMessages.describe(Parse.Error.UnknownOption(listOf("a", "b"))),
     )
 
     /**
@@ -112,6 +119,8 @@ class ErrorLawsTest {
      */
     private val publishedCodes = setOf(
         "required.missing", "range.outside",
+        "parse.not_an_integer", "parse.integer_out_of_range", "parse.not_a_boolean",
+        "parse.not_a_date", "parse.not_an_instant", "parse.unknown_option",
         "non_blank_string.blank", "non_blank_string.too_long",
         "slug.invalid_format",
         "secret.blank",

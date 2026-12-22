@@ -5,8 +5,8 @@ order from untrusted input, and answer with every mistake at once. It is all man
 projects need. The numbered steps after this page build the same shop with more
 precise errors.
 
-Imports for this page: `Composite`, `ErrorMessage`, `ValidationError`, `ValueFactory`,
-`ensure`, `fromEither`, `map`, `nonEmptyList`, `optional`, `text`, `toProblemDetails` and
+Imports for this page: `Composite`, `ErrorMessage`, `Parse`, `ValidationError`,
+`ValueFactory`, `andThen`, `ensure`, `fromEither`, `map`, `nonEmptyList`, `optional`, `text`, `toProblemDetails` and
 `within` from `io.liquidsoftware.impossible`, `arrow.core.NonEmptyList`, and the types
 used below from their packages, such as `io.liquidsoftware.impossible.contact.Email`.
 
@@ -120,6 +120,27 @@ Every field is checked, whatever the order you write them in.
 These are data classes for brevity. Every part is always valid, but the public
 constructor and `copy()` skip a rule across fields, such as the limit of 20 copies. When
 a type has such a rule, make it a plain class with a private constructor.
+
+## Text from a URL or a form
+
+Query parameters and form fields arrive as text. `Parse` reads numbers, dates and enums
+from it, and `andThen` continues with the rule you need:
+
+```kotlin
+enum class Sort { TITLE, PRICE }
+
+data class Search(val page: PositiveInt, val sort: Sort?, val publishedAfter: LocalDate?) {
+    companion object : Composite<Map<String, String>, Search>({ parameters ->
+        val page by Parse.int.andThen(PositiveInt).field(parameters["page"])
+        val sort by Parse.enum<Sort> { it.name.lowercase() }.optional().field(parameters["sort"])
+        val publishedAfter by Parse.date.optional().field(parameters["published_after"], name = "published_after")
+        Search(page, sort, publishedAfter)
+    })
+}
+```
+
+`Parse` has `int`, `long`, `boolean`, `date`, `instant` and `enum`. Types that are made
+from text, such as `Email`, `Decimal` and `TypedId`, read it themselves.
 
 ## One call to a response
 

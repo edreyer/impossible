@@ -107,7 +107,7 @@ package holds the construction contract shared by every type.
 
 | Package | Contents |
 | --- | --- |
-| `io.liquidsoftware.impossible` | `Composite`, the rules `text`, `within`, `list` and `nonEmptyList`, `ValueFactory` with `optional()`, `required()`, `fromTrusted` and the combinators `map`, `mapError`, `andThen` and `ensure`, and the `validate { }` DSL (`field`, `flatField`, `eachField`, `ValidationScope`, `Validated`) |
+| `io.liquidsoftware.impossible` | `Composite`, the rules `text`, `within`, `list` and `nonEmptyList`, `Parse`, `ValueFactory` with `optional()`, `required()`, `fromTrusted` and the combinators `map`, `mapError`, `andThen` and `ensure`, and the `validate { }` DSL (`field`, `flatField`, `eachField`, `ValidationScope`, `Validated`) |
 | `.text` | `NonBlankString`, `Slug`, `Secret` |
 | `.contact` | `Email`, `Phone` |
 | `.numeric` | `PositiveInt`, `NonNegativeInt`, `PositiveLong`, `NonNegativeLong`, `BoundedInt`, `PositiveDecimal`, `NegativeDecimal`, `NonNegativeDecimal`, `Percentage`, `Decimal` |
@@ -1078,6 +1078,7 @@ Rules for a type of your own, in the root package:
 | `within(range)` | a value inside a range of any ordered type: numbers, decimals, dates, durations |
 | `ensure(code, text) { }` | whatever the factory before it accepts, and your check too |
 | `list(size)`, `nonEmptyList(size)` | a list whose every element the factory accepts |
+| `Parse.int`, `long`, `boolean`, `date`, `instant`, `enum<E>()` | text that holds such a value, for query parameters and form fields: `Parse.int.andThen(PositiveInt)` |
 
 An error of your own needs a code and a sentence: `ErrorMessage("signup.full", "This
 session is full.")`. For one that carries data, implement `ValidationError`; the compiler

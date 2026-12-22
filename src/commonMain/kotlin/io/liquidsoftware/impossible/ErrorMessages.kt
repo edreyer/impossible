@@ -367,6 +367,28 @@ public object ErrorMessages {
         is DistinctError.Duplicate -> duplicate("collection.duplicate", error.firstIndex, error.duplicateIndex)
     }
 
+    // text
+
+    public fun describe(error: Parse.Error): ErrorMessage = when (error) {
+        Parse.Error.NotAnInteger -> ErrorMessage("parse.not_an_integer", "Enter a whole number, using only digits.")
+        is Parse.Error.IntegerOutOfRange -> ErrorMessage(
+            "parse.integer_out_of_range",
+            "Enter a whole number from ${error.minimum} to ${error.maximum}.",
+            mapOf("minimum" to "${error.minimum}", "maximum" to "${error.maximum}"),
+        )
+        Parse.Error.NotABoolean -> ErrorMessage("parse.not_a_boolean", "Enter true or false.")
+        Parse.Error.NotADate -> ErrorMessage("parse.not_a_date", "Enter a date such as 2026-12-31.")
+        Parse.Error.NotAnInstant -> ErrorMessage(
+            "parse.not_an_instant",
+            "Enter a date and time with an offset, such as 2026-12-31T10:00:00Z.",
+        )
+        is Parse.Error.UnknownOption -> ErrorMessage(
+            "parse.unknown_option",
+            "Choose one of: ${error.options.joinToString()}.",
+            mapOf("options" to error.options.joinToString()),
+        )
+    }
+
     internal fun malformed(): ErrorMessage = ErrorMessage("decoding.malformed", "The request could not be decoded.")
 
     internal fun outside(minimum: String, maximum: String): ErrorMessage = ErrorMessage(

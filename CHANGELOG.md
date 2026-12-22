@@ -43,6 +43,8 @@ version may change the public API.
 - Rules for your own types: `text(maxLength, trim)`, `within(range)` for any ordered type,
   `ensure(code, text) { }`, `list(size)` and `nonEmptyList(size)`. `within` reports
   `range.outside`.
+- `Parse.int`, `long`, `boolean`, `date`, `instant` and `enum<E>()` read plain values from
+  text with typed errors, so `Parse.int.andThen(PositiveInt)` checks a query parameter.
 - `ErrorMessage` implements `ValidationError`, so a code and a sentence are enough for an
   error of your own.
 - `NonNegativeInt` and `NonNegativeLong`, for counts where zero is valid, with JSON support
