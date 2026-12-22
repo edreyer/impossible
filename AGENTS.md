@@ -152,6 +152,9 @@ their domain names, policies, authorization decisions, and workflows.
 - Before installing machine-wide tools or adding or upgrading dependencies,
   obtain explicit user confirmation unless already authorized. Restoring
   declared, pinned dependencies for a build or test does not need confirmation.
+- Until 1.0, a breaking change removes the old API outright. Do not keep it with
+  `@Deprecated`; add its replacement to the upgrade guide in `docs/` and to the
+  changelog.
 - Test actual contracts: invalid inputs, valid boundaries, exact preservation,
   value semantics, and typed failure composition. Keep tests deterministic.
 - Property tests and the published kotest generators live in the

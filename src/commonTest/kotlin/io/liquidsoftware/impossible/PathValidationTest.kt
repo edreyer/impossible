@@ -1,5 +1,3 @@
-@file:Suppress("DEPRECATION") // The boundary-mode helpers stay covered until they are removed.
-
 package io.liquidsoftware.impossible
 
 import arrow.core.Either
@@ -81,27 +79,24 @@ private data class Shipment(
     }
 }
 
-/** A nested boundary composite: library errors are recorded as they are. */
+/** A nested composite that keeps the library's own errors. */
 private data class BoundaryAddress(val street: NonBlankString, val country: CountryCode) {
     data class Input(val street: String, val country: String)
 
-    companion object : ValueFactory<Input, NonEmptyList<FieldError<ValidationError>>, BoundaryAddress> {
-        context(raise: Raise<NonEmptyList<FieldError<ValidationError>>>)
-        override fun from(value: Input): BoundaryAddress = validate {
-            val street by NonBlankString.fieldAt(value.street)
-            val country by CountryCode.fieldAt(value.country)
-            BoundaryAddress(street, country)
-        }
-    }
+    companion object : Composite<Input, BoundaryAddress>({ input ->
+        val street by NonBlankString.field(input.street)
+        val country by CountryCode.field(input.country)
+        BoundaryAddress(street, country)
+    })
 }
 
-/** A consumer error that joins a boundary composite and describes itself. */
+/** A consumer error that joins a composite and describes itself. */
 private data class TooManyItems(val maximum: Int) : ValidationError {
     override fun describe(): ErrorMessage =
         ErrorMessage("signup.too_many_items", "Choose at most $maximum items.", mapOf("maximum" to "$maximum"))
 }
 
-/** A boundary composite with no wrapper errors: every identity overload, plus a precise and a dependent field. */
+/** A composite with no wrapper errors: every kind of factory, plus a dependent field. */
 private data class Signup(
     val email: Email,
     val address: BoundaryAddress,
@@ -118,22 +113,18 @@ private data class Signup(
         val nickname: String,
     )
 
-    companion object : ValueFactory<Input, NonEmptyList<FieldError<ValidationError>>, Signup> {
-        context(raise: Raise<NonEmptyList<FieldError<ValidationError>>>)
-        override fun from(value: Input): Signup = validate {
-            val email by Email.required().fieldAt(value.email)
-            val address by BoundaryAddress.nestedFieldAt(value.address)
-            val quantities by PositiveInt.eachFieldAt(value.quantities)
-            val price by Money.parser.flatFieldAt(value.price, name = "unit_price")
-            // The precise form, with a lambda, still binds in the same block.
-            val nickname by NonBlankString.fieldAt(value.nickname) { it }
-            val items by fieldAt {
-                ensure(quantities.size <= 3) { TooManyItems(3) }
-                quantities.size
-            }
-            Signup(email, address, quantities, price, nickname, items)
+    companion object : Composite<Input, Signup>({ input ->
+        val email by Email.field(input.email)
+        val address by BoundaryAddress.field(input.address)
+        val quantities by PositiveInt.list().field(input.quantities)
+        val price by Money.parser.field(input.price, name = "unit_price")
+        val nickname by NonBlankString.field(input.nickname)
+        val items by field {
+            ensure(quantities.size <= 3) { TooManyItems(3) }
+            quantities.size
         }
-    }
+        Signup(email, address, quantities, price, nickname, items)
+    })
 }
 
 class PathValidationTest {
@@ -301,7 +292,7 @@ class PathValidationTest {
     )
 
     @Test
-    fun `boundary mode records library errors as they are at their paths`() {
+    fun `a composite records library errors as they are at their paths`() {
         val input = validSignup.copy(
             email = "nope",
             address = BoundaryAddress.Input(" ", "gb"),
@@ -321,7 +312,7 @@ class PathValidationTest {
     }
 
     @Test
-    fun `boundary mode records a missing required value and a consumer error`() {
+    fun `a composite records a missing required value and a consumer error`() {
         val result = either { Signup.from(validSignup.copy(email = null, quantities = listOf(1, 1, 1, 1))) }
         assertEquals(
             Either.Left(
@@ -335,14 +326,14 @@ class PathValidationTest {
     }
 
     @Test
-    fun `boundary mode builds the composite from valid input`() {
+    fun `a composite is built from valid input`() {
         val signup = either { Signup.from(validSignup) }.getOrNull()!!
         assertEquals("ada@example.com", signup.email.value)
         assertEquals(2, signup.items)
     }
 
     @Test
-    fun `boundary failures become problem details with one call`() {
+    fun `its failures become problem details with one call`() {
         val failures = either { Signup.from(validSignup.copy(email = null, quantities = listOf(0))) }.leftOrNull()!!
         assertEquals(
             listOf(

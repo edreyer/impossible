@@ -79,6 +79,7 @@ class SignedMoneyTest {
         )
         val refund = NegativeMoney.fromTrusted(minor(-100))
         assertEquals(Either.Right(NegativeMoney.fromTrusted(minor(-200))), calc { refund + refund })
+        assertEquals(Either.Right(NegativeMoney.fromTrusted(minor(-300))), calc { refund * PositiveInt.fromTrusted(3) })
         assertEquals(
             Either.Left(Money.ArithmeticError.Overflow),
             calc {
@@ -91,8 +92,10 @@ class SignedMoneyTest {
     @Test
     fun `non-negative amounts start at zero take shares and allocate`() {
         val zero = NonNegativeMoney.zero(usd)
+        val three = PositiveInt.fromTrusted(3)
         val total = calc { zero + NonNegativeMoney.fromTrusted(minor(1000)) }.getOrNull()!!
         assertEquals(NonNegativeMoney.fromTrusted(minor(1000)), total)
+        assertEquals(NonNegativeMoney.fromTrusted(minor(3000)), calc { total * three }.getOrNull())
         assertEquals(
             Either.Right(NonNegativeMoney.fromTrusted(minor(83))),
             calc { total.multiply(Percentage.fromTrusted(Decimal.fromTrusted("8.25")), RoundingMode.HALF_UP) },
@@ -130,27 +133,5 @@ class SignedMoneyTest {
             listOf("negative_money.non_negative"),
             NegativeMoney.parser.fromEither(price).leftOrNull().orEmpty().map { it.describe().code },
         )
-    }
-
-    @Test
-    @Suppress("DEPRECATION")
-    fun `the named operations still work and equal the operators`() {
-        val price = PositiveMoney.fromTrusted(minor(500))
-        val refund = NegativeMoney.fromTrusted(minor(-500))
-        val total = NonNegativeMoney.fromTrusted(minor(500))
-        val two = PositiveInt.fromTrusted(2)
-        assertEquals(calc { price + price }, calc { price.add(price) })
-        assertEquals(calc { price * two }, calc { price.multiply(two) })
-        assertEquals(-price, price.negate())
-        assertEquals(calc { refund + refund }, calc { refund.add(refund) })
-        assertEquals(calc { refund * two }, calc { refund.multiply(two) })
-        assertEquals(calc { -refund }, calc { refund.negate() })
-        assertEquals(calc { total + total }, calc { total.add(total) })
-        assertEquals(calc { total * two }, calc { total.multiply(two) })
-        val money = minor(500)
-        assertEquals(calc { money + money }, calc { money.add(money) })
-        assertEquals(calc { money - minor(1) }, calc { money.subtract(minor(1)) })
-        assertEquals(calc { -money }, calc { money.negate() })
-        assertEquals(calc { money * two }, calc { money.multiply(two) })
     }
 }

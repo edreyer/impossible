@@ -37,6 +37,11 @@ version may change the public API.
 - JSON with a value of the wrong form, such as a number for an email address, is now
   `InvalidValue` (422, `wire.wrong_form` at the field). It was `Malformed` (400,
   `decoding.malformed`), which now means only that the text is not JSON.
+- `fieldAt`, `eachFieldAt`, `flatFieldAt` and `nestedFieldAt` without `onError` are gone.
+  Build the type with `Composite` instead. The forms with `onError` stay.
+- `add`, `subtract`, `negate` and `multiply(quantity)` on money are gone. Use `+`, `-`,
+  unary `-` and `*`.
+- `NonBlankString.bounded` takes the length as an `Int`, not a `PositiveInt`.
 - The `linuxX64` target is no longer published. Projects that build a Linux native binary
   against impossible stay on 0.4.0 or open an issue.
 
@@ -71,14 +76,6 @@ version may change the public API.
 - `PositiveMoney.parser`, `NonNegativeMoney.parser` and `NegativeMoney.parser` go straight
   from text to the refined type.
 - `Currency.USD`, `EUR`, `JPY`, `GBP`, `CNY`, `CHF`, `AUD`, `CAD`, `HKD` and `SGD`.
-- `NonBlankString.bounded` takes a plain `Int`.
-
-### Deprecated
-
-- `fieldAt`, `eachFieldAt`, `flatFieldAt` and `nestedFieldAt` without `onError`. Build the
-  type with `Composite` instead. The forms with `onError` stay.
-- `add`, `subtract`, `negate` and `multiply(quantity)` on money, in favor of the operators,
-  and `NonBlankString.bounded(PositiveInt)`. The IDE can replace each one.
 
 ### Fixed
 

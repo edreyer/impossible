@@ -373,32 +373,22 @@ public abstract interface class io/liquidsoftware/impossible/ValidationError {
 
 public final class io/liquidsoftware/impossible/ValidationKt {
 	public static final fun eachField (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Iterable;Lkotlin/jvm/functions/Function2;)Lio/liquidsoftware/impossible/Validated;
-	public static final fun eachFieldAt (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Iterable;Ljava/lang/String;)Lio/liquidsoftware/impossible/PathField;
 	public static final fun eachFieldAt (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Iterable;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/PathField;
-	public static synthetic fun eachFieldAt$default (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Iterable;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
 	public static synthetic fun eachFieldAt$default (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Iterable;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
 	public static final fun field (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/Validated;
 	public static final fun field (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/Validated;
 	public static final fun field (Lio/liquidsoftware/impossible/ValidationScope;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/Validated;
-	public static final fun fieldAt (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;)Lio/liquidsoftware/impossible/PathField;
 	public static final fun fieldAt (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/PathField;
 	public static final fun fieldAt (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/PathField;
 	public static final fun fieldAt (Lio/liquidsoftware/impossible/ValidationScope;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/PathField;
-	public static synthetic fun fieldAt$default (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
 	public static synthetic fun fieldAt$default (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
 	public static synthetic fun fieldAt$default (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
 	public static synthetic fun fieldAt$default (Lio/liquidsoftware/impossible/ValidationScope;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
 	public static final fun flatField (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/Validated;
-	public static final fun flatFieldAt (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;)Lio/liquidsoftware/impossible/PathField;
 	public static final fun flatFieldAt (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/PathField;
-	public static synthetic fun flatFieldAt$default (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
 	public static synthetic fun flatFieldAt$default (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
-	public static final fun nestedFieldAt (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;)Lio/liquidsoftware/impossible/PathField;
 	public static final fun nestedFieldAt (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/PathField;
-	public static synthetic fun nestedFieldAt$default (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
 	public static synthetic fun nestedFieldAt$default (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
-	public static final fun requiredFieldAt (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;)Lio/liquidsoftware/impossible/PathField;
-	public static synthetic fun requiredFieldAt$default (Lio/liquidsoftware/impossible/ValidationScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
 	public static final fun validate (Larrow/core/raise/Raise;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 }
 
@@ -933,7 +923,6 @@ public final class io/liquidsoftware/impossible/money/CurrencyJvmKt {
 
 public final class io/liquidsoftware/impossible/money/Money {
 	public static final field Companion Lio/liquidsoftware/impossible/money/Money$Companion;
-	public final fun add (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public final fun allocate-vcjLgH4 (Ljava/util/List;)Ljava/util/List;
 	public final fun compare (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)I
 	public final fun divide (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/numeric/Decimal;Lio/liquidsoftware/impossible/numeric/RoundingMode;)Lio/liquidsoftware/impossible/money/Money;
@@ -946,11 +935,8 @@ public final class io/liquidsoftware/impossible/money/Money {
 	public final fun minus (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public final fun multiply (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/numeric/Decimal;Lio/liquidsoftware/impossible/numeric/RoundingMode;)Lio/liquidsoftware/impossible/money/Money;
 	public final fun multiply (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/numeric/Percentage;Lio/liquidsoftware/impossible/numeric/RoundingMode;)Lio/liquidsoftware/impossible/money/Money;
-	public final fun multiply-rGeER54 (Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
-	public final fun negate (Larrow/core/raise/Raise;)Lio/liquidsoftware/impossible/money/Money;
 	public final fun plus (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public final fun split-IgWPrK4 (I)Ljava/util/List;
-	public final fun subtract (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public final fun times-rGeER54 (Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
 	public fun toString ()Ljava/lang/String;
 	public final fun unaryMinus (Larrow/core/raise/Raise;)Lio/liquidsoftware/impossible/money/Money;
@@ -1100,7 +1086,6 @@ public final class io/liquidsoftware/impossible/money/Money$Text {
 
 public final class io/liquidsoftware/impossible/money/NegativeMoney {
 	public static final field Companion Lio/liquidsoftware/impossible/money/NegativeMoney$Companion;
-	public static final fun add-Wgqe_I0 (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public static final synthetic fun box-impl (Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/NegativeMoney;
 	public static final fun compare-sua7LQ0 (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)I
 	public fun equals (Ljava/lang/Object;)Z
@@ -1109,8 +1094,6 @@ public final class io/liquidsoftware/impossible/money/NegativeMoney {
 	public final fun getMoney ()Lio/liquidsoftware/impossible/money/Money;
 	public fun hashCode ()I
 	public static fun hashCode-impl (Lio/liquidsoftware/impossible/money/Money;)I
-	public static final fun multiply-nEscHTs (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
-	public static final fun negate-A_CXmoQ (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;)Lio/liquidsoftware/impossible/money/Money;
 	public static final fun plus-Wgqe_I0 (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public static final fun times-nEscHTs (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
 	public fun toString ()Ljava/lang/String;
@@ -1149,7 +1132,6 @@ public final class io/liquidsoftware/impossible/money/NegativeMoney$Error$NonNeg
 
 public final class io/liquidsoftware/impossible/money/NonNegativeMoney {
 	public static final field Companion Lio/liquidsoftware/impossible/money/NonNegativeMoney$Companion;
-	public static final fun add-ni8L0tM (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public static final fun allocate-vcjLgH4 (Lio/liquidsoftware/impossible/money/Money;Ljava/util/List;)Ljava/util/List;
 	public static final synthetic fun box-impl (Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/NonNegativeMoney;
 	public static final fun compare-Z5mt17M (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)I
@@ -1160,7 +1142,6 @@ public final class io/liquidsoftware/impossible/money/NonNegativeMoney {
 	public fun hashCode ()I
 	public static fun hashCode-impl (Lio/liquidsoftware/impossible/money/Money;)I
 	public static final fun multiply-BjRsmns (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/numeric/Percentage;Lio/liquidsoftware/impossible/numeric/RoundingMode;)Lio/liquidsoftware/impossible/money/Money;
-	public static final fun multiply-UmaFgNM (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
 	public static final fun plus-ni8L0tM (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public static final fun split-IgWPrK4 (Lio/liquidsoftware/impossible/money/Money;I)Ljava/util/List;
 	public static final fun times-UmaFgNM (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
@@ -1200,7 +1181,6 @@ public final class io/liquidsoftware/impossible/money/NonNegativeMoney$Error$Neg
 
 public final class io/liquidsoftware/impossible/money/PositiveMoney {
 	public static final field Companion Lio/liquidsoftware/impossible/money/PositiveMoney$Companion;
-	public static final fun add-CRnPw9A (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public static final synthetic fun box-impl (Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/PositiveMoney;
 	public static final fun compare-3lMq54E (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)I
 	public fun equals (Ljava/lang/Object;)Z
@@ -1209,8 +1189,6 @@ public final class io/liquidsoftware/impossible/money/PositiveMoney {
 	public final fun getMoney ()Lio/liquidsoftware/impossible/money/Money;
 	public fun hashCode ()I
 	public static fun hashCode-impl (Lio/liquidsoftware/impossible/money/Money;)I
-	public static final fun multiply-M4bGTMg (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
-	public static final fun negate-X7pGRWg (Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public static final fun plus-CRnPw9A (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public static final fun times-M4bGTMg (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
 	public static final fun toNonNegativeMoney-bl0lH58 (Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
@@ -1794,8 +1772,6 @@ public final class io/liquidsoftware/impossible/text/NonBlankString {
 public final class io/liquidsoftware/impossible/text/NonBlankString$Companion : io/liquidsoftware/impossible/ValueFactory {
 	public final fun bounded (IZ)Lio/liquidsoftware/impossible/ValueFactory;
 	public static synthetic fun bounded$default (Lio/liquidsoftware/impossible/text/NonBlankString$Companion;IZILjava/lang/Object;)Lio/liquidsoftware/impossible/ValueFactory;
-	public final fun bounded-Jm1saOI (IZ)Lio/liquidsoftware/impossible/ValueFactory;
-	public static synthetic fun bounded-Jm1saOI$default (Lio/liquidsoftware/impossible/text/NonBlankString$Companion;IZILjava/lang/Object;)Lio/liquidsoftware/impossible/ValueFactory;
 	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;)Ljava/lang/Object;
 	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 	public fun from-EzSF-Kw (Larrow/core/raise/Raise;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
