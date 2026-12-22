@@ -46,7 +46,7 @@ import kotlinx.serialization.encoding.Encoder
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-private const val PACKAGE = "io.liquidsoftware.impossible"
+internal const val PACKAGE = "io.liquidsoftware.impossible"
 
 // Text
 

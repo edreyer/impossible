@@ -21,11 +21,10 @@ public final class io/liquidsoftware/impossible/jackson/ImpossibleModule : tools
 }
 
 public final class io/liquidsoftware/impossible/jackson/InvalidValueException : tools/jackson/databind/DatabindException {
-	public synthetic fun <init> (Ltools/jackson/core/JsonParser;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ltools/jackson/core/JsonParser;Lio/liquidsoftware/impossible/DecodingError$InvalidValue;)V
 	public final fun getErrors-1X0FA-Y ()Ljava/util/List;
 	public final fun getFailure ()Lio/liquidsoftware/impossible/DecodingError$InvalidValue;
 	public final fun getMessages ()Ljava/util/List;
-	public final fun getPointer ()Ljava/lang/String;
 	public final fun getTypeName ()Ljava/lang/String;
 }
 

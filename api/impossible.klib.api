@@ -131,46 +131,54 @@ sealed interface io.liquidsoftware.impossible.time/EffectivePeriod { // io.liqui
 }
 
 sealed interface io.liquidsoftware.impossible/DecodingError { // io.liquidsoftware.impossible/DecodingError|null[0]
-    abstract val pointer // io.liquidsoftware.impossible/DecodingError.pointer|{}pointer[0]
-        abstract fun <get-pointer>(): kotlin/String? // io.liquidsoftware.impossible/DecodingError.pointer.<get-pointer>|<get-pointer>(){}[0]
     abstract val typeName // io.liquidsoftware.impossible/DecodingError.typeName|{}typeName[0]
         abstract fun <get-typeName>(): kotlin/String // io.liquidsoftware.impossible/DecodingError.typeName.<get-typeName>|<get-typeName>(){}[0]
 
     final class InvalidValue : io.liquidsoftware.impossible/DecodingError { // io.liquidsoftware.impossible/DecodingError.InvalidValue|null[0]
-        constructor <init>(kotlin/String, arrow.core/NonEmptyList<io.liquidsoftware.impossible/ValidationError>, kotlin/String? = ...) // io.liquidsoftware.impossible/DecodingError.InvalidValue.<init>|<init>(kotlin.String;arrow.core.NonEmptyList<io.liquidsoftware.impossible.ValidationError>;kotlin.String?){}[0]
+        constructor <init>(kotlin/String, arrow.core/NonEmptyList<io.liquidsoftware.impossible/FieldError<io.liquidsoftware.impossible/ValidationError>>) // io.liquidsoftware.impossible/DecodingError.InvalidValue.<init>|<init>(kotlin.String;arrow.core.NonEmptyList<io.liquidsoftware.impossible.FieldError<io.liquidsoftware.impossible.ValidationError>>){}[0]
 
         final val errors // io.liquidsoftware.impossible/DecodingError.InvalidValue.errors|{}errors[0]
-            final fun <get-errors>(): arrow.core/NonEmptyList<io.liquidsoftware.impossible/ValidationError> // io.liquidsoftware.impossible/DecodingError.InvalidValue.errors.<get-errors>|<get-errors>(){}[0]
+            final fun <get-errors>(): arrow.core/NonEmptyList<io.liquidsoftware.impossible/FieldError<io.liquidsoftware.impossible/ValidationError>> // io.liquidsoftware.impossible/DecodingError.InvalidValue.errors.<get-errors>|<get-errors>(){}[0]
         final val messages // io.liquidsoftware.impossible/DecodingError.InvalidValue.messages|{}messages[0]
             final fun <get-messages>(): kotlin.collections/List<io.liquidsoftware.impossible/ErrorMessage> // io.liquidsoftware.impossible/DecodingError.InvalidValue.messages.<get-messages>|<get-messages>(){}[0]
-        final val pointer // io.liquidsoftware.impossible/DecodingError.InvalidValue.pointer|{}pointer[0]
-            final fun <get-pointer>(): kotlin/String? // io.liquidsoftware.impossible/DecodingError.InvalidValue.pointer.<get-pointer>|<get-pointer>(){}[0]
         final val typeName // io.liquidsoftware.impossible/DecodingError.InvalidValue.typeName|{}typeName[0]
             final fun <get-typeName>(): kotlin/String // io.liquidsoftware.impossible/DecodingError.InvalidValue.typeName.<get-typeName>|<get-typeName>(){}[0]
 
         final fun component1(): kotlin/String // io.liquidsoftware.impossible/DecodingError.InvalidValue.component1|component1(){}[0]
-        final fun component2(): arrow.core/NonEmptyList<io.liquidsoftware.impossible/ValidationError> // io.liquidsoftware.impossible/DecodingError.InvalidValue.component2|component2(){}[0]
-        final fun component3(): kotlin/String? // io.liquidsoftware.impossible/DecodingError.InvalidValue.component3|component3(){}[0]
-        final fun copy(kotlin/String = ..., arrow.core/NonEmptyList<io.liquidsoftware.impossible/ValidationError> = ..., kotlin/String? = ...): io.liquidsoftware.impossible/DecodingError.InvalidValue // io.liquidsoftware.impossible/DecodingError.InvalidValue.copy|copy(kotlin.String;arrow.core.NonEmptyList<io.liquidsoftware.impossible.ValidationError>;kotlin.String?){}[0]
+        final fun component2(): arrow.core/NonEmptyList<io.liquidsoftware.impossible/FieldError<io.liquidsoftware.impossible/ValidationError>> // io.liquidsoftware.impossible/DecodingError.InvalidValue.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., arrow.core/NonEmptyList<io.liquidsoftware.impossible/FieldError<io.liquidsoftware.impossible/ValidationError>> = ...): io.liquidsoftware.impossible/DecodingError.InvalidValue // io.liquidsoftware.impossible/DecodingError.InvalidValue.copy|copy(kotlin.String;arrow.core.NonEmptyList<io.liquidsoftware.impossible.FieldError<io.liquidsoftware.impossible.ValidationError>>){}[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible/DecodingError.InvalidValue.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible/DecodingError.InvalidValue.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // io.liquidsoftware.impossible/DecodingError.InvalidValue.toString|toString(){}[0]
     }
 
     final class Malformed : io.liquidsoftware.impossible/DecodingError { // io.liquidsoftware.impossible/DecodingError.Malformed|null[0]
-        constructor <init>(kotlin/String, kotlin/String? = ...) // io.liquidsoftware.impossible/DecodingError.Malformed.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+        constructor <init>(kotlin/String) // io.liquidsoftware.impossible/DecodingError.Malformed.<init>|<init>(kotlin.String){}[0]
 
-        final val pointer // io.liquidsoftware.impossible/DecodingError.Malformed.pointer|{}pointer[0]
-            final fun <get-pointer>(): kotlin/String? // io.liquidsoftware.impossible/DecodingError.Malformed.pointer.<get-pointer>|<get-pointer>(){}[0]
         final val typeName // io.liquidsoftware.impossible/DecodingError.Malformed.typeName|{}typeName[0]
             final fun <get-typeName>(): kotlin/String // io.liquidsoftware.impossible/DecodingError.Malformed.typeName.<get-typeName>|<get-typeName>(){}[0]
 
         final fun component1(): kotlin/String // io.liquidsoftware.impossible/DecodingError.Malformed.component1|component1(){}[0]
-        final fun component2(): kotlin/String? // io.liquidsoftware.impossible/DecodingError.Malformed.component2|component2(){}[0]
-        final fun copy(kotlin/String = ..., kotlin/String? = ...): io.liquidsoftware.impossible/DecodingError.Malformed // io.liquidsoftware.impossible/DecodingError.Malformed.copy|copy(kotlin.String;kotlin.String?){}[0]
+        final fun copy(kotlin/String = ...): io.liquidsoftware.impossible/DecodingError.Malformed // io.liquidsoftware.impossible/DecodingError.Malformed.copy|copy(kotlin.String){}[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible/DecodingError.Malformed.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible/DecodingError.Malformed.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // io.liquidsoftware.impossible/DecodingError.Malformed.toString|toString(){}[0]
+    }
+}
+
+sealed interface io.liquidsoftware.impossible/WireError : io.liquidsoftware.impossible/ValidationError { // io.liquidsoftware.impossible/WireError|null[0]
+    open fun describe(): io.liquidsoftware.impossible/ErrorMessage // io.liquidsoftware.impossible/WireError.describe|describe(){}[0]
+
+    final object UnknownField : io.liquidsoftware.impossible/WireError { // io.liquidsoftware.impossible/WireError.UnknownField|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible/WireError.UnknownField.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible/WireError.UnknownField.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.liquidsoftware.impossible/WireError.UnknownField.toString|toString(){}[0]
+    }
+
+    final object WrongForm : io.liquidsoftware.impossible/WireError { // io.liquidsoftware.impossible/WireError.WrongForm|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible/WireError.WrongForm.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible/WireError.WrongForm.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.liquidsoftware.impossible/WireError.WrongForm.toString|toString(){}[0]
     }
 }
 
@@ -1974,6 +1982,7 @@ final object io.liquidsoftware.impossible/ErrorMessages { // io.liquidsoftware.i
     final fun describe(io.liquidsoftware.impossible.web/IpAddress.Error): io.liquidsoftware.impossible/ErrorMessage // io.liquidsoftware.impossible/ErrorMessages.describe|describe(io.liquidsoftware.impossible.web.IpAddress.Error){}[0]
     final fun describe(io.liquidsoftware.impossible/Parse.Error): io.liquidsoftware.impossible/ErrorMessage // io.liquidsoftware.impossible/ErrorMessages.describe|describe(io.liquidsoftware.impossible.Parse.Error){}[0]
     final fun describe(io.liquidsoftware.impossible/ValidationError): io.liquidsoftware.impossible/ErrorMessage // io.liquidsoftware.impossible/ErrorMessages.describe|describe(io.liquidsoftware.impossible.ValidationError){}[0]
+    final fun describe(io.liquidsoftware.impossible/WireError): io.liquidsoftware.impossible/ErrorMessage // io.liquidsoftware.impossible/ErrorMessages.describe|describe(io.liquidsoftware.impossible.WireError){}[0]
 }
 
 final object io.liquidsoftware.impossible/Parse { // io.liquidsoftware.impossible/Parse|null[0]

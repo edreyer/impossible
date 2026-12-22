@@ -77,10 +77,9 @@ An invalid value then fails while Spring reads the body, as an
 fun unreadable(exception: HttpMessageNotReadableException): ResponseEntity<Any> {
     val invalid = generateSequence<Throwable>(exception) { it.cause }.filterIsInstance<InvalidValueException>().firstOrNull()
         ?: return ResponseEntity.badRequest().build()
-    val fields = invalid.messages.map { ProblemDetails.InvalidField(invalid.pointer, it.code, it.text, it.arguments) }
-    return problem(ProblemDetails("about:blank", "The request is not valid.", 422, null, null, fields))
+    return problem(invalid.errors.toProblemDetails())
 }
 ```
 
-Jackson knows where it was when the value failed, so `InvalidValueException.pointer`
-is the JSON Pointer of the field, such as `/email`.
+Jackson knows where it was when the value failed, so each error has the JSON Pointer of its
+field, such as `/email`.

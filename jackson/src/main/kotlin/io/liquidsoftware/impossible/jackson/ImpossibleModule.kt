@@ -1,6 +1,8 @@
 package io.liquidsoftware.impossible.jackson
 
-import arrow.core.nonEmptyListOf
+import arrow.core.toNonEmptyListOrNull
+import io.liquidsoftware.impossible.DecodingError
+import io.liquidsoftware.impossible.FieldError
 import io.liquidsoftware.impossible.RequiredError
 import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.ValueFactory
@@ -344,14 +346,14 @@ private fun elementType(ctxt: DeserializationContext, property: BeanProperty?): 
 private fun readList(element: JavaType?): Reader<List<Any?>> = { p, ctxt ->
     if (p.currentToken() != tools.jackson.core.JsonToken.START_ARRAY) mismatch(p, "Expected a JSON array")
     val type = ctxt.typeFactory.constructCollectionType(List::class.java, element ?: ctxt.constructType(Any::class.java))
-    val pointer = pointerOf(p)
+    val location = locationOf(p)
     val values: List<Any?> = ctxt.readValue(p, type)
     // Jackson bypasses element deserializers for null and erases Kotlin nullability.
-    val missing = values.indexOf(null)
-    if (missing >= 0) {
-        val error = RequiredError.Missing
-        val name = type.contentType.rawClass.name
-        throw InvalidValueException(p, name, nonEmptyListOf(error), "$pointer/$missing")
+    val missing = values.indices.filter { values[it] == null }.map {
+        FieldError(location.index(it), RequiredError.Missing)
+    }
+    missing.toNonEmptyListOrNull()?.let {
+        throw InvalidValueException(p, DecodingError.InvalidValue(type.contentType.rawClass.name, it))
     }
     values
 }

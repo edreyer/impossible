@@ -1103,35 +1103,43 @@ data class Signup(
     @Serializable(with = TypedIdSerializer::class) val referrer: TypedId<User>? = null,
 )
 
-val result: Either<DecodingError, Signup> = either {
-    Json.decodeValidated(Signup.serializer(), body)
-}
+val result: Either<DecodingError, Signup> = either { Json.decodeValidated<Signup>(body) }
 ```
 
+`decodeValidated` reads the whole document and reports everything that is wrong with it.
+For `{"email":"nope","referrer":7}` the error lists three failures, and
+`failure.toProblemDetails()` turns them into an RFC 9457 response:
+
+| Pointer | Code |
+| --- | --- |
+| `/email` | `email.invalid_format` |
+| `/password` | `required.missing` |
+| `/referrer` | `wire.wrong_form` |
+
 Import `io.liquidsoftware.impossible.DecodingError` and
-`io.liquidsoftware.impossible.serialization.decodeValidated`. The extension works
-on any kotlinx.serialization `StringFormat`. Call it directly inside
-`Raise<DecodingError>` or use `either` as above. Handle both cases exhaustively.
+`io.liquidsoftware.impossible.serialization.decodeValidated`. Call it directly inside
+`Raise<DecodingError>` or use `either` as above. There are two cases:
 
-- `DecodingError.Malformed` names the requested type when the format cannot read
-  the document. It discards parser messages and causes that may contain input.
-- `DecodingError.InvalidValue` names the rejected type. Its `errors` is a
-  `NonEmptyList<ValidationError>` in factory order. Use `messages` for safe
-  response codes and text. Individual domain errors may hold sensitive values.
+- `DecodingError.Malformed`: the text is not JSON. The problem details default to HTTP 400
+  with the code `decoding.malformed`. Parser messages are dropped, because they can quote
+  the input.
+- `DecodingError.InvalidValue`: the text is JSON, but not a valid value. Its `errors` is the
+  same `Invalid` that a `Composite` raises: every failure with its path. The problem details
+  default to 422. Use `messages` for safe response codes and text. Individual domain errors
+  may hold sensitive values.
 
-Both failures carry a JSON Pointer when the decoder can identify the location.
-An empty string identifies the root. A null pointer means the location is unknown.
-Jackson and kotlinx JSON retain available field and array locations for malformed input.
-The kotlinx adapter uses the JSON library for its structured error paths. A JSON null at a required root
-raises `InvalidValue` with `RequiredError.Missing` in both modules. An explicitly
-nullable kotlinx serializer accepts null.
+Objects, lists, maps, sealed types, and fields that are nullable or have a default are all
+checked. A field that is absent, or null where null is not allowed, is `required.missing`.
+An enum or a sealed type with an unknown name lists the names it accepts. A date says what
+a date looks like. Unknown fields are failures unless the `Json` is set to ignore them.
+An object is never constructed from fields that failed. A serializer
+that takes the JSON element itself, such as a `JsonTransformingSerializer`, counts as one
+value and reports its first failure.
 
-Call `failure.toProblemDetails()` for an RFC 9457 response. Malformed input
-defaults to HTTP 400 with code `decoding.malformed`. Rejected values default to
-422 with their original codes and arguments. Use `status = 400` to override this.
-An unavailable location is reported against the whole request.
+Other kotlinx.serialization text formats work too, but they stop at the first failure and
+do not say where it is.
 
-Custom kotlinx serializers should use `SerializationException` to signal malformed
+Custom kotlinx serializers should use `SerializationException` to signal bad
 data. Unexpected exceptions, including a failed `require` in a custom serializer,
 propagate to the caller.
 
@@ -1167,14 +1175,12 @@ Some things to know:
   serializer. For an error implementing `ValidationError`, use
   `Sku.asSerializer("com.example.Sku", String.serializer(), Sku::value)`.
   Use `{ it }` when the factory already accumulates a non-empty list of validation errors.
+- **Your own composites.** `asSerializer` on a `Composite` reads its input class and reports
+  each failure at the field: `Signup.asSerializer("com.example.Signup", SignupInput.serializer(), ::inputOf)`.
+- **Problem details.** `ProblemDetailsSerializer` writes a `ProblemDetails` as an
+  `application/problem+json` body and leaves out the members that have no value.
 
-### Choosing between decoding and validation
-
-Use `decodeValidated` when the first rejected value is enough. Its factory can
-still report several errors, such as both the amount and currency of one `Money`.
-To report errors across independent fields, decode a DTO of plain strings and
-numbers and run `validate { }` with the path-aware helpers under [Field paths, messages, and problem details](#field-paths-messages-and-problem-details).
-[SerializersTest](serialization/src/commonTest/kotlin/io/liquidsoftware/impossible/serialization/SerializersTest.kt)
+[JsonErrorsTest](serialization/src/commonTest/kotlin/io/liquidsoftware/impossible/serialization/JsonErrorsTest.kt)
 shows each case, and `SerializationLawsTest` checks that every serializer reads back
 what it writes and turns arbitrary text into a value or an `InvalidValueException`.
 
@@ -1192,9 +1198,7 @@ val result: Either<DecodingError, Money> = either {
 }
 ```
 
-Pass a `TypeReference<A>` for generic types. A null root raises
-`DecodingError.InvalidValue` with `RequiredError.Missing` for required values.
-The mapper's parsing settings still apply.
+Pass a `TypeReference<A>` for generic types. The mapper's parsing settings still apply.
 
 Version 0.1.0 of the module targets Jackson 2 (Spring Boot 3); later versions target
 Jackson 3.
@@ -1202,8 +1206,7 @@ Jackson 3.
 The JSON is the same as in the table above, and a test checks that for every type's
 generator both modules write equal JSON and read each other's output. Reading runs the
 real factory. Direct `readValue` calls report rejections through the module's
-`InvalidValueException`, a `DatabindException` with `errors`, `messages` and
-`pointer` (for example `/email`). Numbers are
+`InvalidValueException`, a `DatabindException` with `errors` and `messages`. Numbers are
 never coerced: a float is not truncated into a `PositiveInt`, and a decimal must be a
 string. Unknown fields in the object forms (money, ranges, points) follow the mapper's
 `FAIL_ON_UNKNOWN_PROPERTIES` setting, which Jackson 3 turns off by default.

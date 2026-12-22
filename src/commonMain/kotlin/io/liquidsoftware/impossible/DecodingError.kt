@@ -1,32 +1,35 @@
 package io.liquidsoftware.impossible
 
-import arrow.core.NonEmptyList
-
-/** A failure to decode a document. Match the two cases before describing individual validation errors. */
+/** Why a document could not be decoded into a value. */
 public sealed interface DecodingError {
-    /** The requested type for malformed input or the rejected value's type for a validation failure. */
+    /** The requested type. */
     public val typeName: String
 
-    /** RFC 6901 location, empty at the root and null if the decoder has no reliable path. */
-    public val pointer: String?
-
-    /** The format could not read the document as the requested type. No parser text or cause is retained. */
-    public data class Malformed(override val typeName: String, override val pointer: String? = null) : DecodingError {
+    /** The text is not a document of the expected format at all. No parser text or cause is retained. */
+    public data class Malformed(override val typeName: String) : DecodingError {
         override fun toString(): String = "Malformed $typeName"
     }
 
     /**
-     * A factory rejected a value. [errors] preserves the factory's order and may contain sensitive
-     * data. Use [messages] for responses. [pointer] is a JSON Pointer (empty at the root) when
-     * provided by the format, otherwise null.
+     * The document was read, but it holds values that were rejected, missing or of the wrong
+     * form. [errors] has every one of them, each at its place in the document. An error may
+     * contain sensitive data. Use [messages] or [toProblemDetails] for responses.
      */
-    public data class InvalidValue(
-        override val typeName: String,
-        val errors: NonEmptyList<ValidationError>,
-        override val pointer: String? = null,
-    ) : DecodingError {
-        public val messages: List<ErrorMessage> = errors.map { it.describe() }
+    public data class InvalidValue(override val typeName: String, val errors: Invalid) : DecodingError {
+        public val messages: List<ErrorMessage> = errors.map { it.error.describe() }
 
+        /** The type and the error codes, never a rejected value. */
         override fun toString(): String = "Invalid $typeName: ${messages.joinToString { it.code }}"
     }
+}
+
+/** Why a field of a document never reached its factory. */
+public sealed interface WireError : ValidationError {
+    override fun describe(): ErrorMessage = ErrorMessages.describe(this)
+
+    /** The value has another form than its type is written in, such as a number for an email address. */
+    public data object WrongForm : WireError
+
+    /** The type has no such field, and the format is set to reject unknown fields. */
+    public data object UnknownField : WireError
 }

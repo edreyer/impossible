@@ -4,10 +4,14 @@ import arrow.core.Either
 import arrow.core.NonEmptyList
 import arrow.core.nonEmptyListOf
 import arrow.core.raise.either
+import io.liquidsoftware.impossible.DecodingError
+import io.liquidsoftware.impossible.FieldError
+import io.liquidsoftware.impossible.FieldPath
 import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.ValueFactory
 import tools.jackson.core.JsonGenerator
 import tools.jackson.core.JsonParser
+import tools.jackson.core.TokenStreamContext
 import tools.jackson.databind.DeserializationContext
 import tools.jackson.databind.SerializationContext
 import tools.jackson.databind.ValueDeserializer
@@ -60,18 +64,30 @@ internal class ValidatingDeserializer<Input, Error, Value>(
 ) : ValueDeserializer<Value>() {
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): Value {
         // Take the pointer before reading: an object or array has already opened its own context.
-        val pointer = pointerOf(p)
+        val location = locationOf(p)
         val raw = read(p, ctxt)
         return when (val result = either { factory.from(raw) }) {
             is Either.Right -> result.value
-            is Either.Left -> throw InvalidValueException(p, typeName, errors(result.value), pointer)
+            is Either.Left -> {
+                val located = errors(result.value).map { FieldError(location, it) }
+                throw InvalidValueException(p, DecodingError.InvalidValue(typeName, located))
+            }
         }
     }
 }
 
-/** The JSON Pointer of the value at the parser's current token. */
-internal fun pointerOf(p: JsonParser): String {
+/** Where the value at the parser's current token is in the document. */
+internal fun locationOf(p: JsonParser): FieldPath {
     val context = p.streamReadContext()
-    val holder = if (p.currentToken()?.isStructStart == true) context.parent ?: context else context
-    return holder.pathAsPointer().toString()
+    return pathOf(if (p.currentToken()?.isStructStart == true) context.parent ?: context else context)
+}
+
+private fun pathOf(context: TokenStreamContext): FieldPath {
+    val outer = context.parent?.let(::pathOf) ?: FieldPath.ROOT
+    val name = context.currentName()
+    return when {
+        context.inObject() && name != null -> outer.child(name)
+        context.inArray() && context.hasCurrentIndex() -> outer.index(context.currentIndex)
+        else -> outer
+    }
 }

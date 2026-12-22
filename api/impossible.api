@@ -40,36 +40,29 @@ public final class io/liquidsoftware/impossible/CompositeScope : arrow/core/rais
 }
 
 public abstract interface class io/liquidsoftware/impossible/DecodingError {
-	public abstract fun getPointer ()Ljava/lang/String;
 	public abstract fun getTypeName ()Ljava/lang/String;
 }
 
 public final class io/liquidsoftware/impossible/DecodingError$InvalidValue : io/liquidsoftware/impossible/DecodingError {
-	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2-1X0FA-Y ()Ljava/util/List;
-	public final fun component3 ()Ljava/lang/String;
-	public final fun copy-l8IBlHg (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lio/liquidsoftware/impossible/DecodingError$InvalidValue;
-	public static synthetic fun copy-l8IBlHg$default (Lio/liquidsoftware/impossible/DecodingError$InvalidValue;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/DecodingError$InvalidValue;
+	public final fun copy-EgRvm48 (Ljava/lang/String;Ljava/util/List;)Lio/liquidsoftware/impossible/DecodingError$InvalidValue;
+	public static synthetic fun copy-EgRvm48$default (Lio/liquidsoftware/impossible/DecodingError$InvalidValue;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lio/liquidsoftware/impossible/DecodingError$InvalidValue;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getErrors-1X0FA-Y ()Ljava/util/List;
 	public final fun getMessages ()Ljava/util/List;
-	public fun getPointer ()Ljava/lang/String;
 	public fun getTypeName ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/liquidsoftware/impossible/DecodingError$Malformed : io/liquidsoftware/impossible/DecodingError {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/liquidsoftware/impossible/DecodingError$Malformed;
-	public static synthetic fun copy$default (Lio/liquidsoftware/impossible/DecodingError$Malformed;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/DecodingError$Malformed;
+	public final fun copy (Ljava/lang/String;)Lio/liquidsoftware/impossible/DecodingError$Malformed;
+	public static synthetic fun copy$default (Lio/liquidsoftware/impossible/DecodingError$Malformed;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/DecodingError$Malformed;
 	public fun equals (Ljava/lang/Object;)Z
-	public fun getPointer ()Ljava/lang/String;
 	public fun getTypeName ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -97,6 +90,7 @@ public final class io/liquidsoftware/impossible/ErrorMessages {
 	public final fun describe (Lio/liquidsoftware/impossible/Parse$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/RequiredError;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/ValidationError;)Lio/liquidsoftware/impossible/ErrorMessage;
+	public final fun describe (Lio/liquidsoftware/impossible/WireError;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/collections/BoundedList$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/collections/DistinctError;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/collections/NonEmptyError;)Lio/liquidsoftware/impossible/ErrorMessage;
@@ -445,6 +439,30 @@ public final class io/liquidsoftware/impossible/ValueFactoryKt {
 	public static final fun fromTrusted (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;)Ljava/lang/Object;
 	public static final fun optional (Lio/liquidsoftware/impossible/ValueFactory;)Lio/liquidsoftware/impossible/ValueFactory;
 	public static final fun required (Lio/liquidsoftware/impossible/ValueFactory;)Lio/liquidsoftware/impossible/ValueFactory;
+}
+
+public abstract interface class io/liquidsoftware/impossible/WireError : io/liquidsoftware/impossible/ValidationError {
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+}
+
+public final class io/liquidsoftware/impossible/WireError$DefaultImpls {
+	public static fun describe (Lio/liquidsoftware/impossible/WireError;)Lio/liquidsoftware/impossible/ErrorMessage;
+}
+
+public final class io/liquidsoftware/impossible/WireError$UnknownField : io/liquidsoftware/impossible/WireError {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/WireError$UnknownField;
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/impossible/WireError$WrongForm : io/liquidsoftware/impossible/WireError {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/WireError$WrongForm;
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/liquidsoftware/impossible/collections/BoundedList : java/lang/Iterable, kotlin/jvm/internal/markers/KMappedMarker {

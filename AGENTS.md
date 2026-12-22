@@ -82,9 +82,9 @@ their domain names, policies, authorization decisions, and workflows.
   `ErrorMessages` with a stable snake_case `type.error` code. Codes are public API:
   never rename one. Descriptions never quote rejected free text.
 - Both serialization modules expose `decodeValidated` with `Raise<DecodingError>`.
-  This closed boundary outcome separates malformed input from a rejected
-  value. Preserve the non-empty list of validation errors, their order, and
-  any JSON Pointer. Never include a parser message or input in diagnostics.
+  This closed boundary outcome separates text that is not a document from a document
+  with failures. Report every failure at its place in the document, in the order the
+  type declares its fields. Never include a parser message or input in diagnostics.
 - Translate failures at meaningful domain boundaries. Higher layers should
   handle their own closed outcomes and retain lower-level failures as details,
   rather than enumerate a growing library-wide error hierarchy. Reuse an error

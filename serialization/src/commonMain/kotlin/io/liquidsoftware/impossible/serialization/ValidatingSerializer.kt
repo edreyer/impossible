@@ -4,7 +4,11 @@ import arrow.core.Either
 import arrow.core.NonEmptyList
 import arrow.core.nonEmptyListOf
 import arrow.core.raise.either
+import io.liquidsoftware.impossible.Composite
 import io.liquidsoftware.impossible.DecodingError
+import io.liquidsoftware.impossible.FieldError
+import io.liquidsoftware.impossible.FieldPath
+import io.liquidsoftware.impossible.Invalid
 import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.ValueFactory
 import kotlinx.serialization.KSerializer
@@ -14,6 +18,7 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import kotlin.jvm.JvmName
 
 /** Adapts a factory that reports a single validation error. */
 public fun <Input, Error : ValidationError, Value> ValueFactory<Input, Error, Value>.asSerializer(
@@ -21,6 +26,18 @@ public fun <Input, Error : ValidationError, Value> ValueFactory<Input, Error, Va
     input: KSerializer<Input>,
     render: (Value) -> Input,
 ): KSerializer<Value> = asSerializer(serialName, input, render) { nonEmptyListOf(it) }
+
+/**
+ * Adapts a [Composite] or a list, which places each failure at a field. A document is read
+ * as the [input], a class of plain values, and [decodeValidated] reports a failure at the
+ * composite's path below the value: `/lines/1/price`.
+ */
+@JvmName("compositeAsSerializer")
+public fun <Input, Error : ValidationError, Value> ValueFactory<Input, NonEmptyList<FieldError<Error>>, Value>.asSerializer(
+    serialName: String,
+    input: KSerializer<Input>,
+    render: (Value) -> Input,
+): KSerializer<Value> = ValidatingSerializer(serialName, this, input, render) { it }
 
 /**
  * A serializer that writes [render] of a value with [input] and reads by running the
@@ -37,14 +54,16 @@ public fun <Input, Error, Value> ValueFactory<Input, Error, Value>.asSerializer(
     input: KSerializer<Input>,
     render: (Value) -> Input,
     errors: (Error) -> NonEmptyList<ValidationError>,
-): KSerializer<Value> = ValidatingSerializer(serialName, this, input, render, errors)
+): KSerializer<Value> = ValidatingSerializer(serialName, this, input, render) { error ->
+    errors(error).map { FieldError(FieldPath.ROOT, it) }
+}
 
 private class ValidatingSerializer<Input, Error, Value>(
     private val serialName: String,
     private val factory: ValueFactory<Input, Error, Value>,
     private val input: KSerializer<Input>,
     private val render: (Value) -> Input,
-    private val errors: (Error) -> NonEmptyList<ValidationError>,
+    private val errors: (Error) -> Invalid,
 ) : KSerializer<Value> {
     override val descriptor: SerialDescriptor = input.descriptor.let { original ->
         when (val kind = original.kind) {
@@ -72,7 +91,8 @@ private class ValidatingSerializer<Input, Error, Value>(
         throw e
     } catch (failure: SerializationException) {
         failure.rethrowCancellation()
-        throw MalformedInput(serialName, failure)
+        // The parser's message can quote the document.
+        throw SerializationException("Malformed $serialName")
     }
 }
 
