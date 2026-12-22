@@ -21,7 +21,7 @@ public final class io/liquidsoftware/impossible/jackson/ImpossibleModule : tools
 }
 
 public final class io/liquidsoftware/impossible/jackson/InvalidValueException : tools/jackson/databind/DatabindException {
-	public fun <init> (Ltools/jackson/core/JsonParser;Lio/liquidsoftware/impossible/DecodingError$InvalidValue;)V
+	public synthetic fun <init> (Ltools/jackson/core/JsonParser;Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getErrors-1X0FA-Y ()Ljava/util/List;
 	public final fun getFailure ()Lio/liquidsoftware/impossible/DecodingError$InvalidValue;
 	public final fun getMessages ()Ljava/util/List;
@@ -31,6 +31,7 @@ public final class io/liquidsoftware/impossible/jackson/InvalidValueException : 
 public final class io/liquidsoftware/impossible/jackson/ValidatingKt {
 	public static final fun asJacksonDeserializer (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/String;Ljava/lang/Class;)Ltools/jackson/databind/ValueDeserializer;
 	public static final fun asJacksonDeserializer (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/String;Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ltools/jackson/databind/ValueDeserializer;
+	public static final fun compositeAsJacksonDeserializer (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/String;Ljava/lang/Class;)Ltools/jackson/databind/ValueDeserializer;
 	public static final fun jacksonSerializer (Lkotlin/jvm/functions/Function1;)Ltools/jackson/databind/ValueSerializer;
 }
 

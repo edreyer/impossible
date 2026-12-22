@@ -1,62 +1,66 @@
 package io.liquidsoftware.impossible.jackson
 
-import arrow.core.nonEmptyListOf
 import arrow.core.raise.Raise
 import io.liquidsoftware.impossible.DecodingError
-import io.liquidsoftware.impossible.FieldError
-import io.liquidsoftware.impossible.FieldPath
-import io.liquidsoftware.impossible.Invalid
 import io.liquidsoftware.impossible.RequiredError
-import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.WireError
 import tools.jackson.core.exc.StreamConstraintsException
 import tools.jackson.core.exc.StreamReadException
 import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.DatabindException
+import tools.jackson.databind.JavaType
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.exc.MismatchedInputException
+import tools.jackson.databind.json.JsonMapper
 
-/** Decodes a required value using this mapper's modules and settings. Register [ImpossibleModule] first. */
+/** Decodes [input] as an [A], as the overload that takes a class does. */
 context(raise: Raise<DecodingError>)
-public fun <A : Any> ObjectMapper.decodeValidated(type: Class<A>, input: String): A =
-    decodeRequired(type.name, input) { readValue(input, type) }
+public inline fun <reified A : Any> ObjectMapper.decodeValidated(input: String): A = decodeValidated(object : TypeReference<A>() {}, input)
+
+/**
+ * Decodes a required value with this mapper's modules and settings, and reports everything
+ * that is wrong with [input] as typed errors. Register [ImpossibleModule] first.
+ *
+ * With a [JsonMapper], every field is checked: [DecodingError.InvalidValue] has each value
+ * that was rejected, missing or of the wrong form, with its place in the document. Only text
+ * that is not JSON is [DecodingError.Malformed]. Mappers of other formats stop at the first
+ * failure. Exceptions that are not about the input, such as a missing deserializer or a failed
+ * `require` in a constructor, are not caught.
+ */
+context(raise: Raise<DecodingError>)
+public fun <A : Any> ObjectMapper.decodeValidated(type: Class<A>, input: String): A = decode(type.name, constructType(type), input)
 
 /** Like [decodeValidated] for a parameterized type, retaining the declared element types. */
 context(raise: Raise<DecodingError>)
 public fun <A : Any> ObjectMapper.decodeValidated(type: TypeReference<A>, input: String): A =
-    decodeRequired(type.type.typeName, input) { readValue(input, type) }
+    decode(type.type.typeName, constructType(type), input)
 
 context(raise: Raise<DecodingError>)
-private inline fun <A : Any> ObjectMapper.decodeRequired(typeName: String, input: String, read: () -> A?): A = try {
-    read() ?: raise.raise(DecodingError.InvalidValue(typeName, invalidAt(FieldPath.ROOT, RequiredError.Missing)))
+private fun <A : Any> ObjectMapper.decode(typeName: String, type: JavaType, input: String): A = try {
+    readValue<A?>(input, type) ?: raise.raise(DecodingError.InvalidValue(typeName, invalidRoot(RequiredError.Missing)))
 } catch (_: StreamReadException) {
     raise.raise(DecodingError.Malformed(typeName))
 } catch (_: StreamConstraintsException) {
     raise.raise(DecodingError.Malformed(typeName))
 } catch (failure: InvalidValueException) {
-    raise.raise(failureOf(typeName, input, failure.errors))
+    raise.raise(failureOf(typeName, type, input, failure))
 } catch (failure: MismatchedInputException) {
-    raise.raise(failureOf(typeName, input, invalidAt(failure.fieldPath(), WireError.WrongForm)))
+    raise.raise(failureOf(typeName, type, input, failure))
 }
 
-/** A value can be rejected before Jackson has read the rest of the text, which may not be JSON. */
-private fun ObjectMapper.failureOf(typeName: String, input: String, errors: Invalid): DecodingError = try {
-    if (readTree(input).isMissingNode) DecodingError.Malformed(typeName) else DecodingError.InvalidValue(typeName, errors)
-} catch (_: StreamReadException) {
-    DecodingError.Malformed(typeName)
-} catch (_: StreamConstraintsException) {
-    DecodingError.Malformed(typeName)
-}
-
-internal fun invalidAt(path: FieldPath, error: ValidationError): Invalid = nonEmptyListOf(FieldError(path, error))
-
-private fun MismatchedInputException.fieldPath(): FieldPath {
-    if (this is WireMismatch) return location
-    return path.fold(FieldPath.ROOT) { location, segment ->
-        val name = segment.propertyName
-        when {
-            name != null -> location.child(name)
-            segment.index >= 0 -> location.index(segment.index)
-            else -> return location
-        }
+/** Reads a rejected document once more to find everything that is wrong with it. */
+private fun ObjectMapper.failureOf(typeName: String, type: JavaType, input: String, failure: DatabindException): DecodingError {
+    val document = try {
+        // The value can be rejected before Jackson has read the rest of the text.
+        readTree(input)
+    } catch (_: StreamReadException) {
+        return DecodingError.Malformed(typeName)
+    } catch (_: StreamConstraintsException) {
+        return DecodingError.Malformed(typeName)
     }
+    if (document.isMissingNode) return DecodingError.Malformed(typeName)
+    val errors = (this as? JsonMapper)?.errorsIn(document, type)
+        ?: failure.inputErrors(deserializationConfig())
+        ?: invalidRoot(WireError.WrongForm)
+    return DecodingError.InvalidValue(typeName, errors)
 }

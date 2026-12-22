@@ -1,21 +1,28 @@
 package io.liquidsoftware.impossible.jackson
 
+import arrow.core.getOrElse
+import arrow.core.raise.Raise
+import arrow.core.raise.either
+import arrow.core.raise.ensureNotNull
+import arrow.core.toNonEmptyListOrNull
+import io.liquidsoftware.impossible.CompositeScope
+import io.liquidsoftware.impossible.FieldError
 import io.liquidsoftware.impossible.FieldPath
+import io.liquidsoftware.impossible.ValueFactory
+import io.liquidsoftware.impossible.WireError
+import io.liquidsoftware.impossible.composite
 import tools.jackson.core.JsonParser
 import tools.jackson.core.JsonToken
 import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.JsonNode
-import tools.jackson.databind.exc.MismatchedInputException
+import tools.jackson.databind.node.ObjectNode
 
 // Strict readers for the library's own wire forms, matching impossible-serialization:
 // text only from JSON strings, integers only from JSON integers in range, and no
 // silent coercion (a float is never truncated to an integer). Their failures name the
 // expected shape, never the input.
 
-internal class WireMismatch(p: JsonParser, message: String, val location: FieldPath) :
-    MismatchedInputException(p, message, Any::class.java)
-
-internal fun mismatch(p: JsonParser, message: String): Nothing = throw WireMismatch(p, message, locationOf(p))
+internal fun mismatch(p: JsonParser, message: String): Nothing = throw WireMismatch(p, message, invalidRoot(WireError.WrongForm))
 
 internal val readString: Reader<String> = { p, _ ->
     if (p.currentToken() == JsonToken.VALUE_STRING) p.string else mismatch(p, "Expected a JSON string")
@@ -49,39 +56,36 @@ internal fun <A> readParsed(what: String, parse: (String) -> A): Reader<A> = { p
 }
 
 /**
- * The named fields of a JSON object, each required. Unknown fields fail only when the mapper
- * enables `FAIL_ON_UNKNOWN_PROPERTIES`, which Jackson 3 leaves off by default.
+ * Reads a JSON object that has the fields [names], each of them required. Every field is
+ * checked. Unknown fields fail only when the mapper enables `FAIL_ON_UNKNOWN_PROPERTIES`,
+ * which Jackson 3 leaves off by default.
  */
-internal class Fields(private val p: JsonParser, private val node: JsonNode, private val location: FieldPath) {
-    private fun malformed(name: String): Nothing =
-        throw WireMismatch(p, "Malformed field $name", location.child(name))
-
-    fun string(name: String): String {
-        val value = field(name)
-        return if (value.isString) value.stringValue() else malformed(name)
+internal fun <A> readObject(vararg names: String, build: CompositeScope.(ObjectNode) -> A): Reader<A> = { p, ctxt ->
+    val node = ctxt.readTree(p) as? ObjectNode ?: mismatch(p, "Expected a JSON object")
+    val unknown = if (ctxt.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)) {
+        node.propertyNames().filter { it !in names }.map { FieldError(FieldPath.of(it), WireError.UnknownField) }
+    } else {
+        emptyList()
     }
-
-    fun double(name: String): Double {
-        val value = field(name)
-        return if (value.isNumber) value.doubleValue() else malformed(name)
-    }
-
-    fun <A> parsed(name: String, what: String, parse: (String) -> A): A = try {
-        parse(string(name))
-    } catch (_: IllegalArgumentException) {
-        throw WireMismatch(p, "Malformed $what in field $name", location.child(name))
-    }
-
-    private fun field(name: String): JsonNode = node.get(name) ?: malformed(name)
+    val result = either { composite { build(node) } }
+    val errors = (result.leftOrNull().orEmpty() + unknown).toNonEmptyListOrNull()
+    if (errors != null) throw WireMismatch(p, "Expected an object with the fields ${names.joinToString()}", errors)
+    result.getOrElse { error("Unreachable: a failed object has errors") }
 }
 
-internal fun <A> readObject(vararg names: String, build: Fields.() -> A): Reader<A> = { p, ctxt ->
-    if (p.currentToken() != JsonToken.START_OBJECT) mismatch(p, "Expected a JSON object")
-    val location = locationOf(p)
-    val node: JsonNode = ctxt.readTree(p)
-    if (ctxt.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)) {
-        val unknown = node.propertyNames().asSequence().firstOrNull { it !in names }
-        if (unknown != null) throw WireMismatch(p, "Unexpected field", location)
-    }
-    Fields(p, node, location).build()
+/** The field [name], where an explicit null counts as absent. */
+internal fun ObjectNode.field(name: String): JsonNode? = get(name)?.takeUnless { it.isNull }
+
+/** Text from a JSON string. */
+internal val text: ValueFactory<JsonNode, WireError, String> = wireForm { if (it.isString) it.stringValue() else null }
+
+/** A number from a JSON number. */
+internal val number: ValueFactory<JsonNode, WireError, Double> = wireForm {
+    if (it.isNumber) it.doubleValue() else null
 }
+
+private fun <A : Any> wireForm(read: (JsonNode) -> A?): ValueFactory<JsonNode, WireError, A> =
+    object : ValueFactory<JsonNode, WireError, A> {
+        context(raise: Raise<WireError>)
+        override fun from(value: JsonNode): A = raise.ensureNotNull(read(value)) { WireError.WrongForm }
+    }

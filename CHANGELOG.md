@@ -52,12 +52,15 @@ version may change the public API.
   `range.outside`.
 - `Parse.int`, `long`, `boolean`, `date`, `instant` and `enum<E>()` read plain values from
   text with typed errors, so `Parse.int.andThen(PositiveInt)` checks a query parameter.
-- `decodeValidated` for kotlinx.serialization JSON reports everything that is wrong with a
-  document: each rejected, missing, unknown or wrongly typed field, with its JSON Pointer,
-  through nested objects, lists, maps and sealed types. Unknown enum and subclass names
-  list the accepted ones. `json.decodeValidated<Signup>(body)` finds the serializer itself.
-- `asSerializer` for a `Composite`, which reads its input class and reports each failure at
-  its field, and `ProblemDetailsSerializer` for `application/problem+json` bodies.
+- `decodeValidated` reports everything that is wrong with a JSON document: each rejected,
+  missing, unknown or wrongly typed field, with its JSON Pointer, through nested objects,
+  lists, maps and sealed types. Unknown enum and subclass names list the accepted ones.
+  kotlinx.serialization and Jackson report the same failures, and
+  `decodeValidated<Signup>(body)` finds the serializer or Java type itself.
+- `asSerializer` and `asJacksonDeserializer` for a `Composite`, which read its input class
+  and report each failure at its field.
+- `application/problem+json` bodies: `ProblemDetailsSerializer` for kotlinx.serialization,
+  and `ImpossibleModule` for Jackson.
 - `WireError` (`wire.wrong_form` and `wire.unknown_field`), for a field that never reached
   its factory.
 - `ErrorMessage` implements `ValidationError`, so a code and a sentence are enough for an

@@ -166,6 +166,9 @@ their domain names, policies, authorization decisions, and workflows.
 - Every new type also gets a Jackson deserializer and serializer in
   `impossible-jackson` (`jackson/`, JVM only) with the same wire form, registered in
   `ImpossibleModule`, and joins `CrossCheckTest`, which compares both modules' JSON.
+- Both JSON modules report the same failures for the same document. A case about a
+  rejected body goes into the Jackson module's `JsonErrorsTest`, whose `bothFind` decodes
+  it with both.
 - On Kotlin/JS, `Regex.matches` takes the first match and checks its length without
   backtracking to a longer one. End a validation pattern with `$` when an optional
   or alternative part could match a shorter prefix, as `LanguageTag` does.

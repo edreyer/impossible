@@ -1192,24 +1192,29 @@ the same typed API. Import `io.liquidsoftware.impossible.jackson.decodeValidated
 and register the module on the mapper.
 
 ```kotlin
-val mapper = JsonMapper.builder().addModule(ImpossibleModule()).build()
-val result: Either<DecodingError, Money> = either {
-    mapper.decodeValidated(Money::class.java, body)
-}
+val mapper = jacksonMapperBuilder().addModule(ImpossibleModule()).build()
+val result: Either<DecodingError, Signup> = either { mapper.decodeValidated<Signup>(body) }
 ```
 
-Pass a `TypeReference<A>` for generic types. The mapper's parsing settings still apply.
+It reports the same failures as the kotlinx.serialization version above, with the same
+pointers and codes: a test decodes the same bodies with both modules. The mapper's own
+settings and annotations still apply. Two of them make Jackson more lenient by default:
+
+- Unknown fields are ignored unless the mapper enables `FAIL_ON_UNKNOWN_PROPERTIES`.
+- A plain `Int` or `String` field accepts `"3"` or `3` alike unless the mapper disables
+  `ALLOW_COERCION_OF_SCALARS`. Library types never coerce: a float is not truncated into a
+  `PositiveInt`, and a decimal must be a string.
+
+A Java class or a `TypeReference` works in place of the type argument. Mappers for other
+formats, such as YAML, stop at the first failure.
 
 Version 0.1.0 of the module targets Jackson 2 (Spring Boot 3); later versions target
 Jackson 3.
 
 The JSON is the same as in the table above, and a test checks that for every type's
 generator both modules write equal JSON and read each other's output. Reading runs the
-real factory. Direct `readValue` calls report rejections through the module's
-`InvalidValueException`, a `DatabindException` with `errors` and `messages`. Numbers are
-never coerced: a float is not truncated into a `PositiveInt`, and a decimal must be a
-string. Unknown fields in the object forms (money, ranges, points) follow the mapper's
-`FAIL_ON_UNKNOWN_PROPERTIES` setting, which Jackson 3 turns off by default.
+real factory. Direct `readValue` calls stop at the first failure and throw the module's
+`InvalidValueException`, a `DatabindException` with `errors` and `messages`.
 
 - `Secret` is read but never written.
 - Jackson rejects null elements in `UniqueList` and `BoundedList`, even for nullable
@@ -1223,7 +1228,9 @@ string. Unknown fields in the object forms (money, ranges, points) follow the ma
   well (`jacksonMapperBuilder().addModule(ImpossibleModule()).build()`), which Spring Boot
   registers automatically when it is on the classpath.
 - Your own types: `Sku.asJacksonDeserializer("com.example.Sku", String::class.java)`
-  and `jacksonSerializer(Sku::value)`.
+  and `jacksonSerializer(Sku::value)`. The same function on a `Composite` reads its input
+  class and reports each failure at the field.
+- `ImpossibleModule` writes a `ProblemDetails` as an `application/problem+json` body.
 
 The [Spring recipe](docs/recipes/spring.md) shows the module in a Spring Boot application.
 

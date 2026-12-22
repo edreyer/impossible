@@ -1,5 +1,7 @@
 plugins {
   id("impossible.jvm-library")
+  // For the test classes that both JSON modules read.
+  kotlin("plugin.serialization")
 }
 
 // The POM description on Maven Central.
