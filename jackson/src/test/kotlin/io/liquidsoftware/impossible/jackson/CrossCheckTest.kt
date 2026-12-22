@@ -20,9 +20,9 @@ import io.liquidsoftware.impossible.money.PositiveMoney
 import io.liquidsoftware.impossible.numeric.BoundedInt
 import io.liquidsoftware.impossible.numeric.Decimal
 import io.liquidsoftware.impossible.numeric.NegativeDecimal
-import io.liquidsoftware.impossible.numeric.NegativeInt
-import io.liquidsoftware.impossible.numeric.NegativeLong
 import io.liquidsoftware.impossible.numeric.NonNegativeDecimal
+import io.liquidsoftware.impossible.numeric.NonNegativeInt
+import io.liquidsoftware.impossible.numeric.NonNegativeLong
 import io.liquidsoftware.impossible.numeric.Percentage
 import io.liquidsoftware.impossible.numeric.PositiveDecimal
 import io.liquidsoftware.impossible.numeric.PositiveInt
@@ -43,11 +43,11 @@ import io.liquidsoftware.impossible.serialization.Ipv6AddressSerializer
 import io.liquidsoftware.impossible.serialization.LanguageTagSerializer
 import io.liquidsoftware.impossible.serialization.MoneySerializer
 import io.liquidsoftware.impossible.serialization.NegativeDecimalSerializer
-import io.liquidsoftware.impossible.serialization.NegativeIntSerializer
-import io.liquidsoftware.impossible.serialization.NegativeLongSerializer
 import io.liquidsoftware.impossible.serialization.NegativeMoneySerializer
 import io.liquidsoftware.impossible.serialization.NonBlankStringSerializer
 import io.liquidsoftware.impossible.serialization.NonNegativeDecimalSerializer
+import io.liquidsoftware.impossible.serialization.NonNegativeIntSerializer
+import io.liquidsoftware.impossible.serialization.NonNegativeLongSerializer
 import io.liquidsoftware.impossible.serialization.NonNegativeMoneySerializer
 import io.liquidsoftware.impossible.serialization.PercentageSerializer
 import io.liquidsoftware.impossible.serialization.PhoneSerializer
@@ -141,9 +141,9 @@ class CrossCheckTest {
     fun `numeric values agree exactly`() = runTest {
         agree(DecimalSerializer, Decimal.arb(), type(Decimal::class.java))
         agree(PositiveIntSerializer, PositiveInt.arb(), type(PositiveInt::class.java))
-        agree(NegativeIntSerializer, NegativeInt.arb(), type(NegativeInt::class.java))
+        agree(NonNegativeIntSerializer, NonNegativeInt.arb(), type(NonNegativeInt::class.java))
         agree(PositiveLongSerializer, PositiveLong.arb(), type(PositiveLong::class.java))
-        agree(NegativeLongSerializer, NegativeLong.arb(), type(NegativeLong::class.java))
+        agree(NonNegativeLongSerializer, NonNegativeLong.arb(), type(NonNegativeLong::class.java))
         agree(PositiveDecimalSerializer, PositiveDecimal.arb(), type(PositiveDecimal::class.java))
         agree(NonNegativeDecimalSerializer, NonNegativeDecimal.arb(), type(NonNegativeDecimal::class.java))
         agree(NegativeDecimalSerializer, NegativeDecimal.arb(), type(NegativeDecimal::class.java))

@@ -109,8 +109,8 @@ of a cent takes an explicit `RoundingMode`:
 ```kotlin
 context(raise: Raise<Money.ArithmeticError>)
 fun lineTotal(unitPrice: Money, copies: PositiveInt, discount: Percentage): Money {
-    val gross = unitPrice.multiply(copies)
-    return gross.subtract(gross.multiply(discount, RoundingMode.HALF_EVEN))
+    val gross = unitPrice * copies
+    return gross - gross.multiply(discount, RoundingMode.HALF_EVEN)
 }
 ```
 

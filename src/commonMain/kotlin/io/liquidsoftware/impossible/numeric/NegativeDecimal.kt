@@ -25,7 +25,8 @@ public class NegativeDecimal private constructor(public val value: Decimal) : Co
 
     override fun hashCode(): Int = value.numericHashCode()
 
-    override fun toString(): String = "NegativeDecimal(value=$value)"
+    /** The decimal itself, such as `12.30`. */
+    override fun toString(): String = value.toString()
 
     /** The sum of two negative decimals is always negative. */
     public operator fun plus(other: NegativeDecimal): NegativeDecimal = NegativeDecimal(value + other.value)

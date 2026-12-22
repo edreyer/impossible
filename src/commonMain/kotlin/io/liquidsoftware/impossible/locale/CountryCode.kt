@@ -22,6 +22,9 @@ public value class CountryCode private constructor(public val value: String) {
         public data class UnsupportedCode(val value: String) : Error
     }
 
+    /** The code itself, such as `NL`. */
+    override fun toString(): String = value
+
     public companion object : ValueFactory<String, Error, CountryCode> {
         context(raise: Raise<Error>)
         override fun from(value: String): CountryCode {

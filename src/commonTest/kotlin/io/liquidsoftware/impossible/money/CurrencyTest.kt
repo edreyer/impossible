@@ -31,4 +31,17 @@ class CurrencyTest {
         }
         assertEquals(Either.Right(Unit), result)
     }
+
+    @Test
+    fun `the named currencies are the codes they are named after`() {
+        val named = mapOf(
+            "USD" to Currency.USD, "EUR" to Currency.EUR, "JPY" to Currency.JPY, "GBP" to Currency.GBP,
+            "CNY" to Currency.CNY, "CHF" to Currency.CHF, "AUD" to Currency.AUD, "CAD" to Currency.CAD,
+            "HKD" to Currency.HKD, "SGD" to Currency.SGD,
+        )
+        for ((code, currency) in named) {
+            assertEquals(Either.Right(currency), either<Currency.Error, Currency> { Currency.from(code) })
+            assertEquals(if (code == "JPY") 0 else 2, currency.minorUnits, code)
+        }
+    }
 }

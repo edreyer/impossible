@@ -171,22 +171,6 @@ final object io.liquidsoftware.impossible.serialization/NegativeDecimalSerialize
     final fun serialize(kotlinx.serialization.encoding/Encoder, io.liquidsoftware.impossible.numeric/NegativeDecimal) // io.liquidsoftware.impossible.serialization/NegativeDecimalSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.liquidsoftware.impossible.numeric.NegativeDecimal){}[0]
 }
 
-final object io.liquidsoftware.impossible.serialization/NegativeIntSerializer : kotlinx.serialization/KSerializer<io.liquidsoftware.impossible.numeric/NegativeInt> { // io.liquidsoftware.impossible.serialization/NegativeIntSerializer|null[0]
-    final val descriptor // io.liquidsoftware.impossible.serialization/NegativeIntSerializer.descriptor|{}descriptor[0]
-        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.liquidsoftware.impossible.serialization/NegativeIntSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
-
-    final fun deserialize(kotlinx.serialization.encoding/Decoder): io.liquidsoftware.impossible.numeric/NegativeInt // io.liquidsoftware.impossible.serialization/NegativeIntSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
-    final fun serialize(kotlinx.serialization.encoding/Encoder, io.liquidsoftware.impossible.numeric/NegativeInt) // io.liquidsoftware.impossible.serialization/NegativeIntSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.liquidsoftware.impossible.numeric.NegativeInt){}[0]
-}
-
-final object io.liquidsoftware.impossible.serialization/NegativeLongSerializer : kotlinx.serialization/KSerializer<io.liquidsoftware.impossible.numeric/NegativeLong> { // io.liquidsoftware.impossible.serialization/NegativeLongSerializer|null[0]
-    final val descriptor // io.liquidsoftware.impossible.serialization/NegativeLongSerializer.descriptor|{}descriptor[0]
-        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.liquidsoftware.impossible.serialization/NegativeLongSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
-
-    final fun deserialize(kotlinx.serialization.encoding/Decoder): io.liquidsoftware.impossible.numeric/NegativeLong // io.liquidsoftware.impossible.serialization/NegativeLongSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
-    final fun serialize(kotlinx.serialization.encoding/Encoder, io.liquidsoftware.impossible.numeric/NegativeLong) // io.liquidsoftware.impossible.serialization/NegativeLongSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.liquidsoftware.impossible.numeric.NegativeLong){}[0]
-}
-
 final object io.liquidsoftware.impossible.serialization/NegativeMoneySerializer : kotlinx.serialization/KSerializer<io.liquidsoftware.impossible.money/NegativeMoney> { // io.liquidsoftware.impossible.serialization/NegativeMoneySerializer|null[0]
     final val descriptor // io.liquidsoftware.impossible.serialization/NegativeMoneySerializer.descriptor|{}descriptor[0]
         final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.liquidsoftware.impossible.serialization/NegativeMoneySerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
@@ -209,6 +193,22 @@ final object io.liquidsoftware.impossible.serialization/NonNegativeDecimalSerial
 
     final fun deserialize(kotlinx.serialization.encoding/Decoder): io.liquidsoftware.impossible.numeric/NonNegativeDecimal // io.liquidsoftware.impossible.serialization/NonNegativeDecimalSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
     final fun serialize(kotlinx.serialization.encoding/Encoder, io.liquidsoftware.impossible.numeric/NonNegativeDecimal) // io.liquidsoftware.impossible.serialization/NonNegativeDecimalSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.liquidsoftware.impossible.numeric.NonNegativeDecimal){}[0]
+}
+
+final object io.liquidsoftware.impossible.serialization/NonNegativeIntSerializer : kotlinx.serialization/KSerializer<io.liquidsoftware.impossible.numeric/NonNegativeInt> { // io.liquidsoftware.impossible.serialization/NonNegativeIntSerializer|null[0]
+    final val descriptor // io.liquidsoftware.impossible.serialization/NonNegativeIntSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.liquidsoftware.impossible.serialization/NonNegativeIntSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): io.liquidsoftware.impossible.numeric/NonNegativeInt // io.liquidsoftware.impossible.serialization/NonNegativeIntSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, io.liquidsoftware.impossible.numeric/NonNegativeInt) // io.liquidsoftware.impossible.serialization/NonNegativeIntSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.liquidsoftware.impossible.numeric.NonNegativeInt){}[0]
+}
+
+final object io.liquidsoftware.impossible.serialization/NonNegativeLongSerializer : kotlinx.serialization/KSerializer<io.liquidsoftware.impossible.numeric/NonNegativeLong> { // io.liquidsoftware.impossible.serialization/NonNegativeLongSerializer|null[0]
+    final val descriptor // io.liquidsoftware.impossible.serialization/NonNegativeLongSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.liquidsoftware.impossible.serialization/NonNegativeLongSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): io.liquidsoftware.impossible.numeric/NonNegativeLong // io.liquidsoftware.impossible.serialization/NonNegativeLongSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, io.liquidsoftware.impossible.numeric/NonNegativeLong) // io.liquidsoftware.impossible.serialization/NonNegativeLongSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.liquidsoftware.impossible.numeric.NonNegativeLong){}[0]
 }
 
 final object io.liquidsoftware.impossible.serialization/NonNegativeMoneySerializer : kotlinx.serialization/KSerializer<io.liquidsoftware.impossible.money/NonNegativeMoney> { // io.liquidsoftware.impossible.serialization/NonNegativeMoneySerializer|null[0]

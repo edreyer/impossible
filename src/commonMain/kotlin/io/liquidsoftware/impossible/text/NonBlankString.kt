@@ -27,6 +27,9 @@ public value class NonBlankString private constructor(public val value: String) 
         public data class TooLong(val maximum: Int, val actual: Int) : Error
     }
 
+    /** The text itself. */
+    override fun toString(): String = value
+
     public companion object : ValueFactory<String, Error, NonBlankString> {
         /** Returns the unchanged [value], wrapped, or raises [Error.Blank] if it is blank. */
         context(raise: Raise<Error>)
@@ -39,19 +42,26 @@ public value class NonBlankString private constructor(public val value: String) 
          * Returns a factory that also limits length to [maxLength] Unicode code points, the
          * unit SQL character columns use, so a surrogate pair counts once. With [trim], leading
          * and trailing whitespace is removed before both checks, and the stored value is the
-         * trimmed text; without it, input is preserved exactly.
+         * trimmed text; without it, input is preserved exactly. [maxLength] is programmer
+         * configuration: a value below 1 throws [IllegalArgumentException].
          */
-        public fun bounded(maxLength: PositiveInt, trim: Boolean = false): ValueFactory<String, Error, NonBlankString> =
-            object : ValueFactory<String, Error, NonBlankString> {
+        public fun bounded(maxLength: Int, trim: Boolean = false): ValueFactory<String, Error, NonBlankString> {
+            require(maxLength > 0) { "Maximum length must be positive: $maxLength" }
+            return object : ValueFactory<String, Error, NonBlankString> {
                 context(raise: Raise<Error>)
                 override fun from(value: String): NonBlankString {
                     val text = if (trim) value.trim() else value
                     raise.ensure(text.isNotBlank()) { Error.Blank }
                     val length = text.codePointLength()
-                    raise.ensure(length <= maxLength.value) { Error.TooLong(maxLength.value, length) }
+                    raise.ensure(length <= maxLength) { Error.TooLong(maxLength, length) }
                     return NonBlankString(text)
                 }
             }
+        }
+
+        @Deprecated("Pass the length as an Int.", ReplaceWith("bounded(maxLength.value, trim)"))
+        public fun bounded(maxLength: PositiveInt, trim: Boolean = false): ValueFactory<String, Error, NonBlankString> =
+            bounded(maxLength.value, trim)
     }
 }
 

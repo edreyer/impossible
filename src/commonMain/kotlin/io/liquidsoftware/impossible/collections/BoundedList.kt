@@ -43,7 +43,8 @@ public class BoundedList<A> private constructor(public val value: List<A>, publi
 
     override fun hashCode(): Int = 31 * value.hashCode() + bounds.hashCode()
 
-    override fun toString(): String = "BoundedList(value=$value, bounds=$bounds)"
+    /** The elements as a list prints them, without the bounds. */
+    override fun toString(): String = value.toString()
 
     public companion object {
         /**

@@ -24,6 +24,9 @@ public value class PositiveDuration private constructor(public val value: Durati
 
     override fun compareTo(other: PositiveDuration): Int = value.compareTo(other.value)
 
+    /** The duration as Kotlin prints it, such as `1h 30m`. */
+    override fun toString(): String = value.toString()
+
     public companion object : ValueFactory<Duration, Error, PositiveDuration> {
         context(raise: Raise<Error>)
         override fun from(value: Duration): PositiveDuration {

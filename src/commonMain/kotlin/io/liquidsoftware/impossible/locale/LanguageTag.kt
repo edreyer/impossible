@@ -27,6 +27,9 @@ public value class LanguageTag private constructor(public val value: String) {
     /** The primary language subtag, such as `en`. */
     public val language: String get() = value.substringBefore('-')
 
+    /** The tag itself, such as `en-GB`. */
+    override fun toString(): String = value
+
     public companion object : ValueFactory<String, Error, LanguageTag> {
         // The trailing `$` matters on JS, where Regex.matches accepts only the first match
         // and does not backtrack to a longer one: without it, `de-1996` matches `de-199`

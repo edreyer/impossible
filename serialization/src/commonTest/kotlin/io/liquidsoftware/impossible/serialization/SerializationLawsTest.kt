@@ -25,9 +25,9 @@ import io.liquidsoftware.impossible.money.PositiveMoney
 import io.liquidsoftware.impossible.numeric.BoundedInt
 import io.liquidsoftware.impossible.numeric.Decimal
 import io.liquidsoftware.impossible.numeric.NegativeDecimal
-import io.liquidsoftware.impossible.numeric.NegativeInt
-import io.liquidsoftware.impossible.numeric.NegativeLong
 import io.liquidsoftware.impossible.numeric.NonNegativeDecimal
+import io.liquidsoftware.impossible.numeric.NonNegativeInt
+import io.liquidsoftware.impossible.numeric.NonNegativeLong
 import io.liquidsoftware.impossible.numeric.Percentage
 import io.liquidsoftware.impossible.numeric.PositiveDecimal
 import io.liquidsoftware.impossible.numeric.PositiveInt
@@ -98,9 +98,9 @@ class SerializationLawsTest {
     fun `numeric values round trip exactly`() = runTest {
         roundTrips(DecimalSerializer, Decimal.arb())
         roundTrips(PositiveIntSerializer, PositiveInt.arb())
-        roundTrips(NegativeIntSerializer, NegativeInt.arb())
+        roundTrips(NonNegativeIntSerializer, NonNegativeInt.arb())
         roundTrips(PositiveLongSerializer, PositiveLong.arb())
-        roundTrips(NegativeLongSerializer, NegativeLong.arb())
+        roundTrips(NonNegativeLongSerializer, NonNegativeLong.arb())
         roundTrips(PositiveDecimalSerializer, PositiveDecimal.arb())
         roundTrips(NonNegativeDecimalSerializer, NonNegativeDecimal.arb())
         roundTrips(NegativeDecimalSerializer, NegativeDecimal.arb())

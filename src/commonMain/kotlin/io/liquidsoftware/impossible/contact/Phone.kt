@@ -25,6 +25,9 @@ public value class Phone private constructor(public val value: String) {
         }
     }
 
+    /** The number itself, in E.164 form. */
+    override fun toString(): String = value
+
     public companion object : ValueFactory<String, Error, Phone> {
         private val internationalSyntax = Regex("\\+[1-9][0-9]{0,14}")
 

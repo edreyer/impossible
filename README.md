@@ -112,7 +112,7 @@ package holds the construction contract shared by every type.
 | `io.liquidsoftware.impossible` | `ValueFactory` with `optional()`, `required()`, `fromTrusted` and the combinators `map`, `mapError`, `andThen` and `ensure`, and the `validate { }` DSL (`field`, `flatField`, `eachField`, `ValidationScope`, `Validated`) |
 | `.text` | `NonBlankString`, `Slug`, `Secret` |
 | `.contact` | `Email`, `Phone` |
-| `.numeric` | `PositiveInt`, `NegativeInt`, `PositiveLong`, `NegativeLong`, `BoundedInt`, `PositiveDecimal`, `NegativeDecimal`, `NonNegativeDecimal`, `Percentage`, `Decimal` |
+| `.numeric` | `PositiveInt`, `NonNegativeInt`, `PositiveLong`, `NonNegativeLong`, `BoundedInt`, `PositiveDecimal`, `NegativeDecimal`, `NonNegativeDecimal`, `Percentage`, `Decimal` |
 | `.money` | `Currency`, `Money`, `PositiveMoney`, `NonNegativeMoney`, `NegativeMoney` |
 | `.time` | `DateChecks`, `DateRange`, `EffectivePeriod`, `TimeWindow`, `PositiveDuration`, `TimeZoneId` |
 | `.locale` | `CountryCode`, `LanguageTag` |
@@ -127,9 +127,9 @@ package holds the construction contract shared by every type.
 | `Slug` | Lowercase ASCII letters and digits in hyphen-joined groups | `Slug.Error.InvalidFormat(value)` |
 | `Secret` | Non-blank text that `toString` never shows | `Secret.Error.Blank` |
 | `PositiveInt` | `1..Int.MAX_VALUE` | `PositiveInt.Error.NonPositive(value)` |
-| `NegativeInt` | `Int.MIN_VALUE..-1` | `NegativeInt.Error.NonNegative(value)` |
+| `NonNegativeInt` | `0..Int.MAX_VALUE` | `NonNegativeInt.Error.Negative(value)` |
 | `PositiveLong` | `1..Long.MAX_VALUE` | `PositiveLong.Error.NonPositive(value)` |
-| `NegativeLong` | `Long.MIN_VALUE..-1` | `NegativeLong.Error.NonNegative(value)` |
+| `NonNegativeLong` | `0..Long.MAX_VALUE` | `NonNegativeLong.Error.Negative(value)` |
 | `BoundedInt` | `Int` within the factory's inclusive range | `BoundedInt.Error.OutOfRange(value, bounds)` |
 | `PositiveDecimal` | Exact decimal `> 0` | `PositiveDecimal.Error.NonPositive(value)` |
 | `NegativeDecimal` | Exact decimal `< 0` | `NegativeDecimal.Error.NonNegative(value)` |
@@ -158,6 +158,10 @@ package holds the construction contract shared by every type.
 | `NonEmptySet.distinctFactory<A>()` | Arrow `NonEmptySet<A>`; repeats are errors | `NonEmptyList<DistinctError>` |
 | `UniqueList<A>` | Ordered elements with no equal duplicates; empty allowed | `NonEmptyList<UniqueList.Error>` |
 | `BoundedList<A>` | List size within retained inclusive bounds; duplicates allowed | `BoundedList.Error` |
+
+Every type that wraps one value prints as that value, so `"Hello $name"` and a log line
+read naturally: `12.30 EUR`, `ada@example.com`, `3`. `Secret` is the exception and never
+shows its text.
 
 Simple wrappers are value classes with private constructors and read-only `value` properties,
 and a validated `from(...)` factory. Equality and hashing use the exact
@@ -255,7 +259,7 @@ The library needs Kotlin 2.4, but projects on Kotlin 2.5 or later get two more t
   with Kotlin's return value checker in full mode, so a 2.5 compiler warns at the call:
 
   ```kotlin
-  total.add(shipping)   // warning: unused return value of 'add'
+  total + shipping   // warning: unused return value of 'plus'
   ```
 
 - **Name-based destructuring.** The types are not data classes (a generated `copy()`
@@ -382,7 +386,7 @@ value class Sku private constructor(val value: String) {
 
     // Parentheses let the chain use trailing lambdas inside a class header.
     companion object : ValueFactory<String, Error, Sku> by (
-        NonBlankString.bounded(PositiveInt.fromTrusted(12))
+        NonBlankString.bounded(12)
             .mapError(Error::InvalidText)
             .ensure({ text -> text.value.all { it in 'A'..'Z' || it in '0'..'9' || it == '-' } }) { Error.UnsupportedCharacter }
             .map { Sku(it.value) }
@@ -570,12 +574,9 @@ always keeps the invariant: `PositiveDecimal + PositiveDecimal`,
 `Percentage` directly. Other arithmetic on extracted values has ordinary `Decimal` behavior.
 
 `PositiveInt` and `PositiveLong` add with a typed `Overflow` failure, compare, and widen
-with `toPositiveLong()` and `toPositiveDecimal()`. `NegativeInt` and `NegativeLong`
-mirror them (`MINUS_ONE`, `plus`, `toNegativeLong()`, `toNegativeDecimal()`). Negating a
-positive integer is total; negating a negative one raises `Overflow` only for
-`MIN_VALUE`, which has no positive counterpart. There is deliberately no
-`NonNegativeInt`: use `PositiveInt` for counts that cannot be zero, and
-`BoundedInt.factory(0..n)` or a consuming-domain type where zero is valid.
+with `toPositiveLong()` and `toPositiveDecimal()`. `NonNegativeInt` and `NonNegativeLong`
+do the same where zero is valid, such as stock on hand; every positive value converts to
+one with `toNonNegativeInt()` or `toNonNegativeLong()`.
 `BoundedInt.factory(1..5)` validates a range such as a rating; bounds are programmer
 configuration, so an empty range throws.
 
@@ -765,7 +766,8 @@ data. Codes are case-sensitive and are never trimmed or repaired. This is not a
 guarantee of current legal tender. `Currency.minorUnits` gives the decimal places of
 the minor unit (2 for USD, 0 for JPY, 3 for KWD). ISO codes without a minor
 unit, such as `XAU` (gold) and `XXX` (no currency), are rejected, because no `Money`
-can use them.
+can use them. Constants such as `Currency.EUR` and `Currency.USD` cover the most traded
+currencies.
 
 `Money` stores a signed `Long` count of the currency's minor units (`minor`) plus the
 `Currency`: USD 12.34 is 1234 cents, JPY 1234 is 1234 yen. An amount finer than the
@@ -790,8 +792,8 @@ rate or an exchange rate, as `Decimal` (or `Percentage`) and round into `Money` 
 
 | Operation | Behavior |
 | --- | --- |
-| `add`, `subtract`, `negate`, `Money.sum(values)` | Exact; require one currency; raise `Overflow` instead of wrapping |
-| `multiply(PositiveInt)` | Exact unit price times quantity |
+| `+`, `-`, unary `-`, `Money.sum(values)` | Exact; require one currency; raise `Overflow` instead of wrapping |
+| `* PositiveInt` | Exact unit price times quantity |
 | `multiply(Decimal, mode)`, `multiply(Percentage, mode)`, `divide(Decimal, mode)` | Round to minor units with an explicit `RoundingMode` |
 | `allocate(ratios)`, `split(parts)` | Total; parts always sum exactly to the original |
 | `compare(other)` | Requires one currency; there is no ordering across currencies |
@@ -807,14 +809,15 @@ needs a sign guarantee, wrap it in a refinement and the composite never re-check
 
 | Type | Use for | Operations that keep the sign |
 | --- | --- | --- |
-| `NonNegativeMoney` (`>= 0`) | Prices, fees, discounts, totals; zero is valid | `add`, `multiply(PositiveInt)`, `multiply(Percentage, mode)`, `allocate`, `split`, `NonNegativeMoney.zero(currency)` |
-| `PositiveMoney` (`> 0`) | Amounts that must be charged or paid | `add`, `multiply(PositiveInt)`, `negate()` to `NegativeMoney`, `toNonNegativeMoney()` |
-| `NegativeMoney` (`< 0`) | Refunds, credits | `add`, `multiply(PositiveInt)`, `negate()` to `PositiveMoney` |
+| `NonNegativeMoney` (`>= 0`) | Prices, fees, discounts, totals; zero is valid | `+`, `* PositiveInt`, `multiply(Percentage, mode)`, `allocate`, `split`, `NonNegativeMoney.zero(currency)` |
+| `PositiveMoney` (`> 0`) | Amounts that must be charged or paid | `+`, `* PositiveInt`, unary `-` to `NegativeMoney`, `toNonNegativeMoney()` |
+| `NegativeMoney` (`< 0`) | Refunds, credits | `+`, `* PositiveInt`, unary `-` to `PositiveMoney` |
 
-Each factory takes an already built `Money`, so compose them in a field:
-`field { PositiveMoney.from(Money.from(input, Error::InvalidAmount), Error::NotPositive) }`.
+Each factory takes an already built `Money`. Each also has a `parser` that goes straight
+from text, such as `PositiveMoney.parser.from(Money.Text("12.34", "EUR"))`, and reports
+an unusable amount and an unknown currency together.
 Each wrapper exposes the underlying `money` for anything else. Arithmetic still raises
-`Money.ArithmeticError` for currency mismatch and overflow; `NegativeMoney.negate()`
+`Money.ArithmeticError` for currency mismatch and overflow; negating a `NegativeMoney`
 raises `Overflow` only for `Long.MIN_VALUE` minor units.
 
 ```kotlin
@@ -826,8 +829,8 @@ import io.liquidsoftware.impossible.numeric.RoundingMode
 
 context(raise: Raise<Money.ArithmeticError>)
 fun lineTotal(price: Money, quantity: PositiveInt, discount: Percentage): Money {
-    val gross = price.multiply(quantity)
-    return gross.subtract(gross.multiply(discount, RoundingMode.HALF_EVEN))
+    val gross = price * quantity
+    return gross - gross.multiply(discount, RoundingMode.HALF_EVEN)
 }
 ```
 
@@ -1136,7 +1139,7 @@ To use contextual serializers, register `impossibleSerializersModule` once and m
 | --- | --- |
 | Text, contact, locale, web types, `Currency`, `TimeZoneId` | a string |
 | `TypedId` | canonical UUID text |
-| `PositiveInt`, `NegativeInt`, `PositiveLong`, `NegativeLong`, `BoundedInt` | a number |
+| `PositiveInt`, `NonNegativeInt`, `PositiveLong`, `NonNegativeLong`, `BoundedInt` | a number |
 | `Decimal` and its refinements, `Percentage` | a string such as `"12.30"`, so no platform rounds it through a double |
 | `Money` and its sign refinements | `{"amount": "12.30", "currency": "EUR"}` |
 | `DateRange`, `TimeWindow` | `{"start": ..., "endInclusive": ...}` and `{"start": ..., "endExclusive": ...}` with ISO 8601 text |

@@ -14,9 +14,9 @@ import io.liquidsoftware.impossible.money.NonNegativeMoney
 import io.liquidsoftware.impossible.money.PositiveMoney
 import io.liquidsoftware.impossible.numeric.Decimal
 import io.liquidsoftware.impossible.numeric.NegativeDecimal
-import io.liquidsoftware.impossible.numeric.NegativeInt
-import io.liquidsoftware.impossible.numeric.NegativeLong
 import io.liquidsoftware.impossible.numeric.NonNegativeDecimal
+import io.liquidsoftware.impossible.numeric.NonNegativeInt
+import io.liquidsoftware.impossible.numeric.NonNegativeLong
 import io.liquidsoftware.impossible.numeric.Percentage
 import io.liquidsoftware.impossible.numeric.PositiveDecimal
 import io.liquidsoftware.impossible.numeric.PositiveInt
@@ -55,9 +55,9 @@ public val impossibleSerializersModule: SerializersModule = SerializersModule {
     contextual(LanguageTag::class, LanguageTagSerializer)
     contextual(Decimal::class, DecimalSerializer)
     contextual(PositiveInt::class, PositiveIntSerializer)
-    contextual(NegativeInt::class, NegativeIntSerializer)
+    contextual(NonNegativeInt::class, NonNegativeIntSerializer)
     contextual(PositiveLong::class, PositiveLongSerializer)
-    contextual(NegativeLong::class, NegativeLongSerializer)
+    contextual(NonNegativeLong::class, NonNegativeLongSerializer)
     contextual(PositiveDecimal::class, PositiveDecimalSerializer)
     contextual(NonNegativeDecimal::class, NonNegativeDecimalSerializer)
     contextual(NegativeDecimal::class, NegativeDecimalSerializer)

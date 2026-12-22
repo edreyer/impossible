@@ -61,8 +61,8 @@ class PriceTag private constructor(val price: PositiveMoney, val discount: Perce
 
 context(raise: Raise<Money.ArithmeticError>)
 fun lineTotal(unitPrice: Money, copies: PositiveInt, discount: Percentage): Money {
-    val gross = unitPrice.multiply(copies)
-    return gross.subtract(gross.multiply(discount, RoundingMode.HALF_EVEN))
+    val gross = unitPrice * copies
+    return gross - gross.multiply(discount, RoundingMode.HALF_EVEN)
 }
 
 class Step07MoneyTest {
@@ -132,7 +132,7 @@ class Step07MoneyTest {
     @Test
     fun `currencies never mix`() {
         val euros = Money.fromTrusted(Money.Input(Decimal.fromTrusted("1.00"), "EUR"))
-        val mixed: Either<Money.ArithmeticError, Money> = either { dollars("1.00").add(euros) }
+        val mixed: Either<Money.ArithmeticError, Money> = either { dollars("1.00") + euros }
         assertEquals(Either.Left(Money.ArithmeticError.CurrencyMismatch(expected = usd, actual = euros.currency)), mixed)
     }
 

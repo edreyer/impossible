@@ -16,9 +16,9 @@ import io.liquidsoftware.impossible.money.PositiveMoney
 import io.liquidsoftware.impossible.numeric.BoundedInt
 import io.liquidsoftware.impossible.numeric.Decimal
 import io.liquidsoftware.impossible.numeric.NegativeDecimal
-import io.liquidsoftware.impossible.numeric.NegativeInt
-import io.liquidsoftware.impossible.numeric.NegativeLong
 import io.liquidsoftware.impossible.numeric.NonNegativeDecimal
+import io.liquidsoftware.impossible.numeric.NonNegativeInt
+import io.liquidsoftware.impossible.numeric.NonNegativeLong
 import io.liquidsoftware.impossible.numeric.Percentage
 import io.liquidsoftware.impossible.numeric.PositiveDecimal
 import io.liquidsoftware.impossible.numeric.PositiveInt
@@ -142,11 +142,11 @@ public object PositiveIntSerializer : KSerializer<PositiveInt> by PositiveInt.as
     PositiveInt::value,
 )
 
-/** [NegativeInt] as a number. */
-public object NegativeIntSerializer : KSerializer<NegativeInt> by NegativeInt.asSerializer(
-    "$PACKAGE.numeric.NegativeInt",
+/** [NonNegativeInt] as a number. */
+public object NonNegativeIntSerializer : KSerializer<NonNegativeInt> by NonNegativeInt.asSerializer(
+    "$PACKAGE.numeric.NonNegativeInt",
     Int.serializer(),
-    NegativeInt::value,
+    NonNegativeInt::value,
 )
 
 /** [PositiveLong] as a number. */
@@ -156,11 +156,11 @@ public object PositiveLongSerializer : KSerializer<PositiveLong> by PositiveLong
     PositiveLong::value,
 )
 
-/** [NegativeLong] as a number. */
-public object NegativeLongSerializer : KSerializer<NegativeLong> by NegativeLong.asSerializer(
-    "$PACKAGE.numeric.NegativeLong",
+/** [NonNegativeLong] as a number. */
+public object NonNegativeLongSerializer : KSerializer<NonNegativeLong> by NonNegativeLong.asSerializer(
+    "$PACKAGE.numeric.NonNegativeLong",
     Long.serializer(),
-    NegativeLong::value,
+    NonNegativeLong::value,
 )
 
 /** [PositiveDecimal] as decimal text, like [DecimalSerializer]. */

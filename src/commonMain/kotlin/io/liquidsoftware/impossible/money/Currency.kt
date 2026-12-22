@@ -30,7 +30,22 @@ public value class Currency private constructor(public val code: String) {
      */
     public val minorUnits: Int get() = isoCurrencyMinorUnits.getValue(code)
 
+    /** The code itself, such as `EUR`. */
+    override fun toString(): String = code
+
     public companion object : ValueFactory<String, Error, Currency> {
+        // The most traded currencies; every other code comes from [from].
+        public val USD: Currency = Currency("USD")
+        public val EUR: Currency = Currency("EUR")
+        public val JPY: Currency = Currency("JPY")
+        public val GBP: Currency = Currency("GBP")
+        public val CNY: Currency = Currency("CNY")
+        public val CHF: Currency = Currency("CHF")
+        public val AUD: Currency = Currency("AUD")
+        public val CAD: Currency = Currency("CAD")
+        public val HKD: Currency = Currency("HKD")
+        public val SGD: Currency = Currency("SGD")
+
         context(raise: Raise<Error>)
         override fun from(value: String): Currency {
             raise.ensure(value in isoCurrencyMinorUnits) { Error.UnsupportedCode(value) }

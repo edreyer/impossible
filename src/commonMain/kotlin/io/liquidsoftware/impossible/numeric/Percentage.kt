@@ -31,7 +31,8 @@ public class Percentage private constructor(public val value: Decimal) : Compara
 
     override fun hashCode(): Int = value.numericHashCode()
 
-    override fun toString(): String = "Percentage(value=$value)"
+    /** The number of percent itself, such as `12.5`. */
+    override fun toString(): String = value.toString()
 
     public companion object : ValueFactory<Decimal, Error, Percentage> {
         private val maximum = Decimal.of(100)

@@ -46,7 +46,7 @@ val basketLines: Arb<BasketLine> = arbitrary {
 }
 
 context(raise: Raise<Money.ArithmeticError>)
-fun BasketLine.total(): NonNegativeMoney = unitPrice.multiply(copies)
+fun BasketLine.total(): NonNegativeMoney = unitPrice * copies
 ```
 
 Then state what must always hold:

@@ -27,7 +27,8 @@ public class BoundedInt private constructor(public val value: Int, public val bo
 
     override fun hashCode(): Int = 31 * value + bounds.hashCode()
 
-    override fun toString(): String = "BoundedInt(value=$value, bounds=$bounds)"
+    /** The number itself, without the bounds. */
+    override fun toString(): String = value.toString()
 
     public companion object {
         /**

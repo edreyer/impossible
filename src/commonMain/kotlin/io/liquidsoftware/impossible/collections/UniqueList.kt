@@ -43,7 +43,8 @@ public class UniqueList<A> private constructor(public val value: List<A>) : Iter
 
     override fun hashCode(): Int = value.hashCode()
 
-    override fun toString(): String = "UniqueList($value)"
+    /** The elements as a list prints them. */
+    override fun toString(): String = value.toString()
 
     public companion object {
         /** Reports every duplicate in encounter order; never silently removes elements. */

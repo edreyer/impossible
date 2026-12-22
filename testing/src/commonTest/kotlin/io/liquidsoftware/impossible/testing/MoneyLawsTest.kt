@@ -42,11 +42,11 @@ class MoneyLawsTest {
     fun `addition is commutative and associative with zero as identity`() = runTest {
         forAll(sameCurrency(3)) { (a, b, c) ->
             val zero = Money.zero(a.currency)
-            assertEquals(attempt { a.add(b) }, attempt { b.add(a) })
-            assertEquals(attempt { a.add(b).add(c) }, attempt { a.add(b.add(c)) })
-            assertEquals(Either.Right(a), attempt<Money.ArithmeticError, Money> { a.add(zero) })
-            assertEquals(Either.Right(a), attempt<Money.ArithmeticError, Money> { a.add(b).subtract(b) })
-            assertEquals(Either.Right(zero), attempt<Money.ArithmeticError, Money> { a.add(a.negate()) })
+            assertEquals(attempt { a + b }, attempt { b + a })
+            assertEquals(attempt { a + b + c }, attempt { a + (b + c) })
+            assertEquals(Either.Right(a), attempt<Money.ArithmeticError, Money> { a + zero })
+            assertEquals(Either.Right(a), attempt<Money.ArithmeticError, Money> { a + b - b })
+            assertEquals(Either.Right(zero), attempt<Money.ArithmeticError, Money> { a + -a })
         }
     }
 
@@ -55,7 +55,7 @@ class MoneyLawsTest {
         forAll(sameCurrency(2, Long.MIN_VALUE..Long.MAX_VALUE)) { (a, b) ->
             val exact = Decimal.of(a.minor) + Decimal.of(b.minor)
             val fits = exact >= Decimal.of(Long.MIN_VALUE) && exact <= Decimal.of(Long.MAX_VALUE)
-            val sum = attempt { a.add(b) }
+            val sum = attempt { a + b }
             if (fits) {
                 assertEquals(0, Decimal.of(sum.getOrNull()!!.minor).compareTo(exact))
             } else {
@@ -69,8 +69,8 @@ class MoneyLawsTest {
         val pairs = arbitrary { Money.arb().bind() to Money.arb().bind() }.filter { (a, b) -> a.currency != b.currency }
         forAll(pairs) { (a, b) ->
             val mismatch = Either.Left(Money.ArithmeticError.CurrencyMismatch(a.currency, b.currency))
-            assertEquals(mismatch, attempt<Money.ArithmeticError, Money> { a.add(b) })
-            assertEquals(mismatch, attempt<Money.ArithmeticError, Money> { a.subtract(b) })
+            assertEquals(mismatch, attempt<Money.ArithmeticError, Money> { a + b })
+            assertEquals(mismatch, attempt<Money.ArithmeticError, Money> { a - b })
             assertEquals(mismatch, attempt<Money.ArithmeticError, Int> { a.compare(b) })
         }
     }
@@ -104,8 +104,8 @@ class MoneyLawsTest {
     @Test
     fun `multiplying by a quantity equals repeated addition`() = runTest {
         forAll(arbitrary { Money.arb().bind() to PositiveInt.arb(1..20).bind() }) { (money, quantity) ->
-            val repeated = attempt { (2..quantity.value).fold(money) { total, _ -> total.add(money) } }
-            assertEquals(repeated, attempt { money.multiply(quantity) })
+            val repeated = attempt { (2..quantity.value).fold(money) { total, _ -> total + money } }
+            assertEquals(repeated, attempt { money * quantity })
         }
     }
 
@@ -128,8 +128,8 @@ class MoneyLawsTest {
             PositiveMoney.arb(currency).bind() to PositiveMoney.arb(currency).bind()
         }
         forAll(positives) { (a, b) ->
-            assertTrue(attempt { a.add(b) }.getOrNull()!!.money.sign > 0)
-            assertEquals(Either.Right(a), attempt<Money.ArithmeticError, PositiveMoney> { a.negate().negate() })
+            assertTrue(attempt { a + b }.getOrNull()!!.money.sign > 0)
+            assertEquals(Either.Right(a), attempt<Money.ArithmeticError, PositiveMoney> { -(-a) })
         }
         forAll(arbitrary { NonNegativeMoney.arb().bind() to Percentage.arb().bind() }) { (amount, share) ->
             for (mode in listOf(RoundingMode.HALF_EVEN, RoundingMode.UP, RoundingMode.DOWN)) {
@@ -146,7 +146,7 @@ class MoneyLawsTest {
             assertEquals(
                 Either.Right(negative),
                 attempt<Money.ArithmeticError, NegativeMoney> {
-                    negative.negate().negate()
+                    -(-negative)
                 },
             )
         }
@@ -158,7 +158,7 @@ class MoneyLawsTest {
             val list = amounts.toNonEmptyListOrNull()!!
             assertEquals(
                 attempt {
-                    list.tail.fold(list.head) { total, next -> total.add(next) }
+                    list.tail.fold(list.head) { total, next -> total + next }
                 },
                 attempt { Money.sum(list) },
             )

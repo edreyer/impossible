@@ -24,8 +24,29 @@ version may change the public API.
   `Currency.minorUnits` is not nullable, `Money.ofMinor`, `Money.zero` and
   `NonNegativeMoney.zero` need no `Raise`, and `Money.Error.NoMinorUnits` is gone. In
   impossible-testing, `Currency.arb()` has no `monetaryOnly` parameter.
+- `NegativeInt` and `NegativeLong` are gone, with their serializers and generators. Wrap
+  `BoundedInt` or your own type if you stored one. `PositiveInt` and `PositiveLong` no
+  longer have unary `-`.
+- `toString` of a type that wraps one value returns that value: `Email` prints
+  `ada@example.com` instead of `Email(value=ada@example.com)`, and `Money` prints
+  `12.30 EUR`. `Secret` still prints no text.
 - The `linuxX64` target is no longer published. Projects that build a Linux native binary
   against impossible stay on 0.4.0 or open an issue.
+
+### Added
+
+- `NonNegativeInt` and `NonNegativeLong`, for counts where zero is valid, with JSON support
+  and generators like every other type.
+- Operators on `Money` and its sign refinements: `+`, `-`, unary `-` and `* PositiveInt`.
+- `PositiveMoney.parser`, `NonNegativeMoney.parser` and `NegativeMoney.parser` go straight
+  from text to the refined type.
+- `Currency.USD`, `EUR`, `JPY`, `GBP`, `CNY`, `CHF`, `AUD`, `CAD`, `HKD` and `SGD`.
+- `NonBlankString.bounded` takes a plain `Int`.
+
+### Deprecated
+
+- `add`, `subtract`, `negate` and `multiply(quantity)` on money, in favor of the operators,
+  and `NonBlankString.bounded(PositiveInt)`. The IDE can replace each one.
 
 ### Fixed
 

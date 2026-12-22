@@ -31,7 +31,8 @@ public class DomainName private constructor(public val value: String) {
 
     override fun hashCode(): Int = comparisonKey.hashCode()
 
-    override fun toString(): String = "DomainName(value=$value)"
+    /** The name itself. */
+    override fun toString(): String = value
 
     public companion object : ValueFactory<String, Error, DomainName> {
         private const val MAX_LENGTH = 253
