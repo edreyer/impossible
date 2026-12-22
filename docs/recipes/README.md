@@ -7,7 +7,7 @@ from the ground up; these start from the framework you already run.
 | --- | --- | --- |
 | [Normalize, then parse](normalize-then-parse.md) | Accepting friendly input (spaced phone numbers, padded emails) without the types ever normalizing | Yes, checked by `TutorialSnippetsTest` |
 | [Ktor](ktor.md) | Validating a request body and answering with `application/problem+json` | No |
-| [Spring](spring.md) | A `@RestControllerAdvice` that renders `ProblemDetails`, and the Jackson module | No |
+| [Spring](spring.md) | A controller that answers a bad body with everything wrong with it, and the Jackson module | No |
 | [Persistence](persistence.md) | Exposed column types and JPA converters that read through the factories | No |
 
 Recipes marked "No" are written against the frameworks' public APIs as of late 2026

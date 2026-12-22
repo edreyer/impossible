@@ -1,11 +1,14 @@
 package io.liquidsoftware.impossible.jackson
 
 import arrow.core.toNonEmptyListOrNull
-import io.liquidsoftware.impossible.DecodingError
 import io.liquidsoftware.impossible.FieldError
+import io.liquidsoftware.impossible.FieldPath
+import io.liquidsoftware.impossible.Parse
+import io.liquidsoftware.impossible.ProblemDetails
 import io.liquidsoftware.impossible.RequiredError
 import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.ValueFactory
+import io.liquidsoftware.impossible.andThen
 import io.liquidsoftware.impossible.collections.BoundedList
 import io.liquidsoftware.impossible.collections.UniqueList
 import io.liquidsoftware.impossible.contact.Email
@@ -68,6 +71,9 @@ private const val PACKAGE = "io.liquidsoftware.impossible"
  * [BoundedIntDeserializer] or [BoundedListDeserializer] you declare per use. `TypedId`'s
  * tag exists only at compile time, so one deserializer serves every tag.
  *
+ * A `ProblemDetails` is written as an `application/problem+json` body, without the members
+ * that have no value.
+ *
  * Register it once: `JsonMapper.builder().addModule(ImpossibleModule()).build()`. Kotlin value
  * classes held in Kotlin classes also need jackson-module-kotlin, which maps them to
  * these (de)serializers.
@@ -80,6 +86,7 @@ public class ImpossibleModule : SimpleModule("impossible") {
         time()
         webAndGeo()
         collections()
+        problemDetails()
     }
 
     private fun <A : Any> add(type: Class<A>, deserializer: ValueDeserializer<out A>?, serializer: ValueSerializer<A>) {
@@ -207,8 +214,10 @@ public class ImpossibleModule : SimpleModule("impossible") {
             validating(
                 "$PACKAGE.time.DateRange",
                 DateRange,
-                readObject("start", "endInclusive") {
-                    DateRange.Input(parsed("start", "date", LocalDate::parse), parsed("endInclusive", "date", LocalDate::parse))
+                readObject("start", "endInclusive") { node ->
+                    val start by text.andThen(Parse.date).field(node.field("start"))
+                    val endInclusive by text.andThen(Parse.date).field(node.field("endInclusive"))
+                    DateRange.Input(start, endInclusive)
                 },
             ),
             writeObject { range, gen ->
@@ -221,8 +230,10 @@ public class ImpossibleModule : SimpleModule("impossible") {
             validating(
                 "$PACKAGE.time.TimeWindow",
                 TimeWindow,
-                readObject("start", "endExclusive") {
-                    TimeWindow.Input(parsed("start", "instant", Instant::parse), parsed("endExclusive", "instant", Instant::parse))
+                readObject("start", "endExclusive") { node ->
+                    val start by text.andThen(Parse.instant).field(node.field("start"))
+                    val endExclusive by text.andThen(Parse.instant).field(node.field("endExclusive"))
+                    TimeWindow.Input(start, endExclusive)
                 },
             ),
             writeObject { window, gen ->
@@ -254,16 +265,49 @@ public class ImpossibleModule : SimpleModule("impossible") {
         })
         add(
             GeoPoint::class.java,
-            ValidatingDeserializer(
+            validatingAll(
                 "$PACKAGE.geo.GeoPoint",
                 GeoPoint,
-                readObject("latitude", "longitude") { GeoPoint.Input(double("latitude"), double("longitude")) },
-            ) { it },
+                readObject("latitude", "longitude") { node ->
+                    val latitude by number.field(node.field("latitude"))
+                    val longitude by number.field(node.field("longitude"))
+                    GeoPoint.Input(latitude, longitude)
+                },
+            ),
             writeObject { point, gen ->
                 gen.writeNumberProperty("latitude", point.latitude)
                 gen.writeNumberProperty("longitude", point.longitude)
             },
         )
+    }
+
+    private fun problemDetails() {
+        val _ = addSerializer(
+            ProblemDetails::class.java,
+            writeObject { problem, gen ->
+                gen.writeStringProperty("type", problem.type)
+                gen.writeStringProperty("title", problem.title)
+                gen.writeNumberProperty("status", problem.status)
+                problem.detail?.let { gen.writeStringProperty("detail", it) }
+                problem.instance?.let { gen.writeStringProperty("instance", it) }
+                gen.writeArrayPropertyStart("errors")
+                problem.errors.forEach { writeInvalidField(it, gen) }
+                gen.writeEndArray()
+            },
+        )
+    }
+
+    private fun writeInvalidField(field: ProblemDetails.InvalidField, gen: JsonGenerator) {
+        gen.writeStartObject()
+        gen.writeStringProperty("pointer", field.pointer)
+        gen.writeStringProperty("code", field.code)
+        gen.writeStringProperty("detail", field.detail)
+        if (field.arguments.isNotEmpty()) {
+            gen.writeObjectPropertyStart("arguments")
+            field.arguments.forEach { (name, value) -> gen.writeStringProperty(name, value) }
+            gen.writeEndObject()
+        }
+        gen.writeEndObject()
     }
 
     @Suppress("UNCHECKED_CAST") // Element types are erased; the list classes are the same for every element type.
@@ -329,7 +373,7 @@ internal class UniqueListDeserializer(private val element: JavaType?) :
         UniqueListDeserializer(elementType(ctxt, property))
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): UniqueList<Any?> =
-        ValidatingDeserializer("$PACKAGE.collections.UniqueList", UniqueList.factory<Any?>(), readList(element)) { it }
+        validatingAll("$PACKAGE.collections.UniqueList", UniqueList.factory<Any?>(), readList(element))
             .deserialize(p, ctxt)
 }
 
@@ -346,15 +390,12 @@ private fun elementType(ctxt: DeserializationContext, property: BeanProperty?): 
 private fun readList(element: JavaType?): Reader<List<Any?>> = { p, ctxt ->
     if (p.currentToken() != tools.jackson.core.JsonToken.START_ARRAY) mismatch(p, "Expected a JSON array")
     val type = ctxt.typeFactory.constructCollectionType(List::class.java, element ?: ctxt.constructType(Any::class.java))
-    val location = locationOf(p)
     val values: List<Any?> = ctxt.readValue(p, type)
     // Jackson bypasses element deserializers for null and erases Kotlin nullability.
     val missing = values.indices.filter { values[it] == null }.map {
-        FieldError(location.index(it), RequiredError.Missing)
+        FieldError(FieldPath.ROOT.index(it), RequiredError.Missing)
     }
-    missing.toNonEmptyListOrNull()?.let {
-        throw InvalidValueException(p, DecodingError.InvalidValue(type.contentType.rawClass.name, it))
-    }
+    missing.toNonEmptyListOrNull()?.let { throw InvalidValueException(p, type.contentType.rawClass.name, it) }
     values
 }
 
@@ -363,15 +404,17 @@ private val decimalDeserializer =
 
 private val readDecimal: Reader<Decimal> = { p, ctxt -> decimalDeserializer.deserialize(p, ctxt) }
 
-private val readMoneyText: Reader<Money.Text> = readObject("amount", "currency") {
-    Money.Text(string("amount"), string("currency"))
+private val readMoneyText: Reader<Money.Text> = readObject("amount", "currency") { node ->
+    val amount by text.field(node.field("amount"))
+    val currency by text.field(node.field("currency"))
+    Money.Text(amount, currency)
 }
 
 private fun <A, Error : ValidationError> refinedMoney(name: String, factory: ValueFactory<Money, Error, A>) =
     validating(name, factory, readMoney)
 
 private val moneyDeserializer =
-    ValidatingDeserializer("$PACKAGE.money.Money", Money.parser, readMoneyText) { it }
+    validatingAll("$PACKAGE.money.Money", Money.parser, readMoneyText)
 
 private val readMoney: Reader<Money> = { p, ctxt -> moneyDeserializer.deserialize(p, ctxt) }
 
