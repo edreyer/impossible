@@ -1,11 +1,11 @@
 package io.liquidsoftware.impossible
 
+import arrow.core.Either
 import arrow.core.NonEmptyList
-import arrow.core.raise.ExperimentalRaiseAccumulateApi
 import arrow.core.raise.Raise
-import arrow.core.raise.RaiseAccumulate
-import arrow.core.raise.accumulate
+import arrow.core.raise.either
 import arrow.core.raise.withError
+import arrow.core.toNonEmptyListOrNull
 import kotlin.jvm.JvmName
 import kotlin.reflect.KProperty
 
@@ -13,28 +13,64 @@ import kotlin.reflect.KProperty
  * The scope of a [validate] block. It is a [Raise] of the composite's error, so `ensure`
  * and `raise` work inside it; declare fields with [field] and its siblings.
  *
- * The DSL is built on Arrow's accumulation API, which is experimental; this class keeps
- * that API out of the library's public signatures.
+ * Every failure is recorded once, in declaration order, and stops only the innermost
+ * block that is running: one field, or the final construction.
  */
-@OptIn(ExperimentalRaiseAccumulateApi::class)
-public class ValidationScope<Error> internal constructor(
-    private val accumulate: RaiseAccumulate<Error>,
-) : Raise<Error> {
-    override fun raise(r: Error): Nothing = accumulate.raise(r)
+public class ValidationScope<Error> internal constructor() : Raise<Error> {
+    private data object Stopped
 
-    internal inline fun <A> accumulating(crossinline block: RaiseAccumulate<Error>.() -> A): Validated<A> =
-        Validated(accumulate.accumulating { block() })
+    private val failures = mutableListOf<Error>()
+    private var innermost: Raise<Stopped>? = null
+
+    override fun raise(r: Error): Nothing {
+        failures += r
+        stop()
+    }
+
+    /** Records a whole batch, for factories that report several errors themselves. */
+    internal val batch: Raise<NonEmptyList<Error>> = object : Raise<NonEmptyList<Error>> {
+        override fun raise(r: NonEmptyList<Error>): Nothing {
+            failures += r
+            stop()
+        }
+    }
+
+    /** Runs [block] as one unit: a failure inside it, or reading a failed field, ends only this block. */
+    internal fun <A> attempt(block: () -> A): Validated<A> {
+        val outer = innermost
+        val result = either {
+            innermost = this
+            try {
+                block()
+            } finally {
+                innermost = outer
+            }
+        }
+        return Validated(this, result)
+    }
+
+    /** Ends the innermost block after its failure has been recorded. */
+    internal fun stop(): Nothing =
+        checkNotNull(innermost) { "A failed field was read, or an error raised, after its validate block ended" }.raise(Stopped)
+
+    internal fun recorded(): NonEmptyList<Error>? = failures.toNonEmptyListOrNull()
 }
 
 /**
- * A field declared inside [validate]. Read it with `by`; reading a failed field
- * raises every error collected so far, so read fields only once all are declared,
- * or inside a dependent [field] block.
+ * A field declared inside [validate]. Read it with `by`. Reading a failed field ends the
+ * block that reads it: a dependent [field] is skipped, because its input is already
+ * reported, and every other field still runs.
  */
-@OptIn(ExperimentalRaiseAccumulateApi::class)
-public class Validated<out A> internal constructor(private val delegate: RaiseAccumulate.Value<A>) {
-    /** The field's value; reading it when the field failed raises every error collected so far. */
-    public val value: A get() = delegate.value
+public class Validated<out A> internal constructor(
+    private val scope: ValidationScope<*>,
+    private val result: Either<*, A>,
+) {
+    /** The field's value; reading it when the field failed ends the block that reads it. */
+    public val value: A
+        get() = when (result) {
+            is Either.Right -> result.value
+            is Either.Left -> scope.stop()
+        }
 
     public operator fun getValue(thisRef: Any?, property: KProperty<*>): A = value
 }
@@ -43,17 +79,20 @@ public class Validated<out A> internal constructor(private val delegate: RaiseAc
  * Accumulating construction for composite types: every field declared in [block]
  * runs, and all failures are raised together in declaration order.
  */
-@OptIn(ExperimentalRaiseAccumulateApi::class)
 context(raise: Raise<NonEmptyList<Error>>)
-public fun <Error, A> validate(block: ValidationScope<Error>.() -> A): A =
-    raise.accumulate { ValidationScope(this).block() }
+public fun <Error, A> validate(block: ValidationScope<Error>.() -> A): A {
+    val scope = ValidationScope<Error>()
+    val result = scope.attempt { scope.block() }
+    scope.recorded()?.let { raise.raise(it) }
+    return result.value
+}
 
 /** Validates one field, mapping its failure (including a whole error batch) with [onError]. */
 context(scope: ValidationScope<Mapped>)
 public fun <Input, Error, Value, Mapped> ValueFactory<Input, Error, Value>.field(
     value: Input,
     onError: (Error) -> Mapped,
-): Validated<Value> = scope.accumulating { from(value, onError) }
+): Validated<Value> = scope.attempt { from(value, onError) }
 
 /**
  * Validates one [required] field, mapping absence with [onMissing] and an invalid
@@ -76,8 +115,8 @@ context(scope: ValidationScope<Mapped>)
 public fun <Input, Error, Value, Mapped> ValueFactory<Input, NonEmptyList<Error>, Value>.flatField(
     value: Input,
     onError: (Error) -> Mapped,
-): Validated<Value> = scope.accumulating {
-    withNel { withError({ errors: NonEmptyList<Error> -> errors.map(onError) }) { from(value) } }
+): Validated<Value> = scope.attempt {
+    scope.batch.withError({ errors: NonEmptyList<Error> -> errors.map(onError) }) { from(value) }
 }
 
 /** Validates every element, reporting each failure with its zero-based index. */
@@ -85,19 +124,18 @@ context(scope: ValidationScope<Mapped>)
 public fun <Input, Error, Value, Mapped> ValueFactory<Input, Error, Value>.eachField(
     values: Iterable<Input>,
     onError: (index: Int, Error) -> Mapped,
-): Validated<List<Value>> = scope.accumulating {
-    withNel {
-        mapOrAccumulate(values.withIndex()) { (index, raw) -> from(raw) { onError(index, it) } }
-    }
+): Validated<List<Value>> = scope.attempt {
+    values.mapIndexed { index, raw -> scope.attempt { from(raw) { onError(index, it) } } }.map { it.value }
 }
 
 /**
- * A field computed by [block]. A failure stops only this block; other fields still run.
- * Use it for steps that depend on earlier fields or for checks across fields.
+ * A field computed by [block], for steps that depend on other fields or checks across
+ * them. A failure ends only this block. When [block] reads a field that failed, it is
+ * skipped without an error of its own; other fields still run, wherever they are declared.
  */
 context(scope: ValidationScope<Error>)
 public fun <Error, A> field(block: ValidationScope<Error>.() -> A): Validated<A> =
-    scope.accumulating { ValidationScope(this).block() }
+    scope.attempt { scope.block() }
 
 /**
  * A field declared with one of the path-aware helpers ([fieldAt], [eachFieldAt],
@@ -126,7 +164,7 @@ public fun <Input, Error, Value, Mapped> ValueFactory<Input, Error, Value>.field
     name: String? = null,
     onError: (Error) -> Mapped,
 ): PathField<Value> = PathField(name) { path ->
-    scope.accumulating { from(value) { FieldError(path, onError(it)) } }
+    scope.attempt { from(value) { FieldError(path, onError(it)) } }
 }
 
 /** Validates one [required] field at its path, mapping absence with [onMissing] and an invalid value with [onError]. */
@@ -150,12 +188,10 @@ public fun <Input, Error, Value, Mapped> ValueFactory<Input, Error, Value>.eachF
     name: String? = null,
     onError: (Error) -> Mapped,
 ): PathField<List<Value>> = PathField(name) { path ->
-    scope.accumulating {
-        withNel {
-            mapOrAccumulate(values.withIndex()) { (index, raw) ->
-                from(raw) { FieldError(path.index(index), onError(it)) }
-            }
-        }
+    scope.attempt {
+        values.mapIndexed { index, raw ->
+            scope.attempt { from(raw) { FieldError(path.index(index), onError(it)) } }
+        }.map { it.value }
     }
 }
 
@@ -169,9 +205,9 @@ public fun <Input, Error, Value, Mapped> ValueFactory<Input, NonEmptyList<Error>
     name: String? = null,
     onError: (Error) -> Mapped,
 ): PathField<Value> = PathField(name) { path ->
-    scope.accumulating {
-        withNel {
-            withError({ errors: NonEmptyList<Error> -> errors.map { FieldError(path, onError(it)) } }) { from(value) }
+    scope.attempt {
+        scope.batch.withError({ errors: NonEmptyList<Error> -> errors.map { FieldError(path, onError(it)) } }) {
+            from(value)
         }
     }
 }
@@ -187,24 +223,23 @@ public fun <Input, Error, Value, Mapped> ValueFactory<Input, NonEmptyList<FieldE
     name: String? = null,
     onError: (Error) -> Mapped,
 ): PathField<Value> = PathField(name) { path ->
-    scope.accumulating {
-        withNel {
-            withError({ errors: NonEmptyList<FieldError<Error>> ->
-                errors.map { it.under(path).map(onError) }
-            }) { from(value) }
-        }
+    scope.attempt {
+        scope.batch.withError({ errors: NonEmptyList<FieldError<Error>> ->
+            errors.map { it.under(path).map(onError) }
+        }) { from(value) }
     }
 }
 
 /**
  * A field computed by [block], with its failure recorded at the field's path. Use it for
- * steps that depend on earlier fields or check several at once; report a failure that
+ * steps that depend on other fields or check several at once; it is skipped without an
+ * error of its own when a field it reads has failed. Report a failure that
  * belongs to no single field with `raise(FieldError(FieldPath.ROOT, error))` in [field].
  */
 context(scope: ValidationScope<FieldError<Mapped>>)
 public fun <Mapped, A> fieldAt(name: String? = null, block: Raise<Mapped>.() -> A): PathField<A> =
     PathField(name) { path ->
-        scope.accumulating { withError({ error: Mapped -> FieldError(path, error) }) { block() } }
+        scope.attempt { scope.withError({ error: Mapped -> FieldError(path, error) }) { block() } }
     }
 
 // Boundary mode: in a composite whose error is FieldError<ValidationError>, a library

@@ -12,6 +12,7 @@ import io.liquidsoftware.impossible.numeric.PositiveInt
 import io.liquidsoftware.impossible.text.NonBlankString
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 
 class ValidationTest {
@@ -105,6 +106,103 @@ class ValidationTest {
             }
         }
         assertEquals(Either.Left(nonEmptyListOf("first", "second")), result)
+    }
+
+    @Test
+    fun `a dependent field is skipped when its input failed and later fields still run`() {
+        val result: Either<NonEmptyList<String>, Int> = either {
+            validate {
+                val first by PositiveInt.field(0) { "first" }
+                val second by PositiveInt.field(1) { "second" }
+                val total by field { first.value + second.value }
+                val doubled by field { total * 2 }
+                val last by PositiveInt.field(-1) { "last" }
+                doubled + last.value
+            }
+        }
+        assertEquals(Either.Left(nonEmptyListOf("first", "last")), result)
+    }
+
+    @Test
+    fun `a dependent block may declare fields of its own`() {
+        val result: Either<NonEmptyList<String>, Int> = either {
+            validate {
+                val sum by field {
+                    val left by PositiveInt.field(0) { "left" }
+                    val right by PositiveInt.field(0) { "right" }
+                    left.value + right.value
+                }
+                val last by PositiveInt.field(0) { "last" }
+                sum + last.value
+            }
+        }
+        assertEquals(Either.Left(nonEmptyListOf("left", "right", "last")), result)
+    }
+
+    @Test
+    fun `a failed field fails the composite even when nothing reads it`() {
+        val result: Either<NonEmptyList<String>, Int> = either {
+            validate {
+                val _ = PositiveInt.field(0) { "unread" }
+                1
+            }
+        }
+        assertEquals(Either.Left(nonEmptyListOf("unread")), result)
+    }
+
+    @Test
+    fun `an error raised in the block itself joins the errors recorded before it`() {
+        val result: Either<NonEmptyList<String>, Int> = either {
+            validate {
+                val first by PositiveInt.field(0) { "first" }
+                raise("second")
+                first.value
+            }
+        }
+        assertEquals(Either.Left(nonEmptyListOf("first", "second")), result)
+    }
+
+    @Test
+    fun `a nested validate reports to its own caller and may read outer fields`() {
+        val result: Either<NonEmptyList<String>, Int> = either {
+            validate {
+                val outer by PositiveInt.field(0) { "outer" }
+                val nested by field {
+                    either {
+                        validate<String, Int> {
+                            val inner by PositiveInt.field(0) { "inner" }
+                            inner.value
+                        }
+                    }.fold({ it.size }, { it })
+                }
+                val dependent by field { either { validate<String, Int> { outer.value } }.fold({ -1 }, { it }) }
+                val last by PositiveInt.field(0) { "last" }
+                nested + dependent + last.value
+            }
+        }
+        assertEquals(Either.Left(nonEmptyListOf("outer", "last")), result)
+    }
+
+    @Test
+    fun `reading a failed field after its block ended is a programmer error`() {
+        lateinit var leaked: Validated<PositiveInt>
+        val result = either<NonEmptyList<String>, Int> {
+            validate {
+                leaked = PositiveInt.field(0) { "bad" }
+                1
+            }
+        }
+        assertEquals(Either.Left(nonEmptyListOf("bad")), result)
+        assertFailsWith<IllegalStateException> { leaked.value }
+    }
+
+    @Test
+    fun `an unexpected exception propagates unchanged`() {
+        assertFailsWith<UnsupportedOperationException> {
+            either<NonEmptyList<String>, Int> {
+                validate { field<String, Int> { throw UnsupportedOperationException() }.value }
+            }
+        }
     }
 
     @Test

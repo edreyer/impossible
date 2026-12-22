@@ -66,11 +66,9 @@ their domain names, policies, authorization decisions, and workflows.
   the constructing type's own precise error model.
 - Build accumulating composites with `validate { }` and named `by` fields
   (`field`, `flatField`, `eachField`, and `field { }` for dependent steps)
-  rather than `zipOrAccumulate` or direct use of Arrow's `accumulate`. Read
-  field values only in the final construction or inside a dependent
-  `field { }` block. Keep Arrow's experimental accumulate opt-in confined to
-  `Validation.kt`, and keep Arrow's experimental types out of public signatures
-  (`ValidationScope` and `Validated` wrap them).
+  rather than `zipOrAccumulate` or Arrow's `accumulate`. Read field values only in
+  the final construction or inside a dependent `field { }` block, which is skipped
+  when a field it reads has failed. Do not use Arrow's experimental APIs.
 - Composites that boundaries report field by field use the path-aware helpers
   (`fieldAt`, `eachFieldAt`, `flatFieldAt`, `nestedFieldAt`) and raise
   `NonEmptyList<FieldError<Error>>`. Paths come from property names; pass `name`

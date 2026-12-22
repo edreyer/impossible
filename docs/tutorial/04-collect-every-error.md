@@ -62,10 +62,10 @@ Listing.from(ListingInput(title = "", isbn = "123", shelf = "Sci Fi", copies = 0
 ## Read fields at the end
 
 A declared field's value is only available once its validation succeeded. Reading a
-failed field raises everything collected so far and ends the block, so the fields
-declared after it would never run. So read fields only in the final construction.
-Step 5 shows `field { }`, a block that declares fields of its own and may read them,
-because a failure there stops only that block.
+failed field ends the block that reads it. In the `validate` block itself that would
+skip the fields declared after it, so read fields only in the final construction.
+Step 5 shows `field { }`, a block that may read other fields, because a failure there
+stops only that block.
 
 ## The batch is still one value
 
@@ -83,11 +83,8 @@ fun publish(input: ListingInput): Listing = Listing.from(input, onError = Catalo
 
 ## About the DSL
 
-`validate` is built on Arrow's `accumulate` API, which Arrow marks experimental. The
-library keeps that API inside: the block runs in the library's own `ValidationScope`,
-which is a `Raise` of your error, and each field is a `Validated` value, so your code
-needs no `@OptIn` and an Arrow upgrade cannot change it. There's no limit on the
-number of fields.
+The block runs in the library's `ValidationScope`, which is a `Raise` of your error, and
+each field is a `Validated` value. There's no limit on the number of fields.
 
 ## What you have now
 

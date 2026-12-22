@@ -97,7 +97,6 @@ class Order private constructor(
             val shipTo by Address.nestedFieldAt(value.shipTo, name = "ship_to") { Error.InvalidAddress(it) }
             val isbns by Isbn.eachFieldAt(value.isbns) { Error.InvalidIsbn(it) }
             val amount by Money.parser.flatFieldAt(value.total, name = "total") { Error.InvalidTotal(it) }
-            // Dependent fields come last: reading a failed field ends validation here.
             val books by fieldAt(name = "isbns") { NonEmptyList.factory<Isbn>().from(isbns) { Error.NoBooks(it) } }
             val total by fieldAt { PositiveMoney.from(amount) { Error.TotalNotPositive(it) } }
             Order(customer, email, shipTo, books, total)
@@ -115,12 +114,9 @@ The interesting lines:
   block (named `isbns` too) reports an empty list at `isbns` itself.
 - `flatFieldAt` reports both of `Money.parser`'s possible errors at `total`, and the
   dependent block reports a zero total at `total` as well.
-- The dependent blocks read fields declared *outside* them, and reading a field that
-  failed ends the whole `validate` right there, with the errors collected so far. So
-  they come after every independent field: if an ISBN is invalid, the order still
-  reports every other independent field's problems, and only skips the checks that
-  need valid ISBNs. (Fields declared *inside* a `field { }` block, as in steps 5 to 8,
-  stop only that block.)
+- The dependent blocks read fields declared outside them. If an ISBN is invalid, the
+  `books` block is skipped, because its input is already reported. Every other field
+  still runs, wherever it is declared.
 
 Every field wrong at once:
 

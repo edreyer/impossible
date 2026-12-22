@@ -16,8 +16,15 @@ version may change the public API.
 - The `linuxX64` target is no longer published. Projects that build a Linux native binary
   against impossible stay on 0.4.0 or open an issue.
 
+### Fixed
+
+- `validate` reports every failure whatever the order of its fields. A dependent
+  `field { }` or `fieldAt { }` that read a failed field used to end the whole block, so the
+  fields declared after it were never checked. Now only that dependent field is skipped.
+
 ### Changed
 
+- `validate` no longer uses Arrow's experimental accumulation API.
 - Only the root artifact of each module (and `impossible-jackson`) carries the Dokka HTML
   docs in its javadoc jar; each per-target javadoc jar holds a short README that points to
   them. Releases no longer include `.sha256` and `.sha512` checksum files; `.md5` and `.sha1`
