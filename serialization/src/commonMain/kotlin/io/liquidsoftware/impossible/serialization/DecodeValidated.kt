@@ -1,8 +1,10 @@
 package io.liquidsoftware.impossible.serialization
 
+import arrow.core.NonEmptyList
 import arrow.core.nonEmptyListOf
 import arrow.core.raise.Raise
 import io.liquidsoftware.impossible.DecodingError
+import io.liquidsoftware.impossible.DecodingError.InvalidValue.Companion.MAX_ERRORS
 import io.liquidsoftware.impossible.FieldError
 import io.liquidsoftware.impossible.FieldPath
 import io.liquidsoftware.impossible.Invalid
@@ -28,9 +30,9 @@ public inline fun <reified A> StringFormat.decodeValidated(input: String): A = d
  * with it as typed errors.
  *
  * With [Json], every field is checked: [DecodingError.InvalidValue] has each value that was
- * rejected, missing or of the wrong form, with its place in the document. Only text that is
- * not JSON is [DecodingError.Malformed]. Other formats stop at the first failure and do not
- * say where it is.
+ * rejected, missing or of the wrong form, with its place in the document, up to
+ * [DecodingError.InvalidValue.MAX_ERRORS]. Only text that is not JSON is
+ * [DecodingError.Malformed]. Other formats stop at the first failure and do not say where it is.
  *
  * Null is accepted only for nullable descriptors. A custom serializer should report bad input
  * with [SerializationException]. Any other exception is a programmer error and is not caught.
@@ -66,14 +68,17 @@ private fun StringFormat.failureOf(
             return DecodingError.Malformed(typeName)
         }
         val errors = errorsIn(document, deserializer)
-        if (errors != null) return DecodingError.InvalidValue(typeName, errors)
+        if (errors != null) return DecodingError.InvalidValue(typeName, errors.reported())
     }
     return when (failure) {
-        is InvalidValueException -> DecodingError.InvalidValue(typeName, failure.errors)
+        is InvalidValueException -> DecodingError.InvalidValue(typeName, failure.errors.reported())
         is SerializationException -> DecodingError.Malformed(typeName)
         else -> throw failure
     }
 }
+
+/** The failures that are reported: the first [MAX_ERRORS]. */
+private fun Invalid.reported(): Invalid = if (size <= MAX_ERRORS) this else NonEmptyList(head, tail.take(MAX_ERRORS - 1))
 
 internal fun invalidRoot(error: ValidationError): Invalid = nonEmptyListOf(FieldError(FieldPath.ROOT, error))
 

@@ -1,7 +1,9 @@
 package io.liquidsoftware.impossible.jackson
 
+import arrow.core.NonEmptyList
 import arrow.core.nonEmptyListOf
 import com.fasterxml.jackson.annotation.JsonTypeInfo
+import io.liquidsoftware.impossible.DecodingError.InvalidValue.Companion.MAX_ERRORS
 import io.liquidsoftware.impossible.FieldError
 import io.liquidsoftware.impossible.FieldPath
 import io.liquidsoftware.impossible.Invalid
@@ -10,7 +12,7 @@ import io.liquidsoftware.impossible.RequiredError
 import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.WireError
 import tools.jackson.core.JacksonException
-import tools.jackson.databind.DatabindException
+import tools.jackson.core.exc.InputCoercionException
 import tools.jackson.databind.DeserializationConfig
 import tools.jackson.databind.JavaType
 import tools.jackson.databind.exc.InvalidFormatException
@@ -27,6 +29,9 @@ internal fun invalidRoot(error: ValidationError): Invalid = nonEmptyListOf(Field
 
 internal fun Invalid.under(path: FieldPath): Invalid = map { it.under(path) }
 
+/** The failures that are reported: the first [MAX_ERRORS]. */
+internal fun Invalid.reported(): Invalid = if (size <= MAX_ERRORS) this else NonEmptyList(head, tail.take(MAX_ERRORS - 1))
+
 /** Where Jackson was when it failed. */
 internal fun JacksonException.location(): FieldPath = path.fold(FieldPath.ROOT) { location, step ->
     val name = step.propertyName
@@ -38,7 +43,7 @@ internal fun JacksonException.location(): FieldPath = path.fold(FieldPath.ROOT) 
 }
 
 /** What this failure says about the input, or null if it is about something else. */
-internal fun DatabindException.inputErrors(config: DeserializationConfig): Invalid? = when (this) {
+internal fun JacksonException.inputErrors(config: DeserializationConfig): Invalid? = when (this) {
     is InvalidValueException -> errors
     is WireMismatch -> found.under(location())
     is PropertyBindingException -> invalidRoot(WireError.UnknownField).under(location())
@@ -46,6 +51,8 @@ internal fun DatabindException.inputErrors(config: DeserializationConfig): Inval
     is InvalidTypeIdException -> subclassErrors(config).under(location())
     is InvalidFormatException -> invalidRoot(formatError(config)).under(location())
     is MismatchedInputException -> invalidRoot(WireError.WrongForm).under(location())
+    // A number outside the range of its type. Jackson has already read the text without a problem.
+    is InputCoercionException -> invalidRoot(WireError.WrongForm).under(location())
     else -> null
 }
 

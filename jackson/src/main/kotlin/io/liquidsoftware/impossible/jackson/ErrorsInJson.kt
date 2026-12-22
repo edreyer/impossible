@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonIncludeProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.annotation.JsonUnwrapped
 import com.fasterxml.jackson.annotation.OptBoolean
+import io.liquidsoftware.impossible.DecodingError.InvalidValue.Companion.MAX_ERRORS
 import io.liquidsoftware.impossible.FieldError
 import io.liquidsoftware.impossible.FieldPath
 import io.liquidsoftware.impossible.Invalid
@@ -14,6 +15,7 @@ import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.WireError
 import tools.jackson.core.JsonParser
 import tools.jackson.core.JsonToken
+import tools.jackson.core.exc.InputCoercionException
 import tools.jackson.databind.BeanDescription
 import tools.jackson.databind.BeanProperty
 import tools.jackson.databind.DatabindException
@@ -24,6 +26,7 @@ import tools.jackson.databind.JavaType
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.MapperFeature
 import tools.jackson.databind.ValueDeserializer
+import tools.jackson.databind.deser.NullValueProvider
 import tools.jackson.databind.deser.SettableBeanProperty
 import tools.jackson.databind.deser.ValueDeserializerModifier
 import tools.jackson.databind.deser.bean.BeanDeserializerBase
@@ -48,6 +51,9 @@ import java.util.WeakHashMap
 // time: the real deserializer reads an object that has only one of its fields, or a list with
 // only one of its elements. So every setting, annotation and module of the mapper applies.
 // The whole value is read only when no part of it failed.
+//
+// A document may be made to cost as much as it can. So each object, list and map stops at the
+// number of failures that are reported, and values nested deeper than MAX_DEPTH are read whole.
 
 /** Every failure of [document] as a [type], or null if this reading finds none. */
 internal fun JsonMapper.errorsIn(document: JsonNode, type: JavaType): Invalid? = try {
@@ -55,7 +61,12 @@ internal fun JsonMapper.errorsIn(document: JsonNode, type: JavaType): Invalid? =
     null
 } catch (failure: DatabindException) {
     failure.inputErrors(deserializationConfig())
+} catch (failure: InputCoercionException) {
+    failure.inputErrors(deserializationConfig())
 }
+
+/** Objects, lists and maps inside each other that are checked one by one. Each takes a few kilobytes of the stack. */
+private const val MAX_DEPTH = 64
 
 private val checkingMappers = Collections.synchronizedMap(WeakHashMap<JsonMapper, JsonMapper>())
 
@@ -115,20 +126,21 @@ private object CheckParts : ValueDeserializerModifier() {
 /** Reads with [delegate], after it has checked each part of the value on its own. */
 private abstract class Checked(private val delegate: ValueDeserializer<*>) : DelegatingDeserializer(delegate) {
     /** The failures of the parts of [value], or null if it has no parts that can be read on their own. */
-    protected abstract fun partErrors(value: JsonNode, ctxt: DeserializationContext): List<FieldError<ValidationError>>?
+    protected abstract fun partErrors(value: JsonNode, ctxt: DeserializationContext): Sequence<FieldError<ValidationError>>?
 
     override fun deserialize(p: JsonParser, ctxt: DeserializationContext): Any? {
         val outer = ctxt.getAttribute(Parts) as Parts?
+        if (outer != null && outer.depth >= MAX_DEPTH) return super.deserialize(p, ctxt)
         if (outer != null && outer.areGood) {
             val value = outer.next(this) ?: return super.deserialize(p, ctxt)
             p.skipValue()
             return value
         }
         val value: JsonNode = (p as? NodeParser)?.takeValue() ?: ctxt.readTree(p)
-        val parts = Parts()
+        val parts = Parts(depth = (outer?.depth ?: 0) + 1)
         ctxt.setAttribute(Parts, parts)
         try {
-            val errors = partErrors(value, ctxt)
+            val errors = partErrors(value, ctxt)?.take(MAX_ERRORS)?.toList()
             errors?.toNonEmptyListOrNull()?.let { throw InvalidValueException(p, delegate.handledType().name, it) }
             parts.areGood = errors != null
             return read(value, ctxt).also { outer?.add(this, it) }
@@ -148,6 +160,8 @@ private abstract class Checked(private val delegate: ValueDeserializer<*>) : Del
             val _ = read(holder, ctxt)
             emptyList()
         } catch (failure: DatabindException) {
+            failure.inputErrors(ctxt.config).orEmpty()
+        } catch (failure: InputCoercionException) {
             failure.inputErrors(ctxt.config).orEmpty()
         }
 }
@@ -172,7 +186,7 @@ private class NodeParser(root: JsonNode, ctxt: DeserializationContext) : TreeTra
  * them, and then again as parts of the whole. The second time, each of them is taken from here:
  * otherwise a value would be read as often as there are values around it.
  */
-private class Parts {
+private class Parts(val depth: Int) {
     private val read = ArrayDeque<Pair<Checked, Any?>>()
 
     /** Whether every part has been checked, so that the whole is being read. */
@@ -231,26 +245,39 @@ private class CheckedObject(
         }
     }
 
-    override fun partErrors(value: JsonNode, ctxt: DeserializationContext): List<FieldError<ValidationError>>? {
+    override fun partErrors(value: JsonNode, ctxt: DeserializationContext): Sequence<FieldError<ValidationError>>? {
         val fields = bean.properties().asSequence().toList()
         if (value !is ObjectNode || !isReadByField(fields, ctxt)) return null
         val required = bean.creatorProperties().asSequence().filter { it.isRequiredInput(ctxt) }.associateBy { it.name }
-        val places = value.propertyNames().associateWith { key -> fields.indexOfFirst { it.isWrittenAs(key, ctxt) } }
-        val rejected = value.properties().flatMap { (key, part) ->
-            val name = fields.getOrNull(places.getValue(key))?.name
-            val error = when {
-                name == null && !bean.hasAnySetter() && declared.rejects(key) -> WireError.UnknownField
-                name != null && part.isNull && required[name]?.acceptsNull(ctxt) == false -> RequiredError.Missing
-                else -> null
+        val written = value.properties().groupBy { (key, _) -> fields.indexOfFirst { it.isWrittenAs(key, ctxt) } }
+        val declaredErrors = fields.withIndex().asSequence().flatMap { (index, field) ->
+            val parts = written[index]
+            when {
+                parts != null -> parts.flatMap { (key, part) -> errorsOf(key, part, field, required[field.name], ctxt) }
+                field.name in required && !field.hasValueWhenAbsent(ctxt) -> listOf(missing(field.name))
+                else -> emptyList()
             }
-            val errors = if (error == null) errorsOf(key, part, name ?: key, ctxt) else listOf(FieldError(FieldPath.of(key), error))
-            errors.map { places.getValue(key) to it }
         }
-        val absent = fields.withIndex().filter { (index, field) -> index !in places.values && field.name in required }
-            .map { (index, field) -> index to FieldError(FieldPath.of(field.name), RequiredError.Missing) }
-        // Unknown fields come last.
-        return (rejected + absent).sortedBy { (place, _) -> if (place < 0) fields.size else place }.map { it.second }
+        val otherErrors = written[-1].orEmpty().asSequence().flatMap { (key, part) ->
+            if (!bean.hasAnySetter() && declared.rejects(key)) {
+                listOf(FieldError(FieldPath.of(key), WireError.UnknownField))
+            } else {
+                errorsOf(key, part, key, ctxt)
+            }
+        }
+        return declaredErrors + otherErrors
     }
+
+    private fun errorsOf(
+        key: String,
+        part: JsonNode,
+        field: SettableBeanProperty,
+        required: SettableBeanProperty?,
+        ctxt: DeserializationContext,
+    ): List<FieldError<ValidationError>> =
+        if (part.isNull && required?.acceptsNull(ctxt) == false) listOf(missing(key)) else errorsOf(key, part, field.name, ctxt)
+
+    private fun missing(key: String): FieldError<ValidationError> = FieldError(FieldPath.of(key), RequiredError.Missing)
 
     /**
      * Whether each field can be read without the others. That is not so for a type that is
@@ -291,16 +318,29 @@ private class CheckedObject(
     private fun SettableBeanProperty.acceptsNull(ctxt: DeserializationContext): Boolean {
         val annotation = getAnnotation(JsonProperty::class.java)
         val isAskedFor = annotation != null && (annotation.required || annotation.isRequired == OptBoolean.TRUE)
-        return (isAskedFor || !isRequired) && !ctxt.isEnabled(DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES)
+        val mayBeNull = (isAskedFor || !isRequired) && !ctxt.isEnabled(DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES)
+        return mayBeNull || hasValue { getNullValue(ctxt) }
+    }
+
+    /** Some types have a value for a field that is not there, such as an empty `Optional`. */
+    private fun SettableBeanProperty.hasValueWhenAbsent(ctxt: DeserializationContext): Boolean = hasValue {
+        getAbsentValue(ctxt)
+    }
+
+    private fun SettableBeanProperty.hasValue(find: NullValueProvider.() -> Any?): Boolean = try {
+        nullValueProvider?.find() != null
+    } catch (_: DatabindException) {
+        // The provider is set to reject null.
+        false
     }
 }
 
 private class CheckedList(delegate: ValueDeserializer<*>) : Checked(delegate) {
     override fun newDelegatingInstance(newDelegatee: ValueDeserializer<*>): ValueDeserializer<*> = CheckedList(newDelegatee)
 
-    override fun partErrors(value: JsonNode, ctxt: DeserializationContext): List<FieldError<ValidationError>>? {
+    override fun partErrors(value: JsonNode, ctxt: DeserializationContext): Sequence<FieldError<ValidationError>>? {
         if (value !is ArrayNode) return null
-        return value.values().withIndex().flatMap { (index, part) ->
+        return value.values().asSequence().withIndex().flatMap { (index, part) ->
             val holder = ctxt.nodeFactory.arrayNode(1).apply { val _ = add(part) }
             errorsOf(holder, ctxt).map { FieldError(it.path.movedTo(FieldPath.ROOT.index(index)), it.error) }
         }
@@ -310,9 +350,9 @@ private class CheckedList(delegate: ValueDeserializer<*>) : Checked(delegate) {
 private class CheckedMap(delegate: ValueDeserializer<*>) : Checked(delegate) {
     override fun newDelegatingInstance(newDelegatee: ValueDeserializer<*>): ValueDeserializer<*> = CheckedMap(newDelegatee)
 
-    override fun partErrors(value: JsonNode, ctxt: DeserializationContext): List<FieldError<ValidationError>>? {
+    override fun partErrors(value: JsonNode, ctxt: DeserializationContext): Sequence<FieldError<ValidationError>>? {
         if (value !is ObjectNode) return null
-        return value.properties().flatMap { (key, part) ->
+        return value.properties().asSequence().flatMap { (key, part) ->
             val holder = ctxt.nodeFactory.objectNode().apply { val _ = set(key, part) }
             errorsOf(holder, ctxt).map { FieldError(it.path.movedTo(FieldPath.of(key)), it.error) }
         }

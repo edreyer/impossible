@@ -60,7 +60,8 @@ version may change the public API.
   text with typed errors, so `Parse.int.andThen(PositiveInt)` checks a query parameter.
 - `decodeValidated` reports everything that is wrong with a JSON document: each rejected,
   missing, unknown or wrongly typed field, with its JSON Pointer, through nested objects,
-  lists, maps and sealed types. Unknown enum and subclass names list the accepted ones.
+  lists, maps and sealed types, up to 100 (`DecodingError.InvalidValue.MAX_ERRORS`).
+  Unknown enum and subclass names list the accepted ones.
   kotlinx.serialization and Jackson report the same failures, and
   `decodeValidated<Signup>(body)` finds the serializer or Java type itself.
 - `asSerializer` and `asJacksonDeserializer` for a `Composite`, which read its input class
@@ -69,6 +70,8 @@ version may change the public API.
   and `ImpossibleModule` for Jackson.
 - `WireError` (`wire.wrong_form` and `wire.unknown_field`), for a field that never reached
   its factory.
+- `ImpossibleModule` reads and writes every type with a text or integer form as the key of a
+  map, such as `Map<CountryCode, Int>`.
 - `ErrorMessage` implements `ValidationError`, so a code and a sentence are enough for an
   error of your own.
 - `NonNegativeInt` and `NonNegativeLong`, for counts where zero is valid, with JSON support
@@ -84,6 +87,11 @@ version may change the public API.
   exhaust memory when the value is printed.
 - Long numbers no longer take seconds. Comparing or printing 8,000 digits took up to 15
   seconds, and so did a short list of amounts such as `1E+999`.
+- Jackson no longer skips validation of value classes such as `Email` and `PositiveInt` when
+  jackson-module-kotlin is registered after `ImpossibleModule`, or when they are the key of a
+  map. The Kotlin module called their constructors directly.
+- Jackson's `decodeValidated` reports a number outside the range of its type, such as
+  3000000000 for an `Int`, as `wire.wrong_form` at its field.
 - `decodeValidated` returns a typed error for a malformed `LocalDate`, `Instant`, `Duration`
   or `Uuid`. The standard serializers throw a plain `IllegalArgumentException`, which used
   to reach the caller.

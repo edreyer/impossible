@@ -45,14 +45,21 @@ import io.liquidsoftware.impossible.web.IpAddress
 import kotlinx.datetime.LocalDate
 import tools.jackson.core.JsonGenerator
 import tools.jackson.core.JsonParser
+import tools.jackson.databind.BeanDescription
 import tools.jackson.databind.BeanProperty
 import tools.jackson.databind.DatabindException
+import tools.jackson.databind.DeserializationConfig
 import tools.jackson.databind.DeserializationContext
 import tools.jackson.databind.JavaType
+import tools.jackson.databind.KeyDeserializer
+import tools.jackson.databind.SerializationConfig
 import tools.jackson.databind.SerializationContext
 import tools.jackson.databind.ValueDeserializer
 import tools.jackson.databind.ValueSerializer
+import tools.jackson.databind.deser.ValueDeserializerModifier
 import tools.jackson.databind.module.SimpleModule
+import tools.jackson.databind.ser.ValueSerializerModifier
+import tools.jackson.databind.ser.std.StdDelegatingSerializer
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -63,6 +70,7 @@ private const val PACKAGE = "io.liquidsoftware.impossible"
  * text types as strings, integers as numbers, decimals as decimal strings such as `"12.30"`,
  * money as `{"amount": "12.30", "currency": "EUR"}`, ranges and windows as objects with
  * ISO 8601 text, a `GeoPoint` as `{"latitude": .., "longitude": ..}`, and lists as arrays.
+ * A type written as text or as an integer can also be the key of a map.
  * Every value is read through its type's factory, so invalid JSON data never becomes a
  * value; a rejection throws [InvalidValueException].
  *
@@ -77,8 +85,17 @@ private const val PACKAGE = "io.liquidsoftware.impossible"
  * Register it once: `JsonMapper.builder().addModule(ImpossibleModule()).build()`. Kotlin value
  * classes held in Kotlin classes also need jackson-module-kotlin, which maps them to
  * these (de)serializers.
+ *
+ * Add a deserializer for each value class of your own to this module as well, with
+ * [asJacksonDeserializer]. Without one, jackson-module-kotlin calls the constructor and skips
+ * the checks of your factory. For types added here the order of the two modules does not matter.
  */
 public class ImpossibleModule : SimpleModule("impossible") {
+    private val deserializers = mutableMapOf<Class<*>, ValueDeserializer<*>>()
+    private val serializers = mutableMapOf<Class<*>, ValueSerializer<*>>()
+    private val keyDeserializers = mutableMapOf<Class<*>, KeyDeserializer>()
+    private val keySerializers = mutableMapOf<Class<*>, ValueSerializer<*>>()
+
     init {
         text()
         numbers()
@@ -87,6 +104,28 @@ public class ImpossibleModule : SimpleModule("impossible") {
         webAndGeo()
         collections()
         problemDetails()
+        setDeserializerModifier(OwnDeserializers(deserializers, keyDeserializers))
+        setSerializerModifier(OwnSerializers(serializers, keySerializers))
+    }
+
+    override fun <T> addDeserializer(type: Class<T>, deser: ValueDeserializer<out T>): SimpleModule {
+        deserializers[type] = deser
+        return super.addDeserializer(type, deser)
+    }
+
+    override fun <T> addSerializer(type: Class<out T>, ser: ValueSerializer<T>): SimpleModule {
+        serializers[type] = ser
+        return super.addSerializer(type, ser)
+    }
+
+    override fun addKeyDeserializer(type: Class<*>, deser: KeyDeserializer): SimpleModule {
+        keyDeserializers[type] = deser
+        return super.addKeyDeserializer(type, deser)
+    }
+
+    override fun <T> addKeySerializer(type: Class<out T>, ser: ValueSerializer<T>): SimpleModule {
+        keySerializers[type] = ser
+        return super.addKeySerializer(type, ser)
     }
 
     private fun <A : Any> add(type: Class<A>, deserializer: ValueDeserializer<out A>?, serializer: ValueSerializer<A>) {
@@ -94,12 +133,34 @@ public class ImpossibleModule : SimpleModule("impossible") {
         addSerializer(type, serializer)
     }
 
+    /** A type written as a single text, so it can be the key of a map as well. */
+    private fun <A : Any> scalar(type: Class<A>, deserializer: ValueDeserializer<A>, render: (A) -> String) {
+        add(type, deserializer, writeString(render))
+        key(type, ValidatingKeyDeserializer(type.name, deserializer, isInteger = false), render)
+    }
+
+    /** A type written as a number, which is text when it is the key of a map. */
+    private fun <A : Any> integer(type: Class<A>, deserializer: ValueDeserializer<A>, serializer: ValueSerializer<A>) {
+        add(type, deserializer, serializer)
+        key(type, ValidatingKeyDeserializer(type.name, deserializer, isInteger = true)) { it.toString() }
+    }
+
+    private fun <A : Any> key(type: Class<A>, deserializer: KeyDeserializer, render: (A) -> String) {
+        val serializer = object : ValueSerializer<A>() {
+            override fun serialize(value: A, gen: JsonGenerator, serializers: SerializationContext) {
+                gen.writeName(render(value))
+            }
+        }
+        addKeyDeserializer(type, deserializer)
+        addKeySerializer(type, serializer)
+    }
+
     private fun <A : Any, Error : ValidationError> string(
         type: Class<A>,
         name: String,
         factory: ValueFactory<String, Error, A>,
         render: (A) -> String,
-    ) = add(type, validating(name, factory, readString), writeString(render))
+    ) = scalar(type, validating(name, factory, readString), render)
 
     private fun text() {
         string(NonBlankString::class.java, "$PACKAGE.text.NonBlankString", NonBlankString, {
@@ -132,23 +193,23 @@ public class ImpossibleModule : SimpleModule("impossible") {
     }
 
     private fun numbers() {
-        add(Decimal::class.java, decimalDeserializer, writeString { it.toString() })
-        add(
+        scalar(Decimal::class.java, decimalDeserializer) { it.toString() }
+        integer(
             PositiveInt::class.java,
             validating("$PACKAGE.numeric.PositiveInt", PositiveInt, readInt),
             writeInt { it.value },
         )
-        add(
+        integer(
             NonNegativeInt::class.java,
             validating("$PACKAGE.numeric.NonNegativeInt", NonNegativeInt, readInt),
             writeInt { it.value },
         )
-        add(
+        integer(
             PositiveLong::class.java,
             validating("$PACKAGE.numeric.PositiveLong", PositiveLong, readLong),
             writeLong { it.value },
         )
-        add(
+        integer(
             NonNegativeLong::class.java,
             validating("$PACKAGE.numeric.NonNegativeLong", NonNegativeLong, readLong),
             writeLong { it.value },
@@ -176,13 +237,7 @@ public class ImpossibleModule : SimpleModule("impossible") {
         name: String,
         factory: ValueFactory<Decimal, Error, A>,
         render: (A) -> Decimal,
-    ) = add(
-        type,
-        validating(name, factory, readDecimal),
-        writeString {
-            render(it).toString()
-        },
-    )
+    ) = scalar(type, validating(name, factory, readDecimal)) { render(it).toString() }
 
     private fun money() {
         string(Currency::class.java, "$PACKAGE.money.Currency", Currency, { it.code })
@@ -241,15 +296,14 @@ public class ImpossibleModule : SimpleModule("impossible") {
                 gen.writeStringProperty("endExclusive", window.endExclusive.toString())
             },
         )
-        add(
+        scalar(
             PositiveDuration::class.java,
             validating(
                 "$PACKAGE.time.PositiveDuration",
                 PositiveDuration,
                 readParsed("duration", Duration::parseIsoString),
             ),
-            writeString { it.value.toIsoString() },
-        )
+        ) { it.value.toIsoString() }
         string(TimeZoneId::class.java, "$PACKAGE.time.TimeZoneId", TimeZoneId, { it.value })
     }
 
@@ -326,6 +380,45 @@ public class ImpossibleModule : SimpleModule("impossible") {
         )
     }
 }
+
+// jackson-module-kotlin reads a value class through its constructor, which skips the factory
+// and so every check. Of two modules the one registered last wins, and the order is often not
+// ours to choose. So these take back the types that ImpossibleModule has something for.
+
+private class OwnDeserializers(
+    private val values: Map<Class<*>, ValueDeserializer<*>>,
+    private val keys: Map<Class<*>, KeyDeserializer>,
+) : ValueDeserializerModifier() {
+    override fun modifyDeserializer(
+        config: DeserializationConfig,
+        beanDescRef: BeanDescription.Supplier,
+        deserializer: ValueDeserializer<*>,
+    ): ValueDeserializer<*> = values[beanDescRef.beanClass].takeIf { deserializer.isFromKotlinModule() } ?: deserializer
+
+    override fun modifyKeyDeserializer(config: DeserializationConfig, type: JavaType, deserializer: KeyDeserializer): KeyDeserializer =
+        keys[type.rawClass].takeIf { deserializer.isFromKotlinModule() } ?: deserializer
+}
+
+private class OwnSerializers(
+    private val values: Map<Class<*>, ValueSerializer<*>>,
+    private val keys: Map<Class<*>, ValueSerializer<*>>,
+) : ValueSerializerModifier() {
+    override fun modifySerializer(
+        config: SerializationConfig,
+        beanDescRef: BeanDescription.Supplier,
+        serializer: ValueSerializer<*>,
+    ): ValueSerializer<*> = values[beanDescRef.beanClass].takeIf { serializer.isFromKotlinModule() } ?: serializer
+
+    override fun modifyKeySerializer(
+        config: SerializationConfig,
+        valueType: JavaType,
+        beanDescRef: BeanDescription.Supplier,
+        serializer: ValueSerializer<*>,
+    ): ValueSerializer<*> = keys[valueType.rawClass].takeIf { serializer.isFromKotlinModule() } ?: serializer
+}
+
+/** The Kotlin module writes some value classes with a delegating serializer of Jackson's own. */
+private fun Any.isFromKotlinModule() = this is StdDelegatingSerializer || javaClass.name.startsWith("tools.jackson.module.kotlin.")
 
 /**
  * Reads a [BoundedInt] within [bounds]. The bounds are configuration, not data, so declare

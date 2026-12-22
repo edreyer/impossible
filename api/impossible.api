@@ -44,6 +44,8 @@ public abstract interface class io/liquidsoftware/impossible/DecodingError {
 }
 
 public final class io/liquidsoftware/impossible/DecodingError$InvalidValue : io/liquidsoftware/impossible/DecodingError {
+	public static final field Companion Lio/liquidsoftware/impossible/DecodingError$InvalidValue$Companion;
+	public static final field MAX_ERRORS I
 	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2-1X0FA-Y ()Ljava/util/List;
@@ -55,6 +57,9 @@ public final class io/liquidsoftware/impossible/DecodingError$InvalidValue : io/
 	public fun getTypeName ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/impossible/DecodingError$InvalidValue$Companion {
 }
 
 public final class io/liquidsoftware/impossible/DecodingError$Malformed : io/liquidsoftware/impossible/DecodingError {
@@ -1265,6 +1270,7 @@ public final class io/liquidsoftware/impossible/numeric/BoundedInt$Error$OutOfRa
 
 public final class io/liquidsoftware/impossible/numeric/Decimal : java/lang/Comparable {
 	public static final field Companion Lio/liquidsoftware/impossible/numeric/Decimal$Companion;
+	public static final field MAX_DIGITS I
 	public static final field MAX_SCALE I
 	public final fun abs ()Lio/liquidsoftware/impossible/numeric/Decimal;
 	public fun compareTo (Lio/liquidsoftware/impossible/numeric/Decimal;)I

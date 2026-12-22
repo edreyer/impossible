@@ -2,7 +2,6 @@
 
 package io.liquidsoftware.impossible.serialization
 
-import arrow.core.NonEmptyList
 import arrow.core.toNonEmptyListOrNull
 import io.liquidsoftware.impossible.DecodingError
 import io.liquidsoftware.impossible.DecodingError.InvalidValue.Companion.MAX_ERRORS
@@ -60,7 +59,7 @@ internal fun Json.errorsIn(document: JsonElement, deserializer: DeserializationS
     val _ = json.decodeFromJsonElement(Checking(deserializer), document)
     null
 } catch (invalid: InvalidValueException) {
-    invalid.errors.atMost(MAX_ERRORS)
+    invalid.errors
 }
 
 /** Objects, lists and maps inside each other that are checked one by one. Each takes a few kilobytes of the stack. */
@@ -364,5 +363,3 @@ private fun SerialDescriptor.wrongForm(element: JsonElement): Invalid = invalidR
 )
 
 private fun Invalid.under(path: FieldPath): Invalid = map { it.under(path) }
-
-private fun Invalid.atMost(count: Int): Invalid = if (size <= count) this else NonEmptyList(head, tail.take(count - 1))

@@ -150,6 +150,11 @@ sealed interface io.liquidsoftware.impossible/DecodingError { // io.liquidsoftwa
         final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible/DecodingError.InvalidValue.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible/DecodingError.InvalidValue.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // io.liquidsoftware.impossible/DecodingError.InvalidValue.toString|toString(){}[0]
+
+        final object Companion { // io.liquidsoftware.impossible/DecodingError.InvalidValue.Companion|null[0]
+            final const val MAX_ERRORS // io.liquidsoftware.impossible/DecodingError.InvalidValue.Companion.MAX_ERRORS|{}MAX_ERRORS[0]
+                final fun <get-MAX_ERRORS>(): kotlin/Int // io.liquidsoftware.impossible/DecodingError.InvalidValue.Companion.MAX_ERRORS.<get-MAX_ERRORS>|<get-MAX_ERRORS>(){}[0]
+        }
     }
 
     final class Malformed : io.liquidsoftware.impossible/DecodingError { // io.liquidsoftware.impossible/DecodingError.Malformed|null[0]
@@ -678,6 +683,8 @@ final class io.liquidsoftware.impossible.numeric/Decimal : kotlin/Comparable<io.
     }
 
     final object Companion : io.liquidsoftware.impossible/ValueFactory<kotlin/String, io.liquidsoftware.impossible.numeric/Decimal.Error, io.liquidsoftware.impossible.numeric/Decimal> { // io.liquidsoftware.impossible.numeric/Decimal.Companion|null[0]
+        final const val MAX_DIGITS // io.liquidsoftware.impossible.numeric/Decimal.Companion.MAX_DIGITS|{}MAX_DIGITS[0]
+            final fun <get-MAX_DIGITS>(): kotlin/Int // io.liquidsoftware.impossible.numeric/Decimal.Companion.MAX_DIGITS.<get-MAX_DIGITS>|<get-MAX_DIGITS>(){}[0]
         final const val MAX_SCALE // io.liquidsoftware.impossible.numeric/Decimal.Companion.MAX_SCALE|{}MAX_SCALE[0]
             final fun <get-MAX_SCALE>(): kotlin/Int // io.liquidsoftware.impossible.numeric/Decimal.Companion.MAX_SCALE.<get-MAX_SCALE>|<get-MAX_SCALE>(){}[0]
 
