@@ -73,14 +73,18 @@ import io.liquidsoftware.impossible.web.HttpUrl
 import io.liquidsoftware.impossible.web.IpAddress
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import tools.jackson.databind.JacksonModule
 import tools.jackson.databind.JavaType
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.module.SimpleModule
+import tools.jackson.module.kotlin.kotlinModule
 import java.math.BigDecimal
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -91,14 +95,21 @@ import kotlin.test.assertEquals
  */
 class CrossCheckTest {
     @Suppress("UNCHECKED_CAST")
-    private val mapper = JsonMapper.builder()
-        .addModule(ImpossibleModule())
+    private fun mapper(vararg modules: JacksonModule) = JsonMapper.builder()
+        .addModules(*modules)
         .addModule(
             SimpleModule()
                 .addDeserializer(BoundedInt::class.java, BoundedIntDeserializer(-3..7))
                 .addDeserializer(BoundedList::class.java as Class<BoundedList<Any?>>, BoundedListDeserializer(1..4)),
         )
         .build()
+
+    private val mapper = mapper(ImpossibleModule())
+    private val mappers = listOf(
+        mapper,
+        mapper(kotlinModule(), ImpossibleModule()),
+        mapper(ImpossibleModule(), kotlinModule()),
+    )
 
     private fun type(raw: Class<*>, vararg parameters: Class<*>): JavaType =
         if (parameters.isEmpty()) mapper.constructType(raw) else mapper.typeFactory.constructParametricType(raw, *parameters)
@@ -119,11 +130,25 @@ class CrossCheckTest {
     private suspend fun <A> agree(serializer: KSerializer<A>, arb: Arb<A>, type: JavaType, iterations: Int = 100) {
         checkAll(PropTestConfig(seed = 20_261_011L, iterations = iterations), arb) { value ->
             val kotlinx = Json.encodeToString(serializer, value)
-            val jackson = mapper.writeValueAsString(value)
-            assertEquals(normalized(Json.parseToJsonElement(kotlinx)), normalized(Json.parseToJsonElement(jackson)), jackson)
-            assertEquals(value, mapper.readValue<A>(kotlinx, type), kotlinx)
-            assertEquals(value, Json.decodeFromString(serializer, jackson), jackson)
+            val isKey = Json.parseToJsonElement(kotlinx) is JsonPrimitive && type.rawClass != BoundedInt::class.java
+            for (mapper in mappers) {
+                val jackson = mapper.writeValueAsString(value)
+                assertEquals(normalized(Json.parseToJsonElement(kotlinx)), normalized(Json.parseToJsonElement(jackson)), jackson)
+                assertEquals(value, mapper.readValue<A>(kotlinx, type), kotlinx)
+                assertEquals(value, Json.decodeFromString(serializer, jackson), jackson)
+                if (isKey) mapper.agreeAsKey(serializer, value, type)
+            }
         }
+    }
+
+    /** Every value that is written as a single text or number can be the key of a map. */
+    private fun <A> JsonMapper.agreeAsKey(serializer: KSerializer<A>, value: A, type: JavaType) {
+        val map = mapOf(value to 1)
+        val kotlinx = Json.encodeToString(MapSerializer(serializer, Int.serializer()), map)
+        assertEquals(kotlinx, writeValueAsString(map))
+        val mapType = typeFactory.constructMapType(Map::class.java, type, constructType(Int::class.java))
+        assertEquals(map, readValue<Map<A, Int>>(kotlinx, mapType), kotlinx)
+        assertEquals(map, Json.decodeFromString(MapSerializer(serializer, Int.serializer()), kotlinx), kotlinx)
     }
 
     @Test

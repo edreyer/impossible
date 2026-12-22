@@ -14,8 +14,9 @@ version may change the public API.
   artifact names. Replace `io.liquidsoftware.safedomain` with it across your imports, and
   `safeDomainSerializersModule` with `impossibleSerializersModule`. The JSON is unchanged.
 - `Decimal` accepts scales from -1,000 to 1,000 (`Decimal.MAX_SCALE`). Text beyond that
-  raises the new `Decimal.Error.OutOfRange` (`decimal.out_of_range`), `Decimal.of` requires
-  it, and `BigDecimal.toDecimal()` needs a `Raise<Decimal.Error>`.
+  raises the new `Decimal.Error.OutOfRange` (`decimal.out_of_range`), and so does a number
+  with more than 2,001 digits (`Decimal.MAX_DIGITS`). `Decimal.of` requires a scale in that
+  range, and `BigDecimal.toDecimal()` needs a `Raise<Decimal.Error>`.
 - Decimal `+` and `-`, sums of refined decimals and `Percentage.ratio` always succeed, so
   they no longer need `Raise<Decimal.ArithmeticError>`. `ExpansionLimitExceeded` and
   `MAX_EXPANSION_DIGITS` are gone; a result beyond the limit is `ScaleOverflow`. A
@@ -37,6 +38,11 @@ version may change the public API.
 - JSON with a value of the wrong form, such as a number for an email address, is now
   `InvalidValue` (422, `wire.wrong_form` at the field). It was `Malformed` (400,
   `decoding.malformed`), which now means only that the text is not JSON.
+- `fieldAt`, `eachFieldAt`, `flatFieldAt` and `nestedFieldAt` without `onError` are gone.
+  Build the type with `Composite` instead. The forms with `onError` stay.
+- `add`, `subtract`, `negate` and `multiply(quantity)` on money are gone. Use `+`, `-`,
+  unary `-` and `*`.
+- `NonBlankString.bounded` takes the length as an `Int`, not a `PositiveInt`.
 - The `linuxX64` target is no longer published. Projects that build a Linux native binary
   against impossible stay on 0.4.0 or open an issue.
 
@@ -54,7 +60,8 @@ version may change the public API.
   text with typed errors, so `Parse.int.andThen(PositiveInt)` checks a query parameter.
 - `decodeValidated` reports everything that is wrong with a JSON document: each rejected,
   missing, unknown or wrongly typed field, with its JSON Pointer, through nested objects,
-  lists, maps and sealed types. Unknown enum and subclass names list the accepted ones.
+  lists, maps and sealed types, up to 100 (`DecodingError.InvalidValue.MAX_ERRORS`).
+  Unknown enum and subclass names list the accepted ones.
   kotlinx.serialization and Jackson report the same failures, and
   `decodeValidated<Signup>(body)` finds the serializer or Java type itself.
 - `asSerializer` and `asJacksonDeserializer` for a `Composite`, which read its input class
@@ -63,6 +70,8 @@ version may change the public API.
   and `ImpossibleModule` for Jackson.
 - `WireError` (`wire.wrong_form` and `wire.unknown_field`), for a field that never reached
   its factory.
+- `ImpossibleModule` reads and writes every type with a text or integer form as the key of a
+  map, such as `Map<CountryCode, Int>`.
 - `ErrorMessage` implements `ValidationError`, so a code and a sentence are enough for an
   error of your own.
 - `NonNegativeInt` and `NonNegativeLong`, for counts where zero is valid, with JSON support
@@ -71,19 +80,18 @@ version may change the public API.
 - `PositiveMoney.parser`, `NonNegativeMoney.parser` and `NegativeMoney.parser` go straight
   from text to the refined type.
 - `Currency.USD`, `EUR`, `JPY`, `GBP`, `CNY`, `CHF`, `AUD`, `CAD`, `HKD` and `SGD`.
-- `NonBlankString.bounded` takes a plain `Int`.
-
-### Deprecated
-
-- `fieldAt`, `eachFieldAt`, `flatFieldAt` and `nestedFieldAt` without `onError`. Build the
-  type with `Composite` instead. The forms with `onError` stay.
-- `add`, `subtract`, `negate` and `multiply(quantity)` on money, in favor of the operators,
-  and `NonBlankString.bounded(PositiveInt)`. The IDE can replace each one.
 
 ### Fixed
 
 - Short decimal text with a huge exponent, such as `1E+2000000000`, can no longer crash or
   exhaust memory when the value is printed.
+- Long numbers no longer take seconds. Comparing or printing 8,000 digits took up to 15
+  seconds, and so did a short list of amounts such as `1E+999`.
+- Jackson no longer skips validation of value classes such as `Email` and `PositiveInt` when
+  jackson-module-kotlin is registered after `ImpossibleModule`, or when they are the key of a
+  map. The Kotlin module called their constructors directly.
+- Jackson's `decodeValidated` reports a number outside the range of its type, such as
+  3000000000 for an `Int`, as `wire.wrong_form` at its field.
 - `decodeValidated` returns a typed error for a malformed `LocalDate`, `Instant`, `Duration`
   or `Uuid`. The standard serializers throw a plain `IllegalArgumentException`, which used
   to reach the caller.

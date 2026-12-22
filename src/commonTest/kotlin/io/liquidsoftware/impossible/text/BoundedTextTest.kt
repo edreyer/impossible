@@ -4,7 +4,6 @@ import arrow.core.Either
 import arrow.core.raise.either
 import io.liquidsoftware.impossible.fromEither
 import io.liquidsoftware.impossible.fromTrusted
-import io.liquidsoftware.impossible.numeric.PositiveInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -67,13 +66,5 @@ class BoundedTextTest {
     @Test
     fun `a maximum length below one is a programming error`() {
         for (length in listOf(0, -1)) assertFailsWith<IllegalArgumentException> { NonBlankString.bounded(length) }
-    }
-
-    @Test
-    @Suppress("DEPRECATION")
-    fun `the PositiveInt overload applies the same limit`() {
-        val name = NonBlankString.bounded(PositiveInt.fromTrusted(five), trim = true)
-        assertEquals("abc", name.fromTrusted(" abc ").value)
-        assertEquals(Either.Left(NonBlankString.Error.TooLong(5, 6)), name.fromEither("abcdef"))
     }
 }

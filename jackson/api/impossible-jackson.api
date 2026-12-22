@@ -18,6 +18,10 @@ public final class io/liquidsoftware/impossible/jackson/DecodeValidatedKt {
 
 public final class io/liquidsoftware/impossible/jackson/ImpossibleModule : tools/jackson/databind/module/SimpleModule {
 	public fun <init> ()V
+	public fun addDeserializer (Ljava/lang/Class;Ltools/jackson/databind/ValueDeserializer;)Ltools/jackson/databind/module/SimpleModule;
+	public fun addKeyDeserializer (Ljava/lang/Class;Ltools/jackson/databind/KeyDeserializer;)Ltools/jackson/databind/module/SimpleModule;
+	public fun addKeySerializer (Ljava/lang/Class;Ltools/jackson/databind/ValueSerializer;)Ltools/jackson/databind/module/SimpleModule;
+	public fun addSerializer (Ljava/lang/Class;Ltools/jackson/databind/ValueSerializer;)Ltools/jackson/databind/module/SimpleModule;
 }
 
 public final class io/liquidsoftware/impossible/jackson/InvalidValueException : tools/jackson/databind/DatabindException {

@@ -51,7 +51,7 @@ fun price(amount: String, currency: Currency): Money =
 `NotInMinorUnits(12.995, 2)`: deciding how to round is your job, not the parser's.
 Use `dollars` only with trusted literals. For input from a user, `Decimal.parse`
 raises `Decimal.Error.InvalidFormat`, or `OutOfRange` for a number with more than 1,000
-decimal places or an exponent above 1,000. The `price` function uses the same parser
+decimal places, an exponent above 1,000 or more than 2,001 digits. The `price` function uses the same parser
 through `Decimal.from` and maps its failures to `Money.Error.InvalidAmount`.
 
 ## A price tag: parse, refine, accumulate

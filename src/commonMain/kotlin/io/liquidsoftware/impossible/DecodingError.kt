@@ -12,14 +12,20 @@ public sealed interface DecodingError {
 
     /**
      * The document was read, but it holds values that were rejected, missing or of the wrong
-     * form. [errors] has every one of them, each at its place in the document. An error may
-     * contain sensitive data. Use [messages] or [toProblemDetails] for responses.
+     * form. [errors] has every one of them up to the first [MAX_ERRORS], each at its place in
+     * the document. An error may contain sensitive data. Use [messages] or [toProblemDetails]
+     * for responses.
      */
     public data class InvalidValue(override val typeName: String, val errors: Invalid) : DecodingError {
         public val messages: List<ErrorMessage> = errors.map { it.error.describe() }
 
         /** The type and the error codes, never a rejected value. */
         override fun toString(): String = "Invalid $typeName: ${messages.joinToString { it.code }}"
+
+        public companion object {
+            /** The most failures `decodeValidated` reports for one document, so that short input cannot cause a huge response. */
+            public const val MAX_ERRORS: Int = 100
+        }
     }
 }
 

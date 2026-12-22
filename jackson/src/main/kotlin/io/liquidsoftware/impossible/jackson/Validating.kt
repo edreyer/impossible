@@ -12,10 +12,13 @@ import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.ValueFactory
 import tools.jackson.core.JsonGenerator
 import tools.jackson.core.JsonParser
+import tools.jackson.databind.DatabindException
 import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.KeyDeserializer
 import tools.jackson.databind.SerializationContext
 import tools.jackson.databind.ValueDeserializer
 import tools.jackson.databind.ValueSerializer
+import tools.jackson.databind.node.TreeTraversingParser
 
 /** Adapts a factory that reports a single validation error. */
 public fun <Input, Error : ValidationError, Value> ValueFactory<Input, Error, Value>.asJacksonDeserializer(
@@ -49,6 +52,33 @@ public fun <Input, Error, Value> ValueFactory<Input, Error, Value>.asJacksonDese
 ): ValueDeserializer<Value> = ValidatingDeserializer(typeName, this, read(input)) { atRoot(errors(it)) }
 
 private fun <Input> read(input: Class<Input>): Reader<Input> = { parser, context -> context.readValue(parser, input) }
+
+/** Reads the key of a map as [deserializer] reads the same text, or the same integer, as a value. */
+internal class ValidatingKeyDeserializer(
+    private val typeName: String,
+    private val deserializer: ValueDeserializer<*>,
+    private val isInteger: Boolean,
+) : KeyDeserializer() {
+    override fun deserializeKey(key: String, ctxt: DeserializationContext): Any? {
+        val nodes = ctxt.nodeFactory
+        val integer = key.toLongOrNull()?.takeIf { isInteger && it.toString() == key }
+        val node = when {
+            integer == null -> nodes.stringNode(key)
+            integer in Int.MIN_VALUE..Int.MAX_VALUE -> nodes.numberNode(integer.toInt())
+            else -> nodes.numberNode(integer)
+        }
+        return TreeTraversingParser(node, ctxt).use { parser ->
+            val _ = parser.nextToken()
+            try {
+                deserializer.deserialize(parser, ctxt)
+            } catch (failure: DatabindException) {
+                // Jackson does not say which key it was reading.
+                val errors = failure.inputErrors(ctxt.config) ?: throw failure
+                throw InvalidValueException(ctxt.parser, typeName, errors.under(FieldPath.of(key)))
+            }
+        }
+    }
+}
 
 /** A serializer that writes [render] of a value with whatever serializer Jackson has for the result. */
 public fun <Value, Output> jacksonSerializer(render: (Value) -> Output): ValueSerializer<Value> =

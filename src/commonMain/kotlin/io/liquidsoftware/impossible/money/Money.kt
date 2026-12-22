@@ -180,22 +180,6 @@ public class Money private constructor(public val minor: Long, public val curren
 
     override fun hashCode(): Int = 31 * minor.hashCode() + currency.hashCode()
 
-    @Deprecated("Use the + operator.", ReplaceWith("this + other"))
-    context(raise: Raise<ArithmeticError>)
-    public fun add(other: Money): Money = this + other
-
-    @Deprecated("Use the - operator.", ReplaceWith("this - other"))
-    context(raise: Raise<ArithmeticError>)
-    public fun subtract(other: Money): Money = this - other
-
-    @Deprecated("Use the unary - operator.", ReplaceWith("-this"))
-    context(raise: Raise<ArithmeticError>)
-    public fun negate(): Money = -this
-
-    @Deprecated("Use the * operator.", ReplaceWith("this * quantity"))
-    context(raise: Raise<ArithmeticError>)
-    public fun multiply(quantity: PositiveInt): Money = this * quantity
-
     /** Amount and currency code, such as `12.30 EUR`. For logs; format for people with a locale. */
     override fun toString(): String = "${amount.toPlainString()} ${currency.code}"
 

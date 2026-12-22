@@ -64,7 +64,9 @@ public fun <Input, Value> ValueFactory<Input, ValidationError, Value>.ensure(
 
 /**
  * A list of this type with a size in [size]. Every element is checked, and each failure is
- * reported at its position: `lines[2]`. A wrong size is reported for the list itself.
+ * reported at its position: `lines[2]`. A wrong size is reported for the list itself. A list
+ * that is too long is rejected without checking its elements, so give input you do not trust
+ * a maximum.
  */
 @JvmName("list")
 public fun <Input, Error : ValidationError, Value> ValueFactory<Input, Error, Value>.list(
@@ -115,19 +117,16 @@ private class ListFactory<Input, Error, Value>(
     context(raise: Raise<Invalid>)
     override fun from(value: Iterable<Input>): List<Value> = validate {
         val inputs = value.immutableListSnapshot()
-        val _ = attempt { sizeError(inputs.size)?.let { raise(FieldError(FieldPath.ROOT, it)) } }
+        if (inputs.size > size.last) raise(FieldError(FieldPath.ROOT, BoundedList.Error.TooLarge(size.last, inputs.size)))
+        val _ = attempt { if (inputs.size < size.first) raise(FieldError(FieldPath.ROOT, tooFew(inputs.size))) }
         val elements = inputs.mapIndexed { index, input ->
             check(element, input) { locate(it, FieldPath.ROOT.index(index)) }
         }
         elements.map { it.value }.immutableListSnapshot()
     }
 
-    private fun sizeError(actual: Int): ValidationError? = when {
-        actual in size -> null
-        actual == 0 && size.first == 1 -> NonEmptyError.Empty
-        actual < size.first -> BoundedList.Error.TooSmall(size.first, actual)
-        else -> BoundedList.Error.TooLarge(size.last, actual)
-    }
+    private fun tooFew(actual: Int): ValidationError =
+        if (size.first == 1) NonEmptyError.Empty else BoundedList.Error.TooSmall(size.first, actual)
 
     @OptIn(PotentiallyUnsafeNonEmptyOperation::class)
     fun nonEmpty(): ValueFactory<Iterable<Input>, Invalid, NonEmptyList<Value>> {

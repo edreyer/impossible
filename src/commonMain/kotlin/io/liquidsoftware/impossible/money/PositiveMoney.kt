@@ -41,17 +41,6 @@ public value class PositiveMoney private constructor(public val money: Money) {
     context(raise: Raise<Money.ArithmeticError>)
     public fun compare(other: PositiveMoney): Int = money.compare(other.money)
 
-    @Deprecated("Use the + operator.", ReplaceWith("this + other"))
-    context(raise: Raise<Money.ArithmeticError>)
-    public fun add(other: PositiveMoney): PositiveMoney = this + other
-
-    @Deprecated("Use the * operator.", ReplaceWith("this * quantity"))
-    context(raise: Raise<Money.ArithmeticError>)
-    public fun multiply(quantity: PositiveInt): PositiveMoney = this * quantity
-
-    @Deprecated("Use the unary - operator.", ReplaceWith("-this"))
-    public fun negate(): NegativeMoney = -this
-
     /** As [Money.toString], such as `12.30 EUR`. */
     override fun toString(): String = money.toString()
 

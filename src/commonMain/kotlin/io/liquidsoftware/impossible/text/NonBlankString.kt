@@ -6,7 +6,6 @@ import io.liquidsoftware.impossible.ErrorMessage
 import io.liquidsoftware.impossible.ErrorMessages
 import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.ValueFactory
-import io.liquidsoftware.impossible.numeric.PositiveInt
 import kotlin.jvm.JvmInline
 
 /**
@@ -58,10 +57,6 @@ public value class NonBlankString private constructor(public val value: String) 
                 }
             }
         }
-
-        @Deprecated("Pass the length as an Int.", ReplaceWith("bounded(maxLength.value, trim)"))
-        public fun bounded(maxLength: PositiveInt, trim: Boolean = false): ValueFactory<String, Error, NonBlankString> =
-            bounded(maxLength.value, trim)
     }
 }
 

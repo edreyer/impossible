@@ -21,6 +21,7 @@ import io.liquidsoftware.impossible.fromOrNull
  *
  * Every value has a scale from -[MAX_SCALE] to [MAX_SCALE], so short hostile text such as
  * `1E+2000000000` is rejected when it is read and can never expand into gigabytes later.
+ * Text and `BigDecimal` values with more than [MAX_DIGITS] digits are rejected as well.
  * That also makes addition and subtraction always succeed. The other operations raise
  * [ArithmeticError] on division by zero, a result scale outside that range, or when
  * [RoundingMode.UNNECESSARY] would have to round.
@@ -35,7 +36,10 @@ public class Decimal private constructor(
     /** The number of digits in the unscaled value; 1 for zero. */
     public val precision: Int get() = unscaledDigits.length
 
-    private val unscaledDigits: String by lazy { unscaled.abs().toString() }
+    private val unscaledDigits: String by lazy { digitsOf(unscaled.abs()) }
+
+    /** The unscaled value with its sign, such as "-1234". */
+    internal val unscaledText: String get() = if (sign < 0) "-$unscaledDigits" else unscaledDigits
 
     /** The exponent of the leading digit in scientific notation. */
     private val adjustedExponent: Long get() = precision.toLong() - 1 - scale
@@ -127,7 +131,7 @@ public class Decimal private constructor(
     override fun equals(other: Any?): Boolean =
         other is Decimal && scale == other.scale && unscaled == other.unscaled
 
-    override fun hashCode(): Int = 31 * unscaled.toString().hashCode() + scale
+    override fun hashCode(): Int = 31 * unscaledText.hashCode() + scale
 
     /** The same text as `java.math.BigDecimal.toString()`, using scientific notation for extreme scales. */
     override fun toString(): String {
@@ -148,9 +152,9 @@ public class Decimal private constructor(
     public fun toPlainString(): String {
         if (scale < 0) {
             if (sign == 0) return "0"
-            return unscaled.toString() + "0".repeat(-scale)
+            return unscaledText + "0".repeat(-scale)
         }
-        if (scale == 0) return unscaled.toString()
+        if (scale == 0) return unscaledText
         val digits = unscaledDigits.padStart(scale + 1, '0')
         val point = digits.length - scale
         return buildString {
@@ -160,12 +164,13 @@ public class Decimal private constructor(
     }
 
     /** The unscaled value as a [Long], or null when it does not fit. */
-    internal fun unscaledLongOrNull(): Long? = unscaled.toString().toLongOrNull()
+    internal fun unscaledLongOrNull(): Long? =
+        if (unscaled in longRange) unscaled.longValue(exactRequired = true) else null
 
     /** A scale-independent hash matching numeric comparison, including extreme scales. */
     internal fun numericHashCode(): Int {
         if (sign == 0) return 0
-        val digits = unscaled.toString()
+        val digits = unscaledText
         val significant = digits.trimEnd('0')
         val normalizedScale = scale.toLong() - (digits.length - significant.length)
         return 31 * significant.hashCode() + normalizedScale.hashCode()
@@ -179,7 +184,7 @@ public class Decimal private constructor(
 
         public data object InvalidFormat : Error
 
-        /** The number has more decimal places, or a larger exponent, than [MAX_SCALE] allows. */
+        /** The number has more decimal places or a larger exponent than [MAX_SCALE] allows, or more than [MAX_DIGITS] digits. */
         public data object OutOfRange : Error
     }
 
@@ -187,10 +192,17 @@ public class Decimal private constructor(
         /** The most digits after the point, and the most zeros an exponent may add before it. */
         public const val MAX_SCALE: Int = 1_000
 
+        /** The most digits a number may have when it is read: all those between 10^[MAX_SCALE] and 10^-[MAX_SCALE]. */
+        public const val MAX_DIGITS: Int = 2 * MAX_SCALE + 1
+
         /** A percentage has two fewer digits after the point than its ratio. */
         internal const val PERCENT_DIGITS: Int = 2
 
+        /** Any number of this many digits fits a [Long]. */
+        private const val LONG_DIGITS = 18
+
         private val scales = -MAX_SCALE..MAX_SCALE
+        private val longRange = BigInteger.fromLong(Long.MIN_VALUE)..BigInteger.fromLong(Long.MAX_VALUE)
 
         public val ZERO: Decimal = Decimal(BigInteger.ZERO, 0)
         public val ONE: Decimal = Decimal(BigInteger.ONE, 0)
@@ -214,7 +226,8 @@ public class Decimal private constructor(
          * Parses `java.math.BigDecimal` syntax: an optional sign, digits with an optional
          * point, and an optional exponent (`-12.30`, `1E+4`, `.5`). Digits must be ASCII.
          * Whitespace, `NaN` and `Infinity` raise [Error.InvalidFormat], and a scale outside
-         * -[MAX_SCALE]..[MAX_SCALE] raises [Error.OutOfRange].
+         * -[MAX_SCALE]..[MAX_SCALE] or more than [MAX_DIGITS] digits raises [Error.OutOfRange].
+         * Leading zeros do not count.
          */
         context(raise: Raise<Error>)
         public fun parse(text: String): Decimal {
@@ -250,6 +263,7 @@ public class Decimal private constructor(
             raise.ensure(scale in scales) { Error.OutOfRange }
             val negative = digits.startsWith('-')
             val magnitude = digits.trimStart('-', '+').trimStart('0')
+            raise.ensure(magnitude.length <= MAX_DIGITS) { Error.OutOfRange }
             val unscaled = when {
                 magnitude.isEmpty() -> BigInteger.ZERO
                 negative -> BigInteger.parseString("-$magnitude", 10)
@@ -274,6 +288,29 @@ public class Decimal private constructor(
                 if (value <= Int.MAX_VALUE) value = value * 10 + (char - '0')
             }
             return if (negative) -value else value
+        }
+
+        /**
+         * The digits of [magnitude], which is not negative. `BigInteger.toString` takes time that
+         * grows with the cube of the length, so this halves the number until each part fits a [Long].
+         */
+        private fun digitsOf(magnitude: BigInteger): String {
+            if (magnitude in longRange) return magnitude.longValue(exactRequired = true).toString()
+            // powers[i] is 10^(LONG_DIGITS * 2^i), up to the first one larger than the number.
+            val powers = mutableListOf(powerOfTen(LONG_DIGITS))
+            while (powers.last() <= magnitude) powers += powers.last() * powers.last()
+            return buildString { appendDigits(magnitude, powers, powers.lastIndex) }.trimStart('0')
+        }
+
+        /** Appends [value], which is less than `powers[level]`, padded with zeros to the length of that power. */
+        private fun StringBuilder.appendDigits(value: BigInteger, powers: List<BigInteger>, level: Int) {
+            if (level == 0) {
+                append(value.longValue(exactRequired = true).toString().padStart(LONG_DIGITS, '0'))
+            } else {
+                val (high, low) = value.divideAndRemainder(powers[level - 1])
+                appendDigits(high, powers, level - 1)
+                appendDigits(low, powers, level - 1)
+            }
         }
 
         /** 10^[exponent]; aligning two scales in range never needs more than a few thousand digits. */

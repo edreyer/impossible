@@ -1,6 +1,4 @@
 # Every dependency and plugin version in one place. Dependabot proposes updates to this file.
-# The validate DSL uses Arrow's experimental accumulate API internally only; no Arrow
-# experimental type is part of this library's API (see the README).
 
 [versions]
 kotlin = "2.5.0"
