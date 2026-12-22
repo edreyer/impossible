@@ -4,7 +4,7 @@
 with its position, and how to turn the valid elements into a collection with
 invariants of its own: non-empty, free of duplicates, or within a size range.
 
-Imports for this step: everything from step 4, plus `io.liquidsoftware.safedomain.eachField`,
+Imports for this step: everything from step 4, plus `io.liquidsoftware.impossible.eachField`,
 `collections.factory` (the extension on Arrow's `NonEmptyList` companion),
 `collections.NonEmptyError`, `collections.UniqueList`, `collections.BoundedList`,
 `arrow.core.raise.withError`, `text.Slug` and the `Isbn` type from step 3.
@@ -106,6 +106,6 @@ A `Wishlist` that always has at least one valid book and never repeats a tag, an
 basket that can't grow past its limit, with every element failure reported by index.
 
 The code and its tests are in
-[Step06CollectionsTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/safedomain/tutorial/step06/Step06CollectionsTest.kt).
+[Step06CollectionsTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/impossible/tutorial/step06/Step06CollectionsTest.kt).
 
 Next: [Step 7, decimals and money](07-decimals-and-money.md).

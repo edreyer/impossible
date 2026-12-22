@@ -5,8 +5,8 @@ how to build a composite type with the same factory contract the library uses, a
 to turn failures into a closed outcome at the edge of your program.
 
 Imports for this step: `arrow.core.raise.Raise`, `arrow.core.raise.either`,
-`io.liquidsoftware.safedomain.ValueFactory`, `io.liquidsoftware.safedomain.numeric.PositiveInt`
-and `io.liquidsoftware.safedomain.text.NonBlankString`.
+`io.liquidsoftware.impossible.ValueFactory`, `io.liquidsoftware.impossible.numeric.PositiveInt`
+and `io.liquidsoftware.impossible.text.NonBlankString`.
 
 ## Wrapping a library error
 
@@ -113,6 +113,6 @@ Step 10 replaces these hand-written sentences with stable error codes and messag
 - A boundary that turns every failure into a closed outcome.
 
 The code and its tests are in
-[Step02OwnErrorsTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/safedomain/tutorial/step02/Step02OwnErrorsTest.kt).
+[Step02OwnErrorsTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/impossible/tutorial/step02/Step02OwnErrorsTest.kt).
 
 Next: [Step 3, your own types](03-your-own-types.md).

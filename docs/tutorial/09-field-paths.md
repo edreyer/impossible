@@ -5,7 +5,7 @@ including fields inside nested objects and lists, so an API client can highlight
 exact input to fix. This step puts most of the previous ones together into the
 shop's order form.
 
-Imports for this step: `io.liquidsoftware.safedomain.FieldError` and the path-aware
+Imports for this step: `io.liquidsoftware.impossible.FieldError` and the path-aware
 helpers `fieldAt`, `nestedFieldAt`, `eachFieldAt` and `flatFieldAt` from the root
 package, plus `locale.CountryCode`, `collections.factory`, `collections.NonEmptyError`,
 `Isbn` from step 3 and `CustomerId`/`customerIds` from step 8.
@@ -147,7 +147,7 @@ nested objects and lists, and reports every failure with the path of the input t
 an HTTP response.
 
 The code and its tests are in
-[Step09FieldPathsTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/safedomain/tutorial/step09/Step09FieldPathsTest.kt).
+[Step09FieldPathsTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/impossible/tutorial/step09/Step09FieldPathsTest.kt).
 
 Next: [Step 9b, boundary mode](09b-boundary-mode.md), a shorter form for request checks, or
 straight on to [Step 10, messages and problem details](10-messages-and-problem-details.md).

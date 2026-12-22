@@ -7,7 +7,7 @@ normalization yourself, as a separate, visible step, and hand the result to the 
 The factory still has the last word on validity.
 
 This recipe is compiled: its code lives in
-[NormalizeThenParseTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/safedomain/recipes/NormalizeThenParseTest.kt)
+[NormalizeThenParseTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/impossible/recipes/NormalizeThenParseTest.kt)
 and runs on every target.
 
 ## Phone numbers

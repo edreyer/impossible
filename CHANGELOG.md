@@ -10,6 +10,9 @@ version may change the public API.
 
 ### Breaking changes
 
+- The package is now `io.liquidsoftware.impossible` in every module, matching the
+  artifact names. Replace `io.liquidsoftware.safedomain` with it across your imports, and
+  `safeDomainSerializersModule` with `impossibleSerializersModule`. The JSON is unchanged.
 - The `linuxX64` target is no longer published. Projects that build a Linux native binary
   against impossible stay on 0.4.0 or open an issue.
 

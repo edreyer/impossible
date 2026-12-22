@@ -6,7 +6,7 @@ your application handles every error the library can raise.
 
 This step uses the `impossible-testing` module, which publishes
 [kotest](https://kotest.io/docs/proptest/property-based-testing.html) generators for
-every type. Imports: `io.liquidsoftware.safedomain.testing.arb`, `errorArb`,
+every type. Imports: `io.liquidsoftware.impossible.testing.arb`, `errorArb`,
 `untrustedText` and `nearMiss`, plus `io.kotest.property.Arb`,
 `io.kotest.property.PropTestConfig`, `io.kotest.common.ExperimentalKotest`,
 `io.kotest.property.checkAll`,
@@ -136,6 +136,6 @@ reference for each type's exact rules, normalization and equality, and
 a good guide for your own types too.
 
 The code and its tests are in
-[Step12PropertyTestingTest.kt](../../testing/src/commonTest/kotlin/io/liquidsoftware/safedomain/testing/tutorial/Step12PropertyTestingTest.kt).
+[Step12PropertyTestingTest.kt](../../testing/src/commonTest/kotlin/io/liquidsoftware/impossible/testing/tutorial/Step12PropertyTestingTest.kt).
 
 Back to the [tutorial overview](README.md).

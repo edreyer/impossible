@@ -6,10 +6,10 @@ as a typed value instead of an exception, and the two ways to work with it: as a
 
 Imports for this step: `arrow.core.Either`, `arrow.core.getOrElse`,
 `arrow.core.raise.Raise`, `arrow.core.raise.either`,
-`io.liquidsoftware.safedomain.fromEither`, `io.liquidsoftware.safedomain.fromOrElse`,
-`io.liquidsoftware.safedomain.fromOrNull`, `io.liquidsoftware.safedomain.fromTrusted`,
-`io.liquidsoftware.safedomain.numeric.PositiveInt` and
-`io.liquidsoftware.safedomain.text.NonBlankString`.
+`io.liquidsoftware.impossible.fromEither`, `io.liquidsoftware.impossible.fromOrElse`,
+`io.liquidsoftware.impossible.fromOrNull`, `io.liquidsoftware.impossible.fromTrusted`,
+`io.liquidsoftware.impossible.numeric.PositiveInt` and
+`io.liquidsoftware.impossible.text.NonBlankString`.
 
 ## A title that is never blank
 
@@ -114,6 +114,6 @@ Common constants such as `PositiveInt.ONE` already exist.
   compose failures without unwrapping.
 
 The code and its tests are in
-[Step01FirstValuesTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/safedomain/tutorial/step01/Step01FirstValuesTest.kt).
+[Step01FirstValuesTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/impossible/tutorial/step01/Step01FirstValuesTest.kt).
 
 Next: [Step 2, your own errors](02-your-own-errors.md).

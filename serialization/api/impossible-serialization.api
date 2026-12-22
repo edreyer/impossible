@@ -1,336 +1,336 @@
-public final class io/liquidsoftware/safedomain/serialization/BoundedIntSerializer : kotlinx/serialization/KSerializer {
+public final class io/liquidsoftware/impossible/serialization/BoundedIntSerializer : kotlinx/serialization/KSerializer {
 	public fun <init> (Lkotlin/ranges/IntRange;)V
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/numeric/BoundedInt;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/numeric/BoundedInt;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/numeric/BoundedInt;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/numeric/BoundedInt;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/BoundedListSerializer : kotlinx/serialization/KSerializer {
+public final class io/liquidsoftware/impossible/serialization/BoundedListSerializer : kotlinx/serialization/KSerializer {
 	public fun <init> (Lkotlinx/serialization/KSerializer;Lkotlin/ranges/IntRange;)V
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/collections/BoundedList;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/collections/BoundedList;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/collections/BoundedList;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/collections/BoundedList;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/CountryCodeSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/CountryCodeSerializer;
+public final class io/liquidsoftware/impossible/serialization/CountryCodeSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/CountryCodeSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-2Q1mxvw (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
+	public fun deserialize-3XEZA6A (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-ljjzNzY (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
+	public fun serialize-uvjaNrE (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/CurrencySerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/CurrencySerializer;
+public final class io/liquidsoftware/impossible/serialization/CurrencySerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/CurrencySerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-cPERVk0 (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
+	public fun deserialize-nJnu554 (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-UEbxpqI (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
+	public fun serialize-n8q0mkk (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/DateRangeSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/DateRangeSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/time/DateRange;
+public final class io/liquidsoftware/impossible/serialization/DateRangeSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/DateRangeSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/time/DateRange;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/time/DateRange;)V
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-}
-
-public final class io/liquidsoftware/safedomain/serialization/DecimalSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/DecimalSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/numeric/Decimal;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/numeric/Decimal;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/time/DateRange;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/DecodeValidatedKt {
+public final class io/liquidsoftware/impossible/serialization/DecimalSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/DecimalSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/numeric/Decimal;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/numeric/Decimal;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class io/liquidsoftware/impossible/serialization/DecodeValidatedKt {
 	public static final fun decodeValidated (Larrow/core/raise/Raise;Lkotlinx/serialization/StringFormat;Lkotlinx/serialization/DeserializationStrategy;Ljava/lang/String;)Ljava/lang/Object;
 }
 
-public final class io/liquidsoftware/safedomain/serialization/DomainNameSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/DomainNameSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/web/DomainName;
+public final class io/liquidsoftware/impossible/serialization/DomainNameSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/DomainNameSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/web/DomainName;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/web/DomainName;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/web/DomainName;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/EmailSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/EmailSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/contact/Email;
+public final class io/liquidsoftware/impossible/serialization/EmailSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/EmailSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/contact/Email;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/contact/Email;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/contact/Email;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/GeoPointSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/GeoPointSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/geo/GeoPoint;
+public final class io/liquidsoftware/impossible/serialization/GeoPointSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/GeoPointSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/geo/GeoPoint;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/geo/GeoPoint;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/geo/GeoPoint;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/HttpUrlSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/HttpUrlSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/web/HttpUrl;
+public final class io/liquidsoftware/impossible/serialization/HttpUrlSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/HttpUrlSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/web/HttpUrl;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/web/HttpUrl;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/web/HttpUrl;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/InvalidValueException : kotlinx/serialization/SerializationException {
-	public fun <init> (Lio/liquidsoftware/safedomain/DecodingError$InvalidValue;)V
+public final class io/liquidsoftware/impossible/serialization/ImpossibleSerializersModuleKt {
+	public static final fun getImpossibleSerializersModule ()Lkotlinx/serialization/modules/SerializersModule;
+}
+
+public final class io/liquidsoftware/impossible/serialization/InvalidValueException : kotlinx/serialization/SerializationException {
+	public fun <init> (Lio/liquidsoftware/impossible/DecodingError$InvalidValue;)V
 	public final fun getErrors-1X0FA-Y ()Ljava/util/List;
-	public final fun getFailure ()Lio/liquidsoftware/safedomain/DecodingError$InvalidValue;
+	public final fun getFailure ()Lio/liquidsoftware/impossible/DecodingError$InvalidValue;
 	public final fun getMessages ()Ljava/util/List;
 	public final fun getSerialName ()Ljava/lang/String;
 }
 
-public final class io/liquidsoftware/safedomain/serialization/IpAddressSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/IpAddressSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/web/IpAddress;
+public final class io/liquidsoftware/impossible/serialization/IpAddressSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/IpAddressSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/web/IpAddress;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/web/IpAddress;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/web/IpAddress;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/Ipv4AddressSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/Ipv4AddressSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/web/IpAddress$V4;
+public final class io/liquidsoftware/impossible/serialization/Ipv4AddressSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/Ipv4AddressSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/web/IpAddress$V4;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/web/IpAddress$V4;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/web/IpAddress$V4;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/Ipv6AddressSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/Ipv6AddressSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/web/IpAddress$V6;
+public final class io/liquidsoftware/impossible/serialization/Ipv6AddressSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/Ipv6AddressSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/web/IpAddress$V6;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/web/IpAddress$V6;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/web/IpAddress$V6;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/LanguageTagSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/LanguageTagSerializer;
+public final class io/liquidsoftware/impossible/serialization/LanguageTagSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/LanguageTagSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-bmwfB3k (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
+	public fun deserialize-xXpqTKI (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-DdxJX1E (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
+	public fun serialize-kIeNYKU (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/MoneySerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/MoneySerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/money/Money;
+public final class io/liquidsoftware/impossible/serialization/MoneySerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/MoneySerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/money/Money;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/money/Money;)V
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-}
-
-public final class io/liquidsoftware/safedomain/serialization/NegativeDecimalSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/NegativeDecimalSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/numeric/NegativeDecimal;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/numeric/NegativeDecimal;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/money/Money;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/NegativeIntSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/NegativeIntSerializer;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-W1_GPjk (Lkotlinx/serialization/encoding/Decoder;)I
-	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-nRveVfg (Lkotlinx/serialization/encoding/Encoder;I)V
-}
-
-public final class io/liquidsoftware/safedomain/serialization/NegativeLongSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/NegativeLongSerializer;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-e7n-oEY (Lkotlinx/serialization/encoding/Decoder;)J
-	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-TSvGWBM (Lkotlinx/serialization/encoding/Encoder;J)V
-}
-
-public final class io/liquidsoftware/safedomain/serialization/NegativeMoneySerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/NegativeMoneySerializer;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-2DmMtkc (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/money/Money;
-	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-hJXUAag (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/money/Money;)V
-}
-
-public final class io/liquidsoftware/safedomain/serialization/NonBlankStringSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/NonBlankStringSerializer;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-CWcCAjA (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
-	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-n5KeRaA (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
-}
-
-public final class io/liquidsoftware/safedomain/serialization/NonNegativeDecimalSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/NonNegativeDecimalSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/numeric/NonNegativeDecimal;
+public final class io/liquidsoftware/impossible/serialization/NegativeDecimalSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/NegativeDecimalSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/numeric/NegativeDecimal;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/numeric/NonNegativeDecimal;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/numeric/NegativeDecimal;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/NonNegativeMoneySerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/NonNegativeMoneySerializer;
+public final class io/liquidsoftware/impossible/serialization/NegativeIntSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/NegativeIntSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-NbSEWH8 (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/money/Money;
+	public fun deserialize-gbq90nw (Lkotlinx/serialization/encoding/Decoder;)I
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-8WL3284 (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/money/Money;)V
+	public fun serialize-4vgeGbc (Lkotlinx/serialization/encoding/Encoder;I)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/PercentageSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/PercentageSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/numeric/Percentage;
+public final class io/liquidsoftware/impossible/serialization/NegativeLongSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/NegativeLongSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/numeric/Percentage;)V
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-}
-
-public final class io/liquidsoftware/safedomain/serialization/PhoneSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/PhoneSerializer;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-klRocSQ (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
+	public fun deserialize-jdF7xVQ (Lkotlinx/serialization/encoding/Decoder;)J
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-AGG9NYc (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
+	public fun serialize-3AhhGfk (Lkotlinx/serialization/encoding/Encoder;J)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/PositiveDecimalSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/PositiveDecimalSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/numeric/PositiveDecimal;
+public final class io/liquidsoftware/impossible/serialization/NegativeMoneySerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/NegativeMoneySerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/numeric/PositiveDecimal;)V
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-}
-
-public final class io/liquidsoftware/safedomain/serialization/PositiveDurationSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/PositiveDurationSerializer;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-ZAc2yME (Lkotlinx/serialization/encoding/Decoder;)J
+	public fun deserialize-keKMPXo (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/money/Money;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-pAAfHa4 (Lkotlinx/serialization/encoding/Encoder;J)V
+	public fun serialize-sua7LQ0 (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/money/Money;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/PositiveIntSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/PositiveIntSerializer;
+public final class io/liquidsoftware/impossible/serialization/NonBlankStringSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/NonBlankStringSerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-kUkJZZo (Lkotlinx/serialization/encoding/Decoder;)I
+	public fun deserialize-a3O1r9c (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-CaojFUg (Lkotlinx/serialization/encoding/Encoder;I)V
+	public fun serialize-lHTiBgA (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/PositiveLongSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/PositiveLongSerializer;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-FO3xBM0 (Lkotlinx/serialization/encoding/Decoder;)J
-	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-fNVAAY4 (Lkotlinx/serialization/encoding/Encoder;J)V
-}
-
-public final class io/liquidsoftware/safedomain/serialization/PositiveMoneySerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/PositiveMoneySerializer;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-qCQWeKg (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/money/Money;
-	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-erc5MAU (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/money/Money;)V
-}
-
-public final class io/liquidsoftware/safedomain/serialization/SafeDomainSerializersModuleKt {
-	public static final fun getSafeDomainSerializersModule ()Lkotlinx/serialization/modules/SerializersModule;
-}
-
-public final class io/liquidsoftware/safedomain/serialization/SecretSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/SecretSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/text/Secret;
+public final class io/liquidsoftware/impossible/serialization/NonNegativeDecimalSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/NonNegativeDecimalSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/numeric/NonNegativeDecimal;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/text/Secret;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/numeric/NonNegativeDecimal;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/SlugSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/SlugSerializer;
+public final class io/liquidsoftware/impossible/serialization/NonNegativeMoneySerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/NonNegativeMoneySerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-f7G-1zU (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
+	public fun deserialize-02wRTho (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/money/Money;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-M8YG0Ok (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
+	public fun serialize-Z5mt17M (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/money/Money;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/TimeWindowSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/TimeWindowSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/time/TimeWindow;
+public final class io/liquidsoftware/impossible/serialization/PercentageSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/PercentageSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/numeric/Percentage;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/time/TimeWindow;)V
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-}
-
-public final class io/liquidsoftware/safedomain/serialization/TimeZoneIdSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/safedomain/serialization/TimeZoneIdSerializer;
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/time/TimeZoneId;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/time/TimeZoneId;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/numeric/Percentage;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/TypedIdSerializer : kotlinx/serialization/KSerializer {
+public final class io/liquidsoftware/impossible/serialization/PhoneSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/PhoneSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun deserialize-hPX5JZQ (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun serialize-apldbU8 (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
+}
+
+public final class io/liquidsoftware/impossible/serialization/PositiveDecimalSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/PositiveDecimalSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/numeric/PositiveDecimal;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/numeric/PositiveDecimal;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class io/liquidsoftware/impossible/serialization/PositiveDurationSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/PositiveDurationSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun deserialize-3v1I4l8 (Lkotlinx/serialization/encoding/Decoder;)J
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun serialize-GpAfAd8 (Lkotlinx/serialization/encoding/Encoder;J)V
+}
+
+public final class io/liquidsoftware/impossible/serialization/PositiveIntSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/PositiveIntSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun deserialize-cboiXXE (Lkotlinx/serialization/encoding/Decoder;)I
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun serialize-rGeER54 (Lkotlinx/serialization/encoding/Encoder;I)V
+}
+
+public final class io/liquidsoftware/impossible/serialization/PositiveLongSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/PositiveLongSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun deserialize-7dFVxxA (Lkotlinx/serialization/encoding/Decoder;)J
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun serialize-Yp8UKVs (Lkotlinx/serialization/encoding/Encoder;J)V
+}
+
+public final class io/liquidsoftware/impossible/serialization/PositiveMoneySerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/PositiveMoneySerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun deserialize-A_CXmoQ (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/money/Money;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun serialize-3lMq54E (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/money/Money;)V
+}
+
+public final class io/liquidsoftware/impossible/serialization/SecretSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/SecretSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/text/Secret;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/text/Secret;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class io/liquidsoftware/impossible/serialization/SlugSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/SlugSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun deserialize-CDOGJ_c (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun serialize-tvA4qoI (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
+}
+
+public final class io/liquidsoftware/impossible/serialization/TimeWindowSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/TimeWindowSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/time/TimeWindow;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/time/TimeWindow;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class io/liquidsoftware/impossible/serialization/TimeZoneIdSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/TimeZoneIdSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/time/TimeZoneId;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/time/TimeZoneId;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class io/liquidsoftware/impossible/serialization/TypedIdSerializer : kotlinx/serialization/KSerializer {
 	public fun <init> ()V
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-qQ6620I (Lkotlinx/serialization/encoding/Decoder;)Lkotlin/uuid/Uuid;
+	public fun deserialize-I5jk770 (Lkotlinx/serialization/encoding/Decoder;)Lkotlin/uuid/Uuid;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-PE2z0Co (Lkotlinx/serialization/encoding/Encoder;Lkotlin/uuid/Uuid;)V
+	public fun serialize-OAGFwVY (Lkotlinx/serialization/encoding/Encoder;Lkotlin/uuid/Uuid;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/UniqueListSerializer : kotlinx/serialization/KSerializer {
+public final class io/liquidsoftware/impossible/serialization/UniqueListSerializer : kotlinx/serialization/KSerializer {
 	public fun <init> (Lkotlinx/serialization/KSerializer;)V
-	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/safedomain/collections/UniqueList;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/liquidsoftware/impossible/collections/UniqueList;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/safedomain/collections/UniqueList;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/collections/UniqueList;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/safedomain/serialization/ValidatingSerializerKt {
-	public static final fun asSerializer (Lio/liquidsoftware/safedomain/ValueFactory;Ljava/lang/String;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function1;)Lkotlinx/serialization/KSerializer;
-	public static final fun asSerializer (Lio/liquidsoftware/safedomain/ValueFactory;Ljava/lang/String;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lkotlinx/serialization/KSerializer;
+public final class io/liquidsoftware/impossible/serialization/ValidatingSerializerKt {
+	public static final fun asSerializer (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/String;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function1;)Lkotlinx/serialization/KSerializer;
+	public static final fun asSerializer (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/String;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lkotlinx/serialization/KSerializer;
 }
 

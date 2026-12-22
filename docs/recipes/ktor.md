@@ -71,7 +71,7 @@ post("/signups") {
 ## Values decoded directly
 
 If a DTO declares library types itself (`@Contextual val email: Email` with
-`safeDomainSerializersModule`), an invalid value fails during `receive`. Ktor wraps
+`impossibleSerializersModule`), an invalid value fails during `receive`. Ktor wraps
 decoding failures in `BadRequestException`; find the library's `InvalidValueException`
 in the cause chain and answer with its codes:
 
