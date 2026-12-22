@@ -50,7 +50,7 @@ public fun <Error> NonEmptyList<FieldError<Error>>.toProblemDetails(
     status: Int = UNPROCESSABLE_CONTENT,
     type: String = "about:blank",
     instance: String? = null,
-    detail: String? = if (size == 1) "The request has 1 problem." else "The request has $size problems.",
+    detail: String? = countOf(size),
 ): ProblemDetails {
     val fields = map { failure ->
         val message = describe(failure.error)
@@ -69,12 +69,12 @@ public fun NonEmptyList<FieldError<ValidationError>>.toProblemDetails(
     status: Int = UNPROCESSABLE_CONTENT,
     type: String = "about:blank",
     instance: String? = null,
-    detail: String? = if (size == 1) "The request has 1 problem." else "The request has $size problems.",
+    detail: String? = countOf(size),
 ): ProblemDetails = toProblemDetails({ it.describe() }, title, status, type, instance, detail)
 
 /**
- * Renders a decoding failure as RFC 9457 problem details. Malformed input defaults to 400
- * and rejected values to 422. A missing location is reported against the whole request.
+ * Renders a decoding failure as RFC 9457 problem details. Text that is not a document at all
+ * defaults to 400. Rejected values default to 422, with every failure at its field.
  */
 public fun DecodingError.toProblemDetails(
     status: Int = when (this) {
@@ -84,14 +84,16 @@ public fun DecodingError.toProblemDetails(
     title: String = "The request is not valid.",
     type: String = "about:blank",
     instance: String? = null,
-    detail: String? = null,
-): ProblemDetails {
-    val descriptions = when (this) {
-        is DecodingError.Malformed -> listOf(ErrorMessages.malformed())
-        is DecodingError.InvalidValue -> messages
+    detail: String? = when (this) {
+        is DecodingError.Malformed -> null
+        is DecodingError.InvalidValue -> countOf(errors.size)
+    },
+): ProblemDetails = when (this) {
+    is DecodingError.Malformed -> {
+        val message = ErrorMessages.malformed()
+        ProblemDetails(type, title, status, detail, instance, listOf(ProblemDetails.InvalidField("", message.code, message.text)))
     }
-    val fields = descriptions.map { message ->
-        ProblemDetails.InvalidField(pointer.orEmpty(), message.code, message.text, message.arguments)
-    }
-    return ProblemDetails(type, title, status, detail, instance, fields)
+    is DecodingError.InvalidValue -> errors.toProblemDetails(title, status, type, instance, detail)
 }
+
+private fun countOf(problems: Int) = if (problems == 1) "The request has 1 problem." else "The request has $problems problems."

@@ -12,10 +12,10 @@ import tools.jackson.databind.exc.MismatchedInputException
 // silent coercion (a float is never truncated to an integer). Their failures name the
 // expected shape, never the input.
 
-internal class WireMismatch(p: JsonParser, message: String, val pointer: String) :
+internal class WireMismatch(p: JsonParser, message: String, val location: FieldPath) :
     MismatchedInputException(p, message, Any::class.java)
 
-internal fun mismatch(p: JsonParser, message: String): Nothing = throw WireMismatch(p, message, pointerOf(p))
+internal fun mismatch(p: JsonParser, message: String): Nothing = throw WireMismatch(p, message, locationOf(p))
 
 internal val readString: Reader<String> = { p, _ ->
     if (p.currentToken() == JsonToken.VALUE_STRING) p.string else mismatch(p, "Expected a JSON string")
@@ -52,9 +52,9 @@ internal fun <A> readParsed(what: String, parse: (String) -> A): Reader<A> = { p
  * The named fields of a JSON object, each required. Unknown fields fail only when the mapper
  * enables `FAIL_ON_UNKNOWN_PROPERTIES`, which Jackson 3 leaves off by default.
  */
-internal class Fields(private val p: JsonParser, private val node: JsonNode, private val pointer: String) {
+internal class Fields(private val p: JsonParser, private val node: JsonNode, private val location: FieldPath) {
     private fun malformed(name: String): Nothing =
-        throw WireMismatch(p, "Malformed field $name", pointer + FieldPath.of(name).toJsonPointer())
+        throw WireMismatch(p, "Malformed field $name", location.child(name))
 
     fun string(name: String): String {
         val value = field(name)
@@ -69,7 +69,7 @@ internal class Fields(private val p: JsonParser, private val node: JsonNode, pri
     fun <A> parsed(name: String, what: String, parse: (String) -> A): A = try {
         parse(string(name))
     } catch (_: IllegalArgumentException) {
-        throw WireMismatch(p, "Malformed $what in field $name", pointer + FieldPath.of(name).toJsonPointer())
+        throw WireMismatch(p, "Malformed $what in field $name", location.child(name))
     }
 
     private fun field(name: String): JsonNode = node.get(name) ?: malformed(name)
@@ -77,11 +77,11 @@ internal class Fields(private val p: JsonParser, private val node: JsonNode, pri
 
 internal fun <A> readObject(vararg names: String, build: Fields.() -> A): Reader<A> = { p, ctxt ->
     if (p.currentToken() != JsonToken.START_OBJECT) mismatch(p, "Expected a JSON object")
-    val pointer = pointerOf(p)
+    val location = locationOf(p)
     val node: JsonNode = ctxt.readTree(p)
     if (ctxt.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)) {
         val unknown = node.propertyNames().asSequence().firstOrNull { it !in names }
-        if (unknown != null) throw WireMismatch(p, "Unexpected field", pointer)
+        if (unknown != null) throw WireMismatch(p, "Unexpected field", location)
     }
-    Fields(p, node, pointer).build()
+    Fields(p, node, location).build()
 }

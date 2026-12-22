@@ -1,69 +1,76 @@
 # Ktor
 
 > Not compiled: this recipe is checked by reading, not by the build. It targets Ktor 3
-> with `ContentNegotiation` and kotlinx.serialization.
+> and kotlinx.serialization, with the `impossible-serialization` module.
 
-The shape: decode the body into a plain DTO of strings and numbers, run it through a
-`Composite`, and turn the failures into RFC 9457 problem
-details. Nothing invalid reaches the handler's happy path.
+The shape: read the body as text, decode it straight into a domain type, and answer with
+RFC 9457 problem details that list everything wrong with it. Nothing invalid reaches the
+handler's happy path.
 
 ## The request
 
 ```kotlin
-@Serializable
-data class SignupDto(val email: String? = null, val name: String, val country: String, val seats: Int)
+val json = Json { serializersModule = impossibleSerializersModule }
 
-data class Signup(val email: Email, val name: NonBlankString, val country: CountryCode, val seats: PositiveInt) {
-    companion object : Composite<SignupDto, Signup>({ dto ->
-        val email by Email.field(dto.email)
-        val name by NonBlankString.field(dto.name)
-        val country by CountryCode.field(dto.country)
-        val seats by PositiveInt.field(dto.seats)
-        Signup(email, name, country, seats)
-    })
-}
+@Serializable
+data class Signup(
+    @Contextual val email: Email,
+    @Contextual val name: NonBlankString,
+    @Contextual val country: CountryCode,
+    @Contextual val seats: PositiveInt,
+)
 ```
 
-## Rendering problem details
-
-`ProblemDetails` is plain data, so give it a serializable mirror once:
+## The response to a bad request
 
 ```kotlin
-@Serializable
-data class ProblemJson(
-    val type: String,
-    val title: String,
-    val status: Int,
-    val detail: String? = null,
-    val instance: String? = null,
-    val errors: List<InvalidFieldJson>,
+suspend fun ApplicationCall.respondProblem(problem: ProblemDetails) = respondText(
+    json.encodeToString(ProblemDetailsSerializer, problem),
+    ContentType.parse("application/problem+json"),
+    HttpStatusCode.fromValue(problem.status),
 )
-
-@Serializable
-data class InvalidFieldJson(val pointer: String, val code: String, val detail: String, val arguments: Map<String, String>)
-
-fun ProblemDetails.toJson() = ProblemJson(
-    type, title, status, detail, instance,
-    errors.map { InvalidFieldJson(it.pointer, it.code, it.detail, it.arguments) },
-)
-
-val problemJson = ContentType.parse("application/problem+json")
-
-suspend fun ApplicationCall.respondProblem(problem: ProblemDetails) =
-    respondText(Json.encodeToString(problem.toJson()), problemJson, HttpStatusCode.fromValue(problem.status))
 ```
 
 ## The route
 
 ```kotlin
 post("/signups") {
-    val dto = call.receive<SignupDto>()
-    val signup = Signup.fromOrElse(dto) { failures -> return@post call.respondProblem(failures.toProblemDetails()) }
+    val body = call.receiveText()
+    val signup = either { json.decodeValidated<Signup>(body) }
+        .getOrElse { failure -> return@post call.respondProblem(failure.toProblemDetails()) }
     call.respond(HttpStatusCode.Created, service.register(signup))
 }
 ```
 
-`fromOrElse` is inline, so the lambda can leave the route with `return@post`.
+A body that is not JSON gets a 400. A body with rejected, missing or wrongly typed fields
+gets a 422 with a JSON Pointer and a code for each one.
+
+Prefer this to `call.receive<Signup>()`, which stops at the first failure and throws a
+`BadRequestException` that does not say which field it was.
+
+## A rule across fields
+
+When a rule needs several fields, give the type an input class and a `Composite`, and make
+its serializer from the two. The route stays the same:
+
+```kotlin
+@Serializable
+data class BookingInput(val guest: String, val from: LocalDate, val until: LocalDate)
+
+data class Booking(val guest: Email, val nights: DateRange) {
+    companion object : Composite<BookingInput, Booking>({ input ->
+        val guest by Email.field(input.guest)
+        val nights by DateRange.field(DateRange.Input(input.from, input.until))
+        Booking(guest, nights)
+    })
+}
+
+object BookingSerializer : KSerializer<Booking> by Booking.asSerializer(
+    serialName = "com.example.Booking",
+    input = BookingInput.serializer(),
+    render = { booking -> BookingInput(booking.guest.toString(), booking.nights.start, booking.nights.endInclusive) },
+)
+```
 
 ## Query parameters
 
@@ -79,32 +86,3 @@ data class Page(val number: PositiveInt, val size: Int) {
     })
 }
 ```
-
-## Values decoded directly
-
-If a DTO declares library types itself (`@Contextual val email: Email` with
-`impossibleSerializersModule`), an invalid value fails during `receive`. Ktor wraps
-decoding failures in `BadRequestException`; find the library's `InvalidValueException`
-in the cause chain and answer with its codes:
-
-```kotlin
-install(StatusPages) {
-    exception<BadRequestException> { call, cause ->
-        val invalid = generateSequence<Throwable>(cause) { it.cause }.filterIsInstance<InvalidValueException>().firstOrNull()
-            ?: return@exception call.respond(HttpStatusCode.BadRequest)
-        val problem = ProblemDetails(
-            type = "about:blank",
-            title = "The request is not valid.",
-            status = 422,
-            detail = null,
-            instance = null,
-            errors = invalid.messages.map { ProblemDetails.InvalidField("", it.code, it.text, it.arguments) },
-        )
-        call.respondProblem(problem)
-    }
-}
-```
-
-`InvalidValueException` knows the type that failed but not the JSON path, so the pointer
-is empty. When clients need paths, decode strings into a DTO and validate with a
-composite, as above.

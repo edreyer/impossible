@@ -389,6 +389,12 @@ public object ErrorMessages {
         )
     }
 
+    /** Describes a [WireError]. */
+    public fun describe(error: WireError): ErrorMessage = when (error) {
+        WireError.WrongForm -> ErrorMessage("wire.wrong_form", "The value has the wrong form.")
+        WireError.UnknownField -> ErrorMessage("wire.unknown_field", "This field is not expected here.")
+    }
+
     internal fun malformed(): ErrorMessage = ErrorMessage("decoding.malformed", "The request could not be decoded.")
 
     internal fun outside(minimum: String, maximum: String): ErrorMessage = ErrorMessage(

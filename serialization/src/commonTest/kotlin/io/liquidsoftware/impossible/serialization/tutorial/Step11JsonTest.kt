@@ -1,8 +1,10 @@
 package io.liquidsoftware.impossible.serialization.tutorial
 
 import arrow.core.raise.either
+import io.liquidsoftware.impossible.Composite
 import io.liquidsoftware.impossible.DecodingError
 import io.liquidsoftware.impossible.ErrorMessage
+import io.liquidsoftware.impossible.ProblemDetails
 import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.ValueFactory
 import io.liquidsoftware.impossible.contact.Email
@@ -21,6 +23,7 @@ import io.liquidsoftware.impossible.serialization.decodeValidated
 import io.liquidsoftware.impossible.serialization.impossibleSerializersModule
 import io.liquidsoftware.impossible.text.NonBlankString
 import io.liquidsoftware.impossible.text.Secret
+import io.liquidsoftware.impossible.toProblemDetails
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -77,21 +80,36 @@ data class GiftCard(@Contextual val balance: Money, @Contextual val recipient: E
 @Serializable
 data class Login(@Contextual val email: Email, @Serializable(with = SecretSerializer::class) val password: Secret)
 
+data class Gift(val from: Email, val to: Email) {
+    @Serializable
+    data class Input(val from: String?, val to: String?)
+
+    companion object : Composite<Input, Gift>({ input ->
+        val from by Email.field(input.from)
+        val to by Email.field(input.to)
+        ensure(from != to) { ErrorMessage("gift.same_person", "Choose someone else to receive the gift.") }
+        Gift(from, to)
+    })
+}
+
+object GiftSerializer : KSerializer<Gift> by Gift.asSerializer(
+    serialName = "com.example.bookshop.Gift",
+    input = Gift.Input.serializer(),
+    render = { gift -> Gift.Input(gift.from.toString(), gift.to.toString()) },
+)
+
 sealed interface ReviewSubmission {
     data class Accepted(val review: Review) : ReviewSubmission
-    data class Rejected(val serialName: String, val codes: List<String>) : ReviewSubmission
+    data class Rejected(val problem: ProblemDetails) : ReviewSubmission
     data object Malformed : ReviewSubmission
 }
 
 fun submitReview(body: String): ReviewSubmission =
-    either { json.decodeValidated(Review.serializer(), body) }.fold(
+    either { json.decodeValidated<Review>(body) }.fold(
         { failure ->
             when (failure) {
                 is DecodingError.Malformed -> ReviewSubmission.Malformed
-                is DecodingError.InvalidValue -> ReviewSubmission.Rejected(
-                    failure.typeName,
-                    failure.messages.map { it.code },
-                )
+                is DecodingError.InvalidValue -> ReviewSubmission.Rejected(failure.toProblemDetails())
             }
         },
         ReviewSubmission::Accepted,
@@ -113,13 +131,35 @@ class Step11JsonTest {
         val failure = assertFailsWith<InvalidValueException> { json.decodeFromString<Review>(sixStars) }
         assertEquals("io.liquidsoftware.impossible.numeric.BoundedInt", failure.serialName)
         assertEquals(listOf("bounded_int.out_of_range"), failure.messages.map { it.code })
-        assertIs<BoundedInt.Error.OutOfRange>(failure.errors.single())
-        assertEquals(
-            ReviewSubmission.Rejected("com.example.bookshop.Isbn", listOf("isbn.invalid")),
-            submitReview(body.replace("9780441013593", "978")),
-        )
+        assertIs<BoundedInt.Error.OutOfRange>(failure.errors.single().error)
         assertEquals(ReviewSubmission.Malformed, submitReview("{"))
         assertIs<ReviewSubmission.Accepted>(submitReview(body))
+    }
+
+    @Test
+    fun `a review reports every field that is wrong`() {
+        val rejected = submitReview("""{"isbn":"978","rating":"five","text":" "}""")
+        assertEquals(
+            listOf(
+                "/isbn isbn.invalid",
+                "/reviewer required.missing",
+                "/rating wire.wrong_form",
+                "/text non_blank_string.blank",
+            ),
+            assertIs<ReviewSubmission.Rejected>(rejected).problem.errors.map { "${it.pointer} ${it.code}" },
+        )
+    }
+
+    @Test
+    fun `a composite reports its failures in the document`() {
+        fun codes(body: String) =
+            either { json.decodeValidated(GiftSerializer, body) }.fold(
+                { it.toProblemDetails().errors.map { e -> "${e.pointer} ${e.code}" } },
+                { emptyList() },
+            )
+        assertEquals(listOf("/from required.missing", "/to email.invalid_format"), codes("""{"from":null,"to":"x"}"""))
+        assertEquals(listOf(" gift.same_person"), codes("""{"from":"ada@example.com","to":"ada@example.com"}"""))
+        assertEquals(emptyList(), codes("""{"from":"ada@example.com","to":"bob@example.com"}"""))
     }
 
     @Test

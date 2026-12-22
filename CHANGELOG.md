@@ -30,6 +30,13 @@ version may change the public API.
 - `toString` of a type that wraps one value returns that value: `Email` prints
   `ada@example.com` instead of `Email(value=ada@example.com)`, and `Money` prints
   `12.30 EUR`. `Secret` still prints no text.
+- `DecodingError.InvalidValue.errors` holds every failure with its path, as the `Invalid`
+  that a `Composite` raises, instead of the errors of one value. `DecodingError.pointer` is
+  gone, and `typeName` is always the requested type. Read `errors.first().path`, or keep
+  using `toProblemDetails()`. Both `InvalidValueException` classes changed in the same way.
+- JSON with a value of the wrong form, such as a number for an email address, is now
+  `InvalidValue` (422, `wire.wrong_form` at the field). It was `Malformed` (400,
+  `decoding.malformed`), which now means only that the text is not JSON.
 - The `linuxX64` target is no longer published. Projects that build a Linux native binary
   against impossible stay on 0.4.0 or open an issue.
 
@@ -45,6 +52,14 @@ version may change the public API.
   `range.outside`.
 - `Parse.int`, `long`, `boolean`, `date`, `instant` and `enum<E>()` read plain values from
   text with typed errors, so `Parse.int.andThen(PositiveInt)` checks a query parameter.
+- `decodeValidated` for kotlinx.serialization JSON reports everything that is wrong with a
+  document: each rejected, missing, unknown or wrongly typed field, with its JSON Pointer,
+  through nested objects, lists, maps and sealed types. Unknown enum and subclass names
+  list the accepted ones. `json.decodeValidated<Signup>(body)` finds the serializer itself.
+- `asSerializer` for a `Composite`, which reads its input class and reports each failure at
+  its field, and `ProblemDetailsSerializer` for `application/problem+json` bodies.
+- `WireError` (`wire.wrong_form` and `wire.unknown_field`), for a field that never reached
+  its factory.
 - `ErrorMessage` implements `ValidationError`, so a code and a sentence are enough for an
   error of your own.
 - `NonNegativeInt` and `NonNegativeLong`, for counts where zero is valid, with JSON support
@@ -66,6 +81,9 @@ version may change the public API.
 
 - Short decimal text with a huge exponent, such as `1E+2000000000`, can no longer crash or
   exhaust memory when the value is printed.
+- `decodeValidated` returns a typed error for a malformed `LocalDate`, `Instant`, `Duration`
+  or `Uuid`. The standard serializers throw a plain `IllegalArgumentException`, which used
+  to reach the caller.
 - `validate` reports every failure whatever the order of its fields. A dependent
   `field { }` or `fieldAt { }` that read a failed field used to end the whole block, so the
   fields declared after it were never checked. Now only that dependent field is skipped.

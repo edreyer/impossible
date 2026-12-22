@@ -79,7 +79,7 @@ class SerializersTest {
         val error = rejects<Signup>("""{"email":"not-an-email","password":"pw"}""")
         assertEquals("io.liquidsoftware.impossible.contact.Email", error.serialName)
         assertEquals(listOf("email.invalid_format"), error.messages.map { it.code })
-        assertTrue(error.errors.single() is Email.Error)
+        assertTrue(error.errors.single().error is Email.Error)
         assertEquals(
             listOf("positive_int.non_positive"),
             rejects<Order>("""{"quantity":0,"price":{"amount":"1","currency":"EUR"},"rating":1}""").messages.map {

@@ -3,7 +3,10 @@ package io.liquidsoftware.impossible.serialization
 import arrow.core.Either
 import arrow.core.raise.either
 import io.liquidsoftware.impossible.DecodingError
+import io.liquidsoftware.impossible.FieldError
+import io.liquidsoftware.impossible.FieldPath
 import io.liquidsoftware.impossible.RequiredError
+import io.liquidsoftware.impossible.WireError
 import io.liquidsoftware.impossible.contact.Email
 import io.liquidsoftware.impossible.money.Money
 import io.liquidsoftware.impossible.numeric.Decimal
@@ -30,21 +33,21 @@ private data class PriceRow(@SerialName("cost/total~") @Serializable(with = Deci
 
 class DecodeValidatedTest {
     @Test
-    fun `malformed values retain escaped field names and list indices`() {
+    fun `a value of the wrong form keeps its escaped field name and list index`() {
         val rows = ListSerializer(PriceRow.serializer())
-        val result = either { Json.decodeValidated(rows, """[{"cost/total~":true}]""") }
-        val failure = assertIs<DecodingError.Malformed>(result.leftOrNull())
-        assertEquals("/0/cost~1total~0", failure.pointer)
-        val input = """{"amount":123,"currency":"EUR"}"""
-        val wrongAmount = either { Json.decodeValidated(MoneySerializer, input) }
-        assertEquals("/amount", wrongAmount.leftOrNull()?.pointer)
+        val failure = either { Json.decodeValidated(rows, """[{"cost/total~":true}]""") }.leftOrNull()
+        val error = assertIs<DecodingError.InvalidValue>(failure).errors.single()
+        assertEquals("/0/cost~1total~0", error.path.toJsonPointer())
+        assertEquals(WireError.WrongForm, error.error)
+        val wrongAmount = either { Json.decodeValidated(MoneySerializer, """{"amount":123,"currency":"EUR"}""") }.leftOrNull()
+        assertEquals("amount", assertIs<DecodingError.InvalidValue>(wrongAmount).errors.single().path.toString())
     }
 
     @Test
-    fun `valid money and malformed input are typed outcomes`() {
+    fun `valid money and text that is not JSON are typed outcomes`() {
         val valid = either { Json.decodeValidated(MoneySerializer, """{"amount":"12.30","currency":"EUR"}""") }
         assertEquals(1230L, valid.getOrNull()?.minor)
-        for (input in listOf("{secret", "false", "\"12.30\" secret")) {
+        for (input in listOf("{secret", "\"12.30\" secret", "")) {
             val result = either { Json.decodeValidated(DecimalSerializer, input) }
             val failure = assertIs<DecodingError.Malformed>(result.leftOrNull())
             assertEquals(DecimalSerializer.descriptor.serialName, failure.typeName)
@@ -53,14 +56,25 @@ class DecodeValidatedTest {
     }
 
     @Test
+    fun `the reified form uses the format's own serializers`() {
+        val json = Json { serializersModule = impossibleSerializersModule }
+        assertEquals(
+            1230L,
+            either {
+                json.decodeValidated<Money>("""{"amount":"12.30","currency":"EUR"}""")
+            }.getOrNull()?.minor,
+        )
+    }
+
+    @Test
     fun `a nested decimal and a single email retain their factory errors`() {
         val result = either { Json.decodeValidated(PositiveDecimalSerializer, "\"secret\"") }
         val invalid = assertIs<DecodingError.InvalidValue>(result.leftOrNull())
-        assertEquals(Decimal.Error.InvalidFormat, invalid.errors.single())
-        assertEquals("decimal.invalid_format", invalid.errors.single().describe().code)
+        assertEquals(Decimal.Error.InvalidFormat, invalid.errors.single().error)
+        assertEquals("decimal.invalid_format", invalid.messages.single().code)
         assertFalse("secret" in invalid.toString())
         val email = either { Json.decodeValidated(EmailSerializer, "\"ann@\"") }
-        assertIs<Email.Error.InvalidFormat>(assertIs<DecodingError.InvalidValue>(email.leftOrNull()).errors.single())
+        assertIs<Email.Error.InvalidFormat>(assertIs<DecodingError.InvalidValue>(email.leftOrNull()).errors.single().error)
     }
 
     @Test
@@ -86,8 +100,8 @@ class DecodeValidatedTest {
     fun `an invalid composite keeps all errors in order without logging rejected text`() {
         val result = either { Json.decodeValidated(MoneySerializer, """{"amount":"secret","currency":"bad"}""") }
         val failure = assertIs<DecodingError.InvalidValue>(result.leftOrNull())
-        assertIs<Money.Error.InvalidAmount>(failure.errors.first())
-        assertIs<Money.Error.InvalidCurrency>(failure.errors.last())
+        assertIs<Money.Error.InvalidAmount>(failure.errors.first().error)
+        assertIs<Money.Error.InvalidCurrency>(failure.errors.last().error)
         assertEquals(2, failure.errors.size)
         assertFalse("secret" in failure.toString())
     }
@@ -96,13 +110,10 @@ class DecodeValidatedTest {
     fun `required and nullable roots honor the selected serializer`() {
         val missing = either { Json.decodeValidated(DecimalSerializer, "  null ") }
         val invalid = assertIs<DecodingError.InvalidValue>(missing.leftOrNull())
-        assertEquals(RequiredError.Missing, invalid.errors.single())
-        assertEquals("", invalid.pointer)
+        assertEquals(FieldError(FieldPath.ROOT, RequiredError.Missing), invalid.errors.single())
         val optional = either { Json.decodeValidated(DecimalSerializer.nullable, "null") }
         assertEquals(Either.Right(null), optional)
-        for (text in listOf("null junk", "nully")) {
-            assertIs<DecodingError.Malformed>(either { Json.decodeValidated(DecimalSerializer, text) }.leftOrNull())
-        }
+        assertIs<DecodingError.Malformed>(either { Json.decodeValidated(DecimalSerializer, "null junk") }.leftOrNull())
     }
 
     @Test

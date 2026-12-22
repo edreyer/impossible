@@ -7,6 +7,7 @@ import io.liquidsoftware.impossible.ErrorMessages
 import io.liquidsoftware.impossible.Parse
 import io.liquidsoftware.impossible.RequiredError
 import io.liquidsoftware.impossible.ValidationError
+import io.liquidsoftware.impossible.WireError
 import io.liquidsoftware.impossible.collections.BoundedList
 import io.liquidsoftware.impossible.collections.UniqueList
 import io.liquidsoftware.impossible.contact.Email
@@ -104,6 +105,8 @@ class ErrorLawsTest {
         ErrorMessages.describe(NonNegativeLong.Overflow),
         ErrorMessages.describe(RequiredError.Missing) { error: Nothing -> error },
         within(1..5).fromEither(6).leftOrNull()!!.describe(),
+        ErrorMessages.describe(WireError.WrongForm),
+        ErrorMessages.describe(WireError.UnknownField),
         ErrorMessages.describe(Parse.Error.NotAnInteger),
         ErrorMessages.describe(Parse.Error.IntegerOutOfRange(-1, 1)),
         ErrorMessages.describe(Parse.Error.NotABoolean),
@@ -118,7 +121,7 @@ class ErrorLawsTest {
      * breaking change.
      */
     private val publishedCodes = setOf(
-        "required.missing", "range.outside",
+        "required.missing", "range.outside", "wire.wrong_form", "wire.unknown_field",
         "parse.not_an_integer", "parse.integer_out_of_range", "parse.not_a_boolean",
         "parse.not_a_date", "parse.not_an_instant", "parse.unknown_option",
         "non_blank_string.blank", "non_blank_string.too_long",

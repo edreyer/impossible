@@ -3,6 +3,7 @@ package io.liquidsoftware.impossible.jackson
 import arrow.core.raise.either
 import io.liquidsoftware.impossible.DecodingError
 import io.liquidsoftware.impossible.RequiredError
+import io.liquidsoftware.impossible.WireError
 import io.liquidsoftware.impossible.collections.UniqueList
 import io.liquidsoftware.impossible.money.Money
 import io.liquidsoftware.impossible.numeric.Decimal
@@ -26,21 +27,21 @@ class DecodeValidatedTest {
         assertEquals("12.30", valid.getOrNull()?.toString())
         val result = either { mapper.decodeValidated(Decimal::class.java, "\"secret\"") }
         val invalid = assertIs<DecodingError.InvalidValue>(result.leftOrNull())
-        assertEquals(Decimal.Error.InvalidFormat, invalid.errors.single())
-        assertEquals("", invalid.pointer)
+        assertEquals(Decimal.Error.InvalidFormat, invalid.errors.single().error)
+        assertEquals("", invalid.errors.first().path.toJsonPointer())
         assertFalse("secret" in invalid.toString())
     }
 
     @Test
     fun `malformed or mismatched JSON is redacted and null cannot escape as success`() {
-        for (input in listOf("{secret", "false", "\"secret")) {
+        for (input in listOf("{secret", "\"secret", "")) {
             val result = either { mapper.decodeValidated(Decimal::class.java, input) }
             val failure = assertIs<DecodingError.Malformed>(result.leftOrNull())
             assertEquals(Decimal::class.java.name, failure.typeName)
             assertFalse("secret" in failure.toString())
         }
         val missing = either { mapper.decodeValidated(Decimal::class.java, "null") }
-        assertEquals(RequiredError.Missing, assertIs<DecodingError.InvalidValue>(missing.leftOrNull()).errors.single())
+        assertEquals(RequiredError.Missing, assertIs<DecodingError.InvalidValue>(missing.leftOrNull()).errors.single().error)
     }
 
     @Test
@@ -55,14 +56,14 @@ class DecodeValidatedTest {
         val type = object : TypeReference<UniqueList<PositiveInt>>() {}
         val missing = either { mapper.decodeValidated(type, "[1,null]") }
         val element = assertIs<DecodingError.InvalidValue>(missing.leftOrNull())
-        assertEquals("/1", element.pointer)
-        assertEquals(RequiredError.Missing, element.errors.single())
+        assertEquals("/1", element.errors.first().path.toJsonPointer())
+        assertEquals(RequiredError.Missing, element.errors.single().error)
         val input = """{"price":{"amount":"secret","currency":"bad"}}"""
         val result = either { mapper.decodeValidated(Review::class.java, input) }
         val failure = assertIs<DecodingError.InvalidValue>(result.leftOrNull())
-        assertEquals("/price", failure.pointer)
-        assertIs<Money.Error.InvalidAmount>(failure.errors.first())
-        assertIs<Money.Error.InvalidCurrency>(failure.errors.last())
+        assertEquals("/price", failure.errors.first().path.toJsonPointer())
+        assertIs<Money.Error.InvalidAmount>(failure.errors.first().error)
+        assertIs<Money.Error.InvalidCurrency>(failure.errors.last().error)
         assertEquals(2, failure.errors.size)
         assertFalse("secret" in failure.toString())
     }
@@ -71,8 +72,9 @@ class DecodeValidatedTest {
     fun `a wrong token retains the nested wire field`() {
         val input = """{"price":{"amount":123,"currency":"EUR"}}"""
         val result = either { mapper.decodeValidated(Review::class.java, input) }
-        val failure = assertIs<DecodingError.Malformed>(result.leftOrNull())
-        assertEquals("/price/amount", failure.pointer)
+        val failure = assertIs<DecodingError.InvalidValue>(result.leftOrNull())
+        assertEquals(WireError.WrongForm, failure.errors.single().error)
+        assertEquals("/price/amount", failure.errors.first().path.toJsonPointer())
         assertEquals("/price/amount", failure.toProblemDetails().errors.single().pointer)
     }
 

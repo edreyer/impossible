@@ -1,5 +1,6 @@
 package io.liquidsoftware.impossible.serialization
 
+import io.liquidsoftware.impossible.ProblemDetails
 import io.liquidsoftware.impossible.collections.UniqueList
 import io.liquidsoftware.impossible.contact.Email
 import io.liquidsoftware.impossible.contact.Phone
@@ -46,6 +47,7 @@ import kotlinx.serialization.modules.SerializersModule
  * 2.5 accepts `@Contextual`.
  */
 public val impossibleSerializersModule: SerializersModule = SerializersModule {
+    contextual(ProblemDetails::class, ProblemDetailsSerializer)
     contextual(NonBlankString::class, NonBlankStringSerializer)
     contextual(Slug::class, SlugSerializer)
     contextual(Secret::class, SecretSerializer)

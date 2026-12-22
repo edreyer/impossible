@@ -59,34 +59,46 @@ Text types are strings, integers are numbers, decimals are strings such as `"12.
 
 ## Handle invalid data with typed errors
 
-Import `arrow.core.raise.either` and `io.liquidsoftware.impossible.DecodingError`.
-The `decodeValidated` extension runs the real factory. Match both failure cases
-to decide how to respond.
+Import `arrow.core.raise.either`, `io.liquidsoftware.impossible.DecodingError`,
+`ProblemDetails` and `toProblemDetails`.
+The `decodeValidated` extension runs the real factories and checks every field. Match both
+failure cases to decide how to respond.
 
 ```kotlin
 sealed interface ReviewSubmission {
     data class Accepted(val review: Review) : ReviewSubmission
-    data class Rejected(val serialName: String, val codes: List<String>) : ReviewSubmission
+    data class Rejected(val problem: ProblemDetails) : ReviewSubmission
     data object Malformed : ReviewSubmission
 }
 
 fun submitReview(body: String): ReviewSubmission =
-    either { json.decodeValidated(Review.serializer(), body) }.fold(
+    either { json.decodeValidated<Review>(body) }.fold(
         { failure ->
             when (failure) {
                 is DecodingError.Malformed -> ReviewSubmission.Malformed
-                is DecodingError.InvalidValue -> ReviewSubmission.Rejected(
-                    failure.typeName,
-                    failure.messages.map { it.code },
-                )
+                is DecodingError.InvalidValue -> ReviewSubmission.Rejected(failure.toProblemDetails())
             }
         },
         ReviewSubmission::Accepted,
     )
 ```
 
-A rating of 6 produces `BoundedInt.Error.OutOfRange` in `errors` with the code
-`bounded_int.out_of_range`. Malformed JSON produces `DecodingError.Malformed`.
+A review with four things wrong gets four errors in one response:
+
+```json
+{"isbn":"978","rating":"five","text":" "}
+```
+
+| Pointer | Code |
+| --- | --- |
+| `/isbn` | `isbn.invalid` |
+| `/reviewer` | `required.missing` |
+| `/rating` | `wire.wrong_form` |
+| `/text` | `non_blank_string.blank` |
+
+`InvalidValue` means the text is JSON, and `toProblemDetails()` answers with 422. Its
+`errors` keep the typed errors, so a rating of 6 is a `BoundedInt.Error.OutOfRange`.
+`Malformed` means the text is not JSON at all, and `toProblemDetails()` answers with 400.
 Only direct framework calls such as `decodeFromString` require handling exceptions.
 
 ## The contextual module
@@ -101,9 +113,9 @@ val json: Json = Json { serializersModule = impossibleSerializersModule }
 data class GiftCard(@Contextual val balance: Money, @Contextual val recipient: Email)
 ```
 
-The module covers every type that needs no configuration. `TypedId` fields need
-`@Serializable(with = TypedIdSerializer::class)` instead, because the serialization
-plugin crashes on `@Contextual` for a generic value class.
+The module covers every type that needs no configuration. On Kotlin 2.4, `TypedId` fields
+need `@Serializable(with = TypedIdSerializer::class)` instead, because its serialization
+plugin crashes on `@Contextual` for a generic value class. Kotlin 2.5 fixes that.
 
 ## Secrets are never written
 
@@ -118,15 +130,34 @@ data class Login(@Contextual val email: Email, @Serializable(with = SecretSerial
 Decoding a `Login` works; encoding one throws `SerializationException`. Map secrets to
 something safe, such as a hash, before writing.
 
-## One error, or all of them?
+## Decode into the domain type, or into an input class?
 
-Use `decodeValidated` to stop at the first rejected value. Its factory may report
-several errors. Call `toProblemDetails()` on the failure to get a 400 for malformed
-input or a 422 for rejected values.
-For a form or an API where the client should see every problem at once, decode into
-a DTO of plain strings and numbers (such as step 9's `OrderInput`) and build the
-domain value with `validate { }` and the path-aware field helpers. Step 10 then turns all its failures into
-one problem details response.
+Decode straight into a class of domain types when each field stands on its own. The class
+needs no second copy with plain strings, and every failure is still reported.
+
+Use an input class and a `Composite` when a rule spans several fields or the wire form
+differs from the type. `asSerializer` joins the two, so `decodeValidated` still reports each
+failure at its place in the document:
+
+```kotlin
+data class Gift(val from: Email, val to: Email) {
+    @Serializable
+    data class Input(val from: String?, val to: String?)
+
+    companion object : Composite<Input, Gift>({ input ->
+        val from by Email.field(input.from)
+        val to by Email.field(input.to)
+        ensure(from != to) { ErrorMessage("gift.same_person", "Choose someone else to receive the gift.") }
+        Gift(from, to)
+    })
+}
+
+object GiftSerializer : KSerializer<Gift> by Gift.asSerializer(
+    serialName = "com.example.bookshop.Gift",
+    input = Gift.Input.serializer(),
+    render = { gift -> Gift.Input(gift.from.toString(), gift.to.toString()) },
+)
+```
 
 ## What you have now
 

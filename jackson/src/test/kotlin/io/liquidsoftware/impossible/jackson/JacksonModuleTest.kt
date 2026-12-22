@@ -97,13 +97,13 @@ class JacksonModuleTest {
         val failure = assertFailsWith<InvalidValueException> {
             mapper.readValue("""{"price":{"amount":"x","currency":"secret-input"}}""", Review::class.java)
         }
-        assertEquals("/price", failure.pointer)
+        assertEquals("/price", failure.errors.first().path.toJsonPointer())
         assertEquals(listOf("money.invalid_amount", "currency.unsupported"), failure.messages.map { it.code })
         assertTrue("money.invalid_amount" in failure.message.orEmpty())
         assertFalse("secret-input" in failure.message.orEmpty())
 
         val email = assertFailsWith<InvalidValueException> { mapper.readValue("\"ann@\"", Email::class.java) }
-        assertEquals("", email.pointer)
+        assertEquals("", email.errors.first().path.toJsonPointer())
         assertFalse("ann@" in email.message.orEmpty())
     }
 
@@ -145,7 +145,7 @@ class JacksonModuleTest {
         val tooMany = assertFailsWith<InvalidValueException> {
             mapper.readValue("""{"tags":["a","b","c","d"]}""", Review::class.java)
         }
-        assertEquals("/tags", tooMany.pointer)
+        assertEquals("/tags", tooMany.errors.first().path.toJsonPointer())
         val outOfRange = assertFailsWith<InvalidValueException> {
             mapper.readValue("""{"rating":9}""", Review::class.java)
         }
@@ -181,15 +181,15 @@ class JacksonModuleTest {
         val failure = assertFailsWith<InvalidValueException> {
             kotlinMapper.readValue<Signup>("""{"email":"nope","seats":2,"name":"Ann"}""")
         }
-        assertEquals("/email", failure.pointer)
+        assertEquals("/email", failure.errors.first().path.toJsonPointer())
     }
 
     @Test
     fun `unique lists report a missing element at its index`() {
         val type = object : TypeReference<UniqueList<PositiveInt>>() {}
         val failure = assertFailsWith<InvalidValueException> { mapper.readValue("[1,null]", type) }
-        assertEquals(RequiredError.Missing, failure.errors.single())
-        assertEquals("/1", failure.pointer)
+        assertEquals(RequiredError.Missing, failure.errors.single().error)
+        assertEquals("/1", failure.errors.first().path.toJsonPointer())
         assertEquals(listOf("required.missing"), failure.messages.map { it.code })
     }
 
@@ -198,7 +198,7 @@ class JacksonModuleTest {
         val failure = assertFailsWith<InvalidValueException> {
             mapper.readValue("""{"tags":[null]}""", Review::class.java)
         }
-        assertEquals(RequiredError.Missing, failure.errors.single())
-        assertEquals("/tags/0", failure.pointer)
+        assertEquals(RequiredError.Missing, failure.errors.single().error)
+        assertEquals("/tags/0", failure.errors.first().path.toJsonPointer())
     }
 }
