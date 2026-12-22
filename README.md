@@ -454,11 +454,11 @@ class Customer private constructor(val name: NonBlankString, val email: Email, v
 Choose `field` or `flatField` per nested factory: `field` keeps a nested batch
 together as one parent error, while `flatField` merges it into the parent's list.
 
-Reading a field's value is only safe once its validation has succeeded. Reading
-a failed field raises every error collected so far and ends the block, so read
-fields in the final constructor call, or inside a `field { }` block that depends
-on them. Inside such a block, ordinary `ensure` expresses a relationship between
-fields; it runs only when its inputs are valid:
+Read fields in the final constructor call, or inside a `field { }` block that depends
+on them. Reading a failed field ends the block that reads it: a dependent block is
+skipped, because its input is already reported, and every other field still runs in
+whatever order you declare them. Inside such a block, ordinary `ensure` expresses a
+relationship between fields; it runs only when its inputs are valid:
 
 ```kotlin
 val limits by field {
@@ -474,12 +474,9 @@ expose a `NonEmptyList<Error>` factory, as `Money.parser` does. Use the mapped
 `from(raw, onError = ...)` overload directly for composites that should stop at
 their first failure. `validate` has no field-count limit.
 
-The DSL is built on Arrow's accumulate API internally. That API is experimental in
-Arrow, so the library keeps it out of its own API: the block's receiver is the
-library's `ValidationScope<Error>` (a `Raise<Error>`, so `ensure` and `raise` work in
-it) and fields are the library's `Validated<A>`. No Arrow experimental type appears in
-a public signature, callers need no opt-in, and Arrow is an ordinary pinned
-dependency in [gradle/libs.versions.toml](gradle/libs.versions.toml).
+The block's receiver is a `ValidationScope<Error>`, which is an ordinary Arrow
+`Raise<Error>`, so `ensure` and `raise` work in it. The library does the accumulating
+itself and uses no experimental Arrow API.
 [ValidationTest](src/commonTest/kotlin/io/liquidsoftware/impossible/ValidationTest.kt)
 covers ordering, flattening, indexing, dependent blocks, and early reads.
 
