@@ -45,10 +45,10 @@ The library is published to Maven Central. Add it to your module's dependencies:
 
 ```kotlin-gradle
 dependencies {
-    implementation("io.liquidsoftware:impossible:0.4.0")
+    implementation("io.liquidsoftware:impossible:0.5.0")
     // Optional modules, used in steps 11 and 12:
-    implementation("io.liquidsoftware:impossible-serialization:0.4.0")
-    testImplementation("io.liquidsoftware:impossible-testing:0.4.0")
+    implementation("io.liquidsoftware:impossible-serialization:0.5.0")
+    testImplementation("io.liquidsoftware:impossible-testing:0.5.0")
 }
 ```
 
@@ -71,6 +71,6 @@ build if a snippet and its source drift apart. The sources are:
 - [`testing/src/commonTest/.../tutorial`](../../testing/src/commonTest/kotlin/io/liquidsoftware/impossible/testing/tutorial) for step 12.
 
 Each file ends with the tests for its step, which double as more examples. The
-[README](../../README.md) is the reference for every type's exact rules.
+[reference](../reference.md) has every type's exact rules.
 
 Start with the [quick start](00-quick-start.md).

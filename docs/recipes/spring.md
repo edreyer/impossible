@@ -19,8 +19,14 @@ jackson-module-kotlin when it is on the classpath, with the `JsonMapper` it buil
 class JacksonConfig {
     @Bean
     fun impossibleModule(): JacksonModule = ImpossibleModule()
+        .addDeserializer(Sku::class.java, Sku.asJacksonDeserializer("com.example.Sku", String::class.java))
+        .addSerializer(Sku::class.java, jacksonSerializer(Sku::value))
 }
 ```
+
+Add each value class of your own here, as `Sku` is above. jackson-module-kotlin calls the
+constructor of a value class that has no deserializer, even a private one, and so skips its
+rules. The order of the modules does not matter.
 
 ## The request
 

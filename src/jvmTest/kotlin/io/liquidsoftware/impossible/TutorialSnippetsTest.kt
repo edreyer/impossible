@@ -11,8 +11,8 @@ import kotlin.test.assertTrue
  * is ignored, so a snippet may be lifted out of a class body; anything else that differs
  * fails here with the chapter and the snippet's first line.
  *
- * README.md is checked the same way, but only for blocks marked with a `<!-- checked -->`
- * line just before the fence; their code lives in the `readme` test package.
+ * README.md and docs/reference.md are checked the same way, but only for blocks marked with a
+ * `<!-- checked -->` line just before the fence; their code lives in the `readme` test packages.
  */
 class TutorialSnippetsTest {
     private val root: File = generateSequence(File("").absoluteFile) { it.parentFile }
@@ -21,6 +21,7 @@ class TutorialSnippetsTest {
     private val sources = listOf(
         "src/commonTest/kotlin/io/liquidsoftware/impossible/tutorial",
         "serialization/src/commonTest/kotlin/io/liquidsoftware/impossible/serialization/tutorial",
+        "serialization/src/commonTest/kotlin/io/liquidsoftware/impossible/serialization/readme",
         "testing/src/commonTest/kotlin/io/liquidsoftware/impossible/testing/tutorial",
         "src/jvmTest/kotlin/io/liquidsoftware/impossible/readme",
         "src/commonTest/kotlin/io/liquidsoftware/impossible/recipes",
@@ -28,6 +29,34 @@ class TutorialSnippetsTest {
 
     /** Recipes whose code is compiled; the others say in their first line that they are not. */
     private val compiledRecipes = listOf(File(root, "docs/recipes/normalize-then-parse.md"))
+
+    @Test
+    fun `every link between the pages leads to a page and a heading that exist`() {
+        val pages = File(root, "docs").walk().filter { it.extension == "md" }.toList() +
+            listOf("README.md", "CONTRIBUTING.md", "CHANGELOG.md", "RELEASING.md").map { File(root, it) }
+        val broken = pages.flatMap { page ->
+            links(page.readText()).filterNot { link -> leadsSomewhere(page, link) }.map { "${page.name}: $it" }
+        }
+        assertEquals(emptyList(), broken, "Links that lead nowhere")
+    }
+
+    private fun links(markdown: String): List<String> =
+        Regex("""\]\(([^)\s]+)\)""").findAll(prose(markdown)).map { it.groupValues[1] }.filterNot { "://" in it }.toList()
+
+    /** The text without its code blocks, which can hold what looks like a link or a heading. */
+    private fun prose(markdown: String): String = markdown.replace(Regex("(?ms)^\\s*```.*?^\\s*```"), "")
+
+    private fun leadsSomewhere(page: File, link: String): Boolean {
+        val (path, heading) = link.substringBefore('#') to link.substringAfter('#', "")
+        val target = if (path.isEmpty()) page else File(page.parentFile, path)
+        return target.exists() && (heading.isEmpty() || heading in headings(target.readText()))
+    }
+
+    /** The anchors GitHub gives to headings: lower case, punctuation dropped, spaces as hyphens. */
+    private fun headings(markdown: String): List<String> =
+        Regex("(?m)^#+ (.+)$").findAll(prose(markdown)).map { match ->
+            match.groupValues[1].lowercase().filter { it.isLetterOrDigit() || it in " -_" }.replace(' ', '-')
+        }.toList()
 
     private fun normalized(lines: List<String>): String =
         lines.joinToString("\n", prefix = "\n", postfix = "\n") { it.trim() }
@@ -72,15 +101,17 @@ class TutorialSnippetsTest {
     }
 
     @Test
-    fun `every checked kotlin snippet in the README is compiled code`() {
+    fun `every checked kotlin snippet in the README and the reference is compiled code`() {
         val code = sources
             .flatMap { File(root, it).walk().filter { file -> file.extension == "kt" }.toList() }
             .map { normalized(it.readLines()) }
-        val checked = snippets(File(root, "README.md").readText(), markedOnly = true)
-        assertTrue(checked.isNotEmpty(), "Expected checked snippets in README.md")
-        val missing = checked
-            .filter { snippet -> code.none { normalized(snippet) in it } }
-            .map { snippet -> snippet.firstOrNull { it.isNotBlank() }?.trim() }
-        assertEquals(emptyList(), missing, "README snippets that no source contains")
+        val missing = listOf("README.md", "docs/reference.md").flatMap { page ->
+            val checked = snippets(File(root, page).readText(), markedOnly = true)
+            assertTrue(checked.isNotEmpty(), "Expected checked snippets in $page")
+            checked
+                .filter { snippet -> code.none { normalized(snippet) in it } }
+                .map { snippet -> "$page: ${snippet.firstOrNull { it.isNotBlank() }?.trim()}" }
+        }
+        assertEquals(emptyList(), missing, "Marked snippets that no source contains")
     }
 }

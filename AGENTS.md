@@ -198,7 +198,8 @@ their domain names, policies, authorization decisions, and workflows.
   fit, change it in `config/detekt/detekt.yml` with a comment saying why, or
   suppress it at the declaration with a reason. Use `-PdetektAutoCorrect` for
   formatting, and keep line coverage at or above the 90% floor.
-- Keep the README and API documentation aligned with the implementation.
+- Keep the documentation aligned with the implementation. `README.md` is a start page: keep
+  it short, and describe types, rules and errors in `docs/reference.md`.
 - Use Context7 for external API behavior or version-specific guidance. Resolve
   the library ID first, query one concept at a time, and reuse verified results.
   If coverage is missing or mismatched, consult official documentation or

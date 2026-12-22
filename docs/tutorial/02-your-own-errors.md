@@ -10,10 +10,11 @@ and `io.liquidsoftware.impossible.text.NonBlankString`.
 
 ## Wrapping a library error
 
-The library's types deliberately share no common error supertype. A
-`PositiveInt.Error` means "not a positive number" and nothing more; whether that number
-was a stock level, a page count or a quantity is your domain's business. Say so with
-your own error type, and map into it with the `onError` overload every factory has:
+Each library type has its own error. A `PositiveInt.Error` means "not a positive number"
+and nothing more; whether that number was a stock level, a page count or a quantity is
+your domain's business. The errors do share `ValidationError`, which the quick start used
+to describe any of them to a client, but it can't tell your code what went wrong. Say so
+with your own error type, and map into it with the `onError` overload every factory has:
 
 ```kotlin
 sealed interface StockError {
