@@ -38,8 +38,8 @@ class DecimalTypesTest {
         for (input in listOf(
             Decimal.fromTrusted("0.00100"),
             Decimal.fromTrusted("1E100"),
-            Decimal.of(1, Int.MAX_VALUE),
-            Decimal.of(1, Int.MIN_VALUE),
+            Decimal.of(1, Decimal.MAX_SCALE),
+            Decimal.of(1, -Decimal.MAX_SCALE),
         )) {
             assertEquals(
                 input,
@@ -92,9 +92,9 @@ class DecimalTypesTest {
     }
 
     @Test
-    fun `hashing never normalizes decimal scales beyond Decimal limits`() {
-        val first = Decimal.of(10, Int.MIN_VALUE)
-        val second = Decimal.of(100, Int.MIN_VALUE + 1)
+    fun `equal values hash alike at the scale limit`() {
+        val first = Decimal.of(10, -Decimal.MAX_SCALE)
+        val second = Decimal.of(100, -Decimal.MAX_SCALE + 1)
         val positive = either {
             val a = PositiveDecimal.from(first)
             val b = PositiveDecimal.from(second)

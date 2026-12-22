@@ -1,13 +1,15 @@
 package io.liquidsoftware.impossible.numeric
 
+import arrow.core.raise.Raise
 import java.math.BigDecimal
 import java.math.BigInteger
 
 /** The same value and scale as a `java.math.BigDecimal`. */
 public fun Decimal.toJavaBigDecimal(): BigDecimal = BigDecimal(BigInteger(unscaled.toString()), scale)
 
-/** The same value and scale as a [Decimal]. */
-public fun BigDecimal.toDecimal(): Decimal = Decimal.ofUnscaled(unscaledValue().toString(), scale())
+/** The same value and scale as a [Decimal]; a scale beyond [Decimal.MAX_SCALE] raises [Decimal.Error.OutOfRange]. */
+context(raise: Raise<Decimal.Error>)
+public fun BigDecimal.toDecimal(): Decimal = Decimal.ofUnscaled(unscaledValue().toString(), scale().toLong())
 
 public fun RoundingMode.toJavaRoundingMode(): java.math.RoundingMode = java.math.RoundingMode.valueOf(name)
 

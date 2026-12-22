@@ -29,7 +29,7 @@ class MoneyLawsTest {
     /** [count] amounts that share one randomly chosen currency. */
     private fun sameCurrency(count: Int, minor: LongRange = -DEFAULT_MAX_MINOR..DEFAULT_MAX_MINOR): Arb<List<Money>> =
         arbitrary {
-            val currency = Arb.constant(Currency.arb(monetaryOnly = true).bind())
+            val currency = Arb.constant(Currency.arb().bind())
             List(count) { Money.arb(currency, minor).bind() }
         }
 
@@ -41,7 +41,7 @@ class MoneyLawsTest {
     @Test
     fun `addition is commutative and associative with zero as identity`() = runTest {
         forAll(sameCurrency(3)) { (a, b, c) ->
-            val zero = attempt { Money.zero(a.currency) }.getOrNull()!!
+            val zero = Money.zero(a.currency)
             assertEquals(attempt { a.add(b) }, attempt { b.add(a) })
             assertEquals(attempt { a.add(b).add(c) }, attempt { a.add(b.add(c)) })
             assertEquals(Either.Right(a), attempt<Money.ArithmeticError, Money> { a.add(zero) })
@@ -53,7 +53,7 @@ class MoneyLawsTest {
     @Test
     fun `addition is exact or reports overflow`() = runTest {
         forAll(sameCurrency(2, Long.MIN_VALUE..Long.MAX_VALUE)) { (a, b) ->
-            val exact = valid { Decimal.of(a.minor) + Decimal.of(b.minor) }
+            val exact = Decimal.of(a.minor) + Decimal.of(b.minor)
             val fits = exact >= Decimal.of(Long.MIN_VALUE) && exact <= Decimal.of(Long.MAX_VALUE)
             val sum = attempt { a.add(b) }
             if (fits) {
@@ -112,8 +112,8 @@ class MoneyLawsTest {
     @Test
     fun `amounts finer than the minor unit are rejected not rounded`() = runTest {
         forAll(arbitrary { Money.arb().bind() to Arb.int(1..9).bind() }) { (money, digit) ->
-            val scale = money.currency.minorUnits!!
-            val finer = valid { money.amount + Decimal.of(digit.toLong(), scale + 1) }
+            val scale = money.currency.minorUnits
+            val finer = money.amount + Decimal.of(digit.toLong(), scale + 1)
             assertEquals(
                 Either.Left(Money.Error.NotInMinorUnits(finer, scale)),
                 attempt<Money.Error, Money> { Money.of(finer, money.currency) },
@@ -124,7 +124,7 @@ class MoneyLawsTest {
     @Test
     fun `sign refinements are closed under their operations`() = runTest {
         val positives = arbitrary {
-            val currency = Arb.constant(Currency.arb(monetaryOnly = true).bind())
+            val currency = Arb.constant(Currency.arb().bind())
             PositiveMoney.arb(currency).bind() to PositiveMoney.arb(currency).bind()
         }
         forAll(positives) { (a, b) ->

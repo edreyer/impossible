@@ -55,7 +55,6 @@ public value class NonNegativeMoney private constructor(public val money: Money)
         }
 
         /** Zero in [currency], such as an empty cart's total. */
-        context(raise: Raise<Money.Error>)
         public fun zero(currency: Currency): NonNegativeMoney = NonNegativeMoney(Money.zero(currency))
 
         internal fun fromTrustedMoney(value: Money): NonNegativeMoney = NonNegativeMoney(value)

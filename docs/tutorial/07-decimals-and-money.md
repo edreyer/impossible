@@ -17,10 +17,10 @@ scale of 2, `equals` includes the scale, and `compareTo` compares the number. So
 `12.30` and `12.3` are not equal but compare as the same amount.
 
 `Percentage` is a `Decimal` from 0 to 100: `Percentage.from(Decimal.fromTrusted("12.5"))`
-means 12.5%, and its `ratio` is exactly `0.125`. Access the ratio inside
-`Raise<Decimal.ArithmeticError>` because moving the point can overflow the scale.
+means 12.5%, and its `ratio` is exactly `0.125`.
 
-The same context lets you compose calculations and handle each possible failure.
+Adding and subtracting always succeed. Dividing can fail, so it needs a
+`Raise<Decimal.ArithmeticError>`:
 
 ```kotlin
 context(raise: Raise<Decimal.ArithmeticError>)
@@ -50,8 +50,9 @@ fun price(amount: String, currency: Currency): Money =
 `price("12.99", usd)` is 1299 cents. `price("12.995", usd)` raises
 `NotInMinorUnits(12.995, 2)`: deciding how to round is your job, not the parser's.
 Use `dollars` only with trusted literals. For input from a user, `Decimal.parse`
-raises `Decimal.Error.InvalidFormat`. The `price` function uses the same parser
-through `Decimal.from` and maps that failure to `Money.Error.InvalidAmount`.
+raises `Decimal.Error.InvalidFormat`, or `OutOfRange` for a number with more than 1,000
+decimal places or an exponent above 1,000. The `price` function uses the same parser
+through `Decimal.from` and maps its failures to `Money.Error.InvalidAmount`.
 
 ## A price tag: parse, refine, accumulate
 

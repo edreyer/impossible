@@ -20,7 +20,7 @@ import io.liquidsoftware.impossible.validate
 /**
  * A signed whole number of a currency's minor units ([minor]), such as 1234 cents for
  * USD 12.34 or 1234 yen for JPY 1234. An amount finer than the minor unit cannot be
- * represented, and currencies without a minor unit (XAU, XXX) cannot be money.
+ * represented.
  * Equality and hashing use [minor] and [currency]. Exact operations raise only on
  * currency mismatch or [Long] overflow; operations that can produce a fraction of a
  * minor unit take an explicit [RoundingMode]. Keep sub-minor values such as unit
@@ -38,9 +38,6 @@ public class Money private constructor(public val minor: Long, public val curren
 
         public data class InvalidAmount(val value: String) : Error
         public data class InvalidCurrency(val cause: Currency.Error) : Error
-
-        /** The currency has no minor unit (such as XAU or XXX). */
-        public data class NoMinorUnits(val currency: Currency) : Error
 
         /** The amount has more decimal places than the currency's minor unit. */
         public data class NotInMinorUnits(val amount: Decimal, val minorUnits: Int) : Error
@@ -105,10 +102,8 @@ public class Money private constructor(public val minor: Long, public val curren
     context(raise: Raise<ArithmeticError>)
     public fun multiply(factor: Decimal, roundingMode: RoundingMode): Money =
         calculate {
-            // Multiplying minor units keeps the factor's scale, even at Int.MAX_VALUE.
-            val product = Decimal.of(minor) * factor
-            raise.ensure(!product.wouldOverflowOnExpansion(0)) { ArithmeticError.Overflow }
-            product.setScale(0, roundingMode)
+            // Multiplying minor units keeps the factor's scale.
+            (Decimal.of(minor) * factor).setScale(0, roundingMode)
         }
 
     /** The given share of this amount, rounded to minor units: 10% of USD 50.00 is USD 5.00. */
@@ -120,14 +115,8 @@ public class Money private constructor(public val minor: Long, public val curren
         }
 
     context(raise: Raise<ArithmeticError>)
-    public fun divide(divisor: Decimal, roundingMode: RoundingMode): Money {
-        raise.ensure(divisor.sign != 0) { ArithmeticError.DivisionByZero }
-        // Even a single minor unit divided by less than 10^-19 cannot fit in a Long.
-        raise.ensure(minor == 0L || divisor.scale.toLong() - divisor.precision < MAX_MINOR_DIGITS) {
-            ArithmeticError.Overflow
-        }
-        return calculate { Decimal.of(minor).divide(divisor, 0, roundingMode) }
-    }
+    public fun divide(divisor: Decimal, roundingMode: RoundingMode): Money =
+        calculate { Decimal.of(minor).divide(divisor, 0, roundingMode) }
 
     /**
      * Splits this amount into parts proportional to [ratios], so the parts always sum
@@ -180,7 +169,7 @@ public class Money private constructor(public val minor: Long, public val curren
             when (error) {
                 Decimal.ArithmeticError.DivisionByZero -> ArithmeticError.DivisionByZero
                 Decimal.ArithmeticError.RoundingRequired -> ArithmeticError.RoundingRequired
-                Decimal.ArithmeticError.ScaleOverflow, Decimal.ArithmeticError.ExpansionLimitExceeded -> ArithmeticError.Overflow
+                Decimal.ArithmeticError.ScaleOverflow -> ArithmeticError.Overflow
             }
         }) { operation() }
         val minorUnits = raise.ensureNotNull(result.unscaledLongOrNull()) { ArithmeticError.Overflow }
@@ -194,12 +183,7 @@ public class Money private constructor(public val minor: Long, public val curren
     override fun toString(): String = "Money(amount=${amount.toPlainString()}, currency=${currency.code})"
 
     public companion object : ValueFactory<Input, Error, Money> {
-        private const val MAX_MINOR_DIGITS = 19
         private const val PERCENT_PRODUCT_SCALE = -2
-
-        // Detect definite overflow before asking Decimal to expand a very large power of ten.
-        private fun Decimal.wouldOverflowOnExpansion(targetScale: Int): Boolean =
-            sign != 0 && targetScale.toLong() - scale >= MAX_MINOR_DIGITS
 
         /** Validates the currency, then requires the amount to be exact in its minor units. */
         context(raise: Raise<Error>)
@@ -224,15 +208,11 @@ public class Money private constructor(public val minor: Long, public val curren
         /** An amount in major units, such as `12.34` USD; `12.345` USD is rejected, not rounded. */
         context(raise: Raise<Error>)
         public fun of(amount: Decimal, currency: Currency): Money {
-            val scale = minorUnitsOf(currency)
-            raise.ensure(!amount.wouldOverflowOnExpansion(scale)) { Error.OutOfRange(amount) }
+            val scale = currency.minorUnits
             val exact = raise.withError({ error: Decimal.ArithmeticError ->
                 when (error) {
                     Decimal.ArithmeticError.RoundingRequired -> Error.NotInMinorUnits(amount, scale)
-                    Decimal.ArithmeticError.ExpansionLimitExceeded,
-                    Decimal.ArithmeticError.ScaleOverflow,
-                    Decimal.ArithmeticError.DivisionByZero,
-                    -> Error.OutOfRange(amount)
+                    Decimal.ArithmeticError.ScaleOverflow, Decimal.ArithmeticError.DivisionByZero -> Error.OutOfRange(amount)
                 }
             }) { amount.setScale(scale, RoundingMode.UNNECESSARY) }
             val minor = raise.ensureNotNull(exact.unscaledLongOrNull()) { Error.OutOfRange(amount) }
@@ -240,21 +220,15 @@ public class Money private constructor(public val minor: Long, public val curren
         }
 
         /** An amount in minor units, such as 1234 cents. */
-        context(raise: Raise<Error>)
-        public fun ofMinor(minor: Long, currency: Currency): Money = Money(minor, currency, minorUnitsOf(currency))
+        public fun ofMinor(minor: Long, currency: Currency): Money = Money(minor, currency, currency.minorUnits)
 
         /** Zero in [currency]. */
-        context(raise: Raise<Error>)
         public fun zero(currency: Currency): Money = ofMinor(0, currency)
 
         /** The sum of [values], which must all share one currency. */
         context(raise: Raise<ArithmeticError>)
         public fun sum(values: NonEmptyList<Money>): Money =
             values.tail.fold(values.head) { total, next -> total.add(next) }
-
-        context(raise: Raise<Error>)
-        private fun minorUnitsOf(currency: Currency): Int =
-            raise.ensureNotNull(currency.minorUnits) { Error.NoMinorUnits(currency) }
 
         context(raise: Raise<Error>)
         private fun parseAmount(value: String): Decimal =

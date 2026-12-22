@@ -493,19 +493,6 @@ final class io.liquidsoftware.impossible.money/Money { // io.liquidsoftware.impo
             final fun toString(): kotlin/String // io.liquidsoftware.impossible.money/Money.Error.InvalidCurrency.toString|toString(){}[0]
         }
 
-        final class NoMinorUnits : io.liquidsoftware.impossible.money/Money.Error { // io.liquidsoftware.impossible.money/Money.Error.NoMinorUnits|null[0]
-            constructor <init>(io.liquidsoftware.impossible.money/Currency) // io.liquidsoftware.impossible.money/Money.Error.NoMinorUnits.<init>|<init>(io.liquidsoftware.impossible.money.Currency){}[0]
-
-            final val currency // io.liquidsoftware.impossible.money/Money.Error.NoMinorUnits.currency|{}currency[0]
-                final fun <get-currency>(): io.liquidsoftware.impossible.money/Currency // io.liquidsoftware.impossible.money/Money.Error.NoMinorUnits.currency.<get-currency>|<get-currency>(){}[0]
-
-            final fun component1(): io.liquidsoftware.impossible.money/Currency // io.liquidsoftware.impossible.money/Money.Error.NoMinorUnits.component1|component1(){}[0]
-            final fun copy(io.liquidsoftware.impossible.money/Currency = ...): io.liquidsoftware.impossible.money/Money.Error.NoMinorUnits // io.liquidsoftware.impossible.money/Money.Error.NoMinorUnits.copy|copy(io.liquidsoftware.impossible.money.Currency){}[0]
-            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible.money/Money.Error.NoMinorUnits.equals|equals(kotlin.Any?){}[0]
-            final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible.money/Money.Error.NoMinorUnits.hashCode|hashCode(){}[0]
-            final fun toString(): kotlin/String // io.liquidsoftware.impossible.money/Money.Error.NoMinorUnits.toString|toString(){}[0]
-        }
-
         final class NotInMinorUnits : io.liquidsoftware.impossible.money/Money.Error { // io.liquidsoftware.impossible.money/Money.Error.NotInMinorUnits|null[0]
             constructor <init>(io.liquidsoftware.impossible.numeric/Decimal, kotlin/Int) // io.liquidsoftware.impossible.money/Money.Error.NotInMinorUnits.<init>|<init>(io.liquidsoftware.impossible.numeric.Decimal;kotlin.Int){}[0]
 
@@ -575,8 +562,8 @@ final class io.liquidsoftware.impossible.money/Money { // io.liquidsoftware.impo
         final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.money/Money.ArithmeticError>)).sum(arrow.core/NonEmptyList<io.liquidsoftware.impossible.money/Money>): io.liquidsoftware.impossible.money/Money // io.liquidsoftware.impossible.money/Money.Companion.sum|sum(arrow.core.raise.Raise<io.liquidsoftware.impossible.money.Money.ArithmeticError>)(arrow.core.NonEmptyList<io.liquidsoftware.impossible.money.Money>){}[0]
         final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.money/Money.Error>)).from(io.liquidsoftware.impossible.money/Money.Input): io.liquidsoftware.impossible.money/Money // io.liquidsoftware.impossible.money/Money.Companion.from|from(arrow.core.raise.Raise<io.liquidsoftware.impossible.money.Money.Error>)(io.liquidsoftware.impossible.money.Money.Input){}[0]
         final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.money/Money.Error>)).of(io.liquidsoftware.impossible.numeric/Decimal, io.liquidsoftware.impossible.money/Currency): io.liquidsoftware.impossible.money/Money // io.liquidsoftware.impossible.money/Money.Companion.of|of(arrow.core.raise.Raise<io.liquidsoftware.impossible.money.Money.Error>)(io.liquidsoftware.impossible.numeric.Decimal;io.liquidsoftware.impossible.money.Currency){}[0]
-        final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.money/Money.Error>)).ofMinor(kotlin/Long, io.liquidsoftware.impossible.money/Currency): io.liquidsoftware.impossible.money/Money // io.liquidsoftware.impossible.money/Money.Companion.ofMinor|ofMinor(arrow.core.raise.Raise<io.liquidsoftware.impossible.money.Money.Error>)(kotlin.Long;io.liquidsoftware.impossible.money.Currency){}[0]
-        final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.money/Money.Error>)).zero(io.liquidsoftware.impossible.money/Currency): io.liquidsoftware.impossible.money/Money // io.liquidsoftware.impossible.money/Money.Companion.zero|zero(arrow.core.raise.Raise<io.liquidsoftware.impossible.money.Money.Error>)(io.liquidsoftware.impossible.money.Currency){}[0]
+        final fun ofMinor(kotlin/Long, io.liquidsoftware.impossible.money/Currency): io.liquidsoftware.impossible.money/Money // io.liquidsoftware.impossible.money/Money.Companion.ofMinor|ofMinor(kotlin.Long;io.liquidsoftware.impossible.money.Currency){}[0]
+        final fun zero(io.liquidsoftware.impossible.money/Currency): io.liquidsoftware.impossible.money/Money // io.liquidsoftware.impossible.money/Money.Companion.zero|zero(io.liquidsoftware.impossible.money.Currency){}[0]
     }
 }
 
@@ -625,15 +612,15 @@ final class io.liquidsoftware.impossible.numeric/Decimal : kotlin/Comparable<io.
         final fun <get-sign>(): kotlin/Int // io.liquidsoftware.impossible.numeric/Decimal.sign.<get-sign>|<get-sign>(){}[0]
 
     final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError>)).divide(io.liquidsoftware.impossible.numeric/Decimal, kotlin/Int, io.liquidsoftware.impossible.numeric/RoundingMode): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Decimal.divide|divide(arrow.core.raise.Raise<io.liquidsoftware.impossible.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.impossible.numeric.Decimal;kotlin.Int;io.liquidsoftware.impossible.numeric.RoundingMode){}[0]
-    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError>)).minus(io.liquidsoftware.impossible.numeric/Decimal): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Decimal.minus|minus(arrow.core.raise.Raise<io.liquidsoftware.impossible.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.impossible.numeric.Decimal){}[0]
     final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError>)).movePointLeft(kotlin/Int): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Decimal.movePointLeft|movePointLeft(arrow.core.raise.Raise<io.liquidsoftware.impossible.numeric.Decimal.ArithmeticError>)(kotlin.Int){}[0]
-    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError>)).plus(io.liquidsoftware.impossible.numeric/Decimal): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Decimal.plus|plus(arrow.core.raise.Raise<io.liquidsoftware.impossible.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.impossible.numeric.Decimal){}[0]
     final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError>)).setScale(kotlin/Int, io.liquidsoftware.impossible.numeric/RoundingMode): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Decimal.setScale|setScale(arrow.core.raise.Raise<io.liquidsoftware.impossible.numeric.Decimal.ArithmeticError>)(kotlin.Int;io.liquidsoftware.impossible.numeric.RoundingMode){}[0]
     final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError>)).times(io.liquidsoftware.impossible.numeric/Decimal): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Decimal.times|times(arrow.core.raise.Raise<io.liquidsoftware.impossible.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.impossible.numeric.Decimal){}[0]
     final fun abs(): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Decimal.abs|abs(){}[0]
     final fun compareTo(io.liquidsoftware.impossible.numeric/Decimal): kotlin/Int // io.liquidsoftware.impossible.numeric/Decimal.compareTo|compareTo(io.liquidsoftware.impossible.numeric.Decimal){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible.numeric/Decimal.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible.numeric/Decimal.hashCode|hashCode(){}[0]
+    final fun minus(io.liquidsoftware.impossible.numeric/Decimal): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Decimal.minus|minus(io.liquidsoftware.impossible.numeric.Decimal){}[0]
+    final fun plus(io.liquidsoftware.impossible.numeric/Decimal): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Decimal.plus|plus(io.liquidsoftware.impossible.numeric.Decimal){}[0]
     final fun toPlainString(): kotlin/String // io.liquidsoftware.impossible.numeric/Decimal.toPlainString|toPlainString(){}[0]
     final fun toString(): kotlin/String // io.liquidsoftware.impossible.numeric/Decimal.toString|toString(){}[0]
     final fun unaryMinus(): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Decimal.unaryMinus|unaryMinus(){}[0]
@@ -645,12 +632,6 @@ final class io.liquidsoftware.impossible.numeric/Decimal : kotlin/Comparable<io.
             final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError.DivisionByZero.equals|equals(kotlin.Any?){}[0]
             final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError.DivisionByZero.hashCode|hashCode(){}[0]
             final fun toString(): kotlin/String // io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError.DivisionByZero.toString|toString(){}[0]
-        }
-
-        final object ExpansionLimitExceeded : io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError { // io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError.ExpansionLimitExceeded|null[0]
-            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError.ExpansionLimitExceeded.equals|equals(kotlin.Any?){}[0]
-            final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError.ExpansionLimitExceeded.hashCode|hashCode(){}[0]
-            final fun toString(): kotlin/String // io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError.ExpansionLimitExceeded.toString|toString(){}[0]
         }
 
         final object RoundingRequired : io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError { // io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError.RoundingRequired|null[0]
@@ -674,11 +655,17 @@ final class io.liquidsoftware.impossible.numeric/Decimal : kotlin/Comparable<io.
             final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible.numeric/Decimal.Error.InvalidFormat.hashCode|hashCode(){}[0]
             final fun toString(): kotlin/String // io.liquidsoftware.impossible.numeric/Decimal.Error.InvalidFormat.toString|toString(){}[0]
         }
+
+        final object OutOfRange : io.liquidsoftware.impossible.numeric/Decimal.Error { // io.liquidsoftware.impossible.numeric/Decimal.Error.OutOfRange|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible.numeric/Decimal.Error.OutOfRange.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible.numeric/Decimal.Error.OutOfRange.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.liquidsoftware.impossible.numeric/Decimal.Error.OutOfRange.toString|toString(){}[0]
+        }
     }
 
     final object Companion : io.liquidsoftware.impossible/ValueFactory<kotlin/String, io.liquidsoftware.impossible.numeric/Decimal.Error, io.liquidsoftware.impossible.numeric/Decimal> { // io.liquidsoftware.impossible.numeric/Decimal.Companion|null[0]
-        final const val MAX_EXPANSION_DIGITS // io.liquidsoftware.impossible.numeric/Decimal.Companion.MAX_EXPANSION_DIGITS|{}MAX_EXPANSION_DIGITS[0]
-            final fun <get-MAX_EXPANSION_DIGITS>(): kotlin/Int // io.liquidsoftware.impossible.numeric/Decimal.Companion.MAX_EXPANSION_DIGITS.<get-MAX_EXPANSION_DIGITS>|<get-MAX_EXPANSION_DIGITS>(){}[0]
+        final const val MAX_SCALE // io.liquidsoftware.impossible.numeric/Decimal.Companion.MAX_SCALE|{}MAX_SCALE[0]
+            final fun <get-MAX_SCALE>(): kotlin/Int // io.liquidsoftware.impossible.numeric/Decimal.Companion.MAX_SCALE.<get-MAX_SCALE>|<get-MAX_SCALE>(){}[0]
 
         final val ONE // io.liquidsoftware.impossible.numeric/Decimal.Companion.ONE|{}ONE[0]
             final fun <get-ONE>(): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Decimal.Companion.ONE.<get-ONE>|<get-ONE>(){}[0]
@@ -697,10 +684,10 @@ final class io.liquidsoftware.impossible.numeric/NegativeDecimal : kotlin/Compar
     final val value // io.liquidsoftware.impossible.numeric/NegativeDecimal.value|{}value[0]
         final fun <get-value>(): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/NegativeDecimal.value.<get-value>|<get-value>(){}[0]
 
-    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError>)).plus(io.liquidsoftware.impossible.numeric/NegativeDecimal): io.liquidsoftware.impossible.numeric/NegativeDecimal // io.liquidsoftware.impossible.numeric/NegativeDecimal.plus|plus(arrow.core.raise.Raise<io.liquidsoftware.impossible.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.impossible.numeric.NegativeDecimal){}[0]
     final fun compareTo(io.liquidsoftware.impossible.numeric/NegativeDecimal): kotlin/Int // io.liquidsoftware.impossible.numeric/NegativeDecimal.compareTo|compareTo(io.liquidsoftware.impossible.numeric.NegativeDecimal){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible.numeric/NegativeDecimal.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible.numeric/NegativeDecimal.hashCode|hashCode(){}[0]
+    final fun plus(io.liquidsoftware.impossible.numeric/NegativeDecimal): io.liquidsoftware.impossible.numeric/NegativeDecimal // io.liquidsoftware.impossible.numeric/NegativeDecimal.plus|plus(io.liquidsoftware.impossible.numeric.NegativeDecimal){}[0]
     final fun toString(): kotlin/String // io.liquidsoftware.impossible.numeric/NegativeDecimal.toString|toString(){}[0]
     final fun unaryMinus(): io.liquidsoftware.impossible.numeric/PositiveDecimal // io.liquidsoftware.impossible.numeric/NegativeDecimal.unaryMinus|unaryMinus(){}[0]
 
@@ -730,10 +717,10 @@ final class io.liquidsoftware.impossible.numeric/NonNegativeDecimal : kotlin/Com
     final val value // io.liquidsoftware.impossible.numeric/NonNegativeDecimal.value|{}value[0]
         final fun <get-value>(): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/NonNegativeDecimal.value.<get-value>|<get-value>(){}[0]
 
-    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError>)).plus(io.liquidsoftware.impossible.numeric/NonNegativeDecimal): io.liquidsoftware.impossible.numeric/NonNegativeDecimal // io.liquidsoftware.impossible.numeric/NonNegativeDecimal.plus|plus(arrow.core.raise.Raise<io.liquidsoftware.impossible.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.impossible.numeric.NonNegativeDecimal){}[0]
     final fun compareTo(io.liquidsoftware.impossible.numeric/NonNegativeDecimal): kotlin/Int // io.liquidsoftware.impossible.numeric/NonNegativeDecimal.compareTo|compareTo(io.liquidsoftware.impossible.numeric.NonNegativeDecimal){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible.numeric/NonNegativeDecimal.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible.numeric/NonNegativeDecimal.hashCode|hashCode(){}[0]
+    final fun plus(io.liquidsoftware.impossible.numeric/NonNegativeDecimal): io.liquidsoftware.impossible.numeric/NonNegativeDecimal // io.liquidsoftware.impossible.numeric/NonNegativeDecimal.plus|plus(io.liquidsoftware.impossible.numeric.NonNegativeDecimal){}[0]
     final fun toString(): kotlin/String // io.liquidsoftware.impossible.numeric/NonNegativeDecimal.toString|toString(){}[0]
 
     sealed interface Error : io.liquidsoftware.impossible/ValidationError { // io.liquidsoftware.impossible.numeric/NonNegativeDecimal.Error|null[0]
@@ -762,8 +749,8 @@ final class io.liquidsoftware.impossible.numeric/NonNegativeDecimal : kotlin/Com
 }
 
 final class io.liquidsoftware.impossible.numeric/Percentage : kotlin/Comparable<io.liquidsoftware.impossible.numeric/Percentage> { // io.liquidsoftware.impossible.numeric/Percentage|null[0]
-    final val ratio // io.liquidsoftware.impossible.numeric/Percentage.ratio|(arrow.core.raise.Raise<io.liquidsoftware.impossible.numeric.Decimal.ArithmeticError>){}ratio[0]
-        final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError>)).<get-ratio>(): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Percentage.ratio.<get-ratio>|<get-ratio>(arrow.core.raise.Raise<io.liquidsoftware.impossible.numeric.Decimal.ArithmeticError>)(){}[0]
+    final val ratio // io.liquidsoftware.impossible.numeric/Percentage.ratio|{}ratio[0]
+        final fun <get-ratio>(): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Percentage.ratio.<get-ratio>|<get-ratio>(){}[0]
     final val value // io.liquidsoftware.impossible.numeric/Percentage.value|{}value[0]
         final fun <get-value>(): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/Percentage.value.<get-value>|<get-value>(){}[0]
 
@@ -798,10 +785,10 @@ final class io.liquidsoftware.impossible.numeric/PositiveDecimal : kotlin/Compar
     final val value // io.liquidsoftware.impossible.numeric/PositiveDecimal.value|{}value[0]
         final fun <get-value>(): io.liquidsoftware.impossible.numeric/Decimal // io.liquidsoftware.impossible.numeric/PositiveDecimal.value.<get-value>|<get-value>(){}[0]
 
-    final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.numeric/Decimal.ArithmeticError>)).plus(io.liquidsoftware.impossible.numeric/PositiveDecimal): io.liquidsoftware.impossible.numeric/PositiveDecimal // io.liquidsoftware.impossible.numeric/PositiveDecimal.plus|plus(arrow.core.raise.Raise<io.liquidsoftware.impossible.numeric.Decimal.ArithmeticError>)(io.liquidsoftware.impossible.numeric.PositiveDecimal){}[0]
     final fun compareTo(io.liquidsoftware.impossible.numeric/PositiveDecimal): kotlin/Int // io.liquidsoftware.impossible.numeric/PositiveDecimal.compareTo|compareTo(io.liquidsoftware.impossible.numeric.PositiveDecimal){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible.numeric/PositiveDecimal.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible.numeric/PositiveDecimal.hashCode|hashCode(){}[0]
+    final fun plus(io.liquidsoftware.impossible.numeric/PositiveDecimal): io.liquidsoftware.impossible.numeric/PositiveDecimal // io.liquidsoftware.impossible.numeric/PositiveDecimal.plus|plus(io.liquidsoftware.impossible.numeric.PositiveDecimal){}[0]
     final fun toNonNegativeDecimal(): io.liquidsoftware.impossible.numeric/NonNegativeDecimal // io.liquidsoftware.impossible.numeric/PositiveDecimal.toNonNegativeDecimal|toNonNegativeDecimal(){}[0]
     final fun toString(): kotlin/String // io.liquidsoftware.impossible.numeric/PositiveDecimal.toString|toString(){}[0]
     final fun unaryMinus(): io.liquidsoftware.impossible.numeric/NegativeDecimal // io.liquidsoftware.impossible.numeric/PositiveDecimal.unaryMinus|unaryMinus(){}[0]
@@ -1374,7 +1361,7 @@ final value class io.liquidsoftware.impossible.money/Currency { // io.liquidsoft
     final val code // io.liquidsoftware.impossible.money/Currency.code|{}code[0]
         final fun <get-code>(): kotlin/String // io.liquidsoftware.impossible.money/Currency.code.<get-code>|<get-code>(){}[0]
     final val minorUnits // io.liquidsoftware.impossible.money/Currency.minorUnits|{}minorUnits[0]
-        final fun <get-minorUnits>(): kotlin/Int? // io.liquidsoftware.impossible.money/Currency.minorUnits.<get-minorUnits>|<get-minorUnits>(){}[0]
+        final fun <get-minorUnits>(): kotlin/Int // io.liquidsoftware.impossible.money/Currency.minorUnits.<get-minorUnits>|<get-minorUnits>(){}[0]
 
     final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible.money/Currency.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible.money/Currency.hashCode|hashCode(){}[0]
@@ -1468,8 +1455,8 @@ final value class io.liquidsoftware.impossible.money/NonNegativeMoney { // io.li
     }
 
     final object Companion : io.liquidsoftware.impossible/ValueFactory<io.liquidsoftware.impossible.money/Money, io.liquidsoftware.impossible.money/NonNegativeMoney.Error, io.liquidsoftware.impossible.money/NonNegativeMoney> { // io.liquidsoftware.impossible.money/NonNegativeMoney.Companion|null[0]
-        final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.money/Money.Error>)).zero(io.liquidsoftware.impossible.money/Currency): io.liquidsoftware.impossible.money/NonNegativeMoney // io.liquidsoftware.impossible.money/NonNegativeMoney.Companion.zero|zero(arrow.core.raise.Raise<io.liquidsoftware.impossible.money.Money.Error>)(io.liquidsoftware.impossible.money.Currency){}[0]
         final fun (context(arrow.core.raise/Raise<io.liquidsoftware.impossible.money/NonNegativeMoney.Error>)).from(io.liquidsoftware.impossible.money/Money): io.liquidsoftware.impossible.money/NonNegativeMoney // io.liquidsoftware.impossible.money/NonNegativeMoney.Companion.from|from(arrow.core.raise.Raise<io.liquidsoftware.impossible.money.NonNegativeMoney.Error>)(io.liquidsoftware.impossible.money.Money){}[0]
+        final fun zero(io.liquidsoftware.impossible.money/Currency): io.liquidsoftware.impossible.money/NonNegativeMoney // io.liquidsoftware.impossible.money/NonNegativeMoney.Companion.zero|zero(io.liquidsoftware.impossible.money.Currency){}[0]
     }
 }
 

@@ -69,12 +69,11 @@ public final class io/liquidsoftware/impossible/testing/LocaleArbsKt {
 
 public final class io/liquidsoftware/impossible/testing/MoneyArbsKt {
 	public static final field DEFAULT_MAX_MINOR J
-	public static final fun arb (Lio/liquidsoftware/impossible/money/Currency$Companion;Z)Lio/kotest/property/Arb;
+	public static final fun arb (Lio/liquidsoftware/impossible/money/Currency$Companion;)Lio/kotest/property/Arb;
 	public static final fun arb (Lio/liquidsoftware/impossible/money/Money$Companion;Lio/kotest/property/Arb;Lkotlin/ranges/LongRange;)Lio/kotest/property/Arb;
 	public static final fun arb (Lio/liquidsoftware/impossible/money/NegativeMoney$Companion;Lio/kotest/property/Arb;J)Lio/kotest/property/Arb;
 	public static final fun arb (Lio/liquidsoftware/impossible/money/NonNegativeMoney$Companion;Lio/kotest/property/Arb;J)Lio/kotest/property/Arb;
 	public static final fun arb (Lio/liquidsoftware/impossible/money/PositiveMoney$Companion;Lio/kotest/property/Arb;J)Lio/kotest/property/Arb;
-	public static synthetic fun arb$default (Lio/liquidsoftware/impossible/money/Currency$Companion;ZILjava/lang/Object;)Lio/kotest/property/Arb;
 	public static synthetic fun arb$default (Lio/liquidsoftware/impossible/money/Money$Companion;Lio/kotest/property/Arb;Lkotlin/ranges/LongRange;ILjava/lang/Object;)Lio/kotest/property/Arb;
 	public static synthetic fun arb$default (Lio/liquidsoftware/impossible/money/NegativeMoney$Companion;Lio/kotest/property/Arb;JILjava/lang/Object;)Lio/kotest/property/Arb;
 	public static synthetic fun arb$default (Lio/liquidsoftware/impossible/money/NonNegativeMoney$Companion;Lio/kotest/property/Arb;JILjava/lang/Object;)Lio/kotest/property/Arb;

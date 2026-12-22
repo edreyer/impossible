@@ -16,14 +16,8 @@ private val currencies: List<Currency> by lazy {
     uppercaseCodes(3) { accepts { Currency.from(it) } }.map { Currency.fromTrusted(it) }
 }
 
-private val monetaryCurrencies: List<Currency> by lazy { currencies.filter { it.minorUnits != null } }
-
-/**
- * Every currency code the library accepts, chosen uniformly. With [monetaryOnly], only
- * currencies that have a minor unit and so can be [Money]; XAU and XXX are left out.
- */
-public fun Currency.Companion.arb(monetaryOnly: Boolean = false): Arb<Currency> =
-    Arb.element(if (monetaryOnly) monetaryCurrencies else currencies)
+/** Every currency code the library accepts, chosen uniformly. */
+public fun Currency.Companion.arb(): Arb<Currency> = Arb.element(currencies)
 
 /**
  * The default bound on generated amounts, in minor units: about a billion major units.
@@ -37,31 +31,31 @@ public const val DEFAULT_MAX_MINOR: Long = 100_000_000_000L
  * both edges of [minor] occur as edge cases. Use `Arb.constant(usd)` for one currency.
  */
 public fun Money.Companion.arb(
-    currency: Arb<Currency> = Currency.arb(monetaryOnly = true),
+    currency: Arb<Currency> = Currency.arb(),
     minor: LongRange = -DEFAULT_MAX_MINOR..DEFAULT_MAX_MINOR,
 ): Arb<Money> {
     val minorUnits = Arb.long(minor)
     return arbitrary {
         val amount = minorUnits.bind()
         val code = currency.bind()
-        valid { Money.ofMinor(amount, code) }
+        Money.ofMinor(amount, code)
     }
 }
 
 /** Amounts of at least one minor unit and at most [maxMinor]. */
 public fun PositiveMoney.Companion.arb(
-    currency: Arb<Currency> = Currency.arb(monetaryOnly = true),
+    currency: Arb<Currency> = Currency.arb(),
     maxMinor: Long = DEFAULT_MAX_MINOR,
 ): Arb<PositiveMoney> = Money.arb(currency, 1..maxMinor).map { PositiveMoney.fromTrusted(it) }
 
 /** Amounts from zero to [maxMinor] minor units. */
 public fun NonNegativeMoney.Companion.arb(
-    currency: Arb<Currency> = Currency.arb(monetaryOnly = true),
+    currency: Arb<Currency> = Currency.arb(),
     maxMinor: Long = DEFAULT_MAX_MINOR,
 ): Arb<NonNegativeMoney> = Money.arb(currency, 0..maxMinor).map { NonNegativeMoney.fromTrusted(it) }
 
 /** Amounts from -[maxMinor] to one minor unit below zero. */
 public fun NegativeMoney.Companion.arb(
-    currency: Arb<Currency> = Currency.arb(monetaryOnly = true),
+    currency: Arb<Currency> = Currency.arb(),
     maxMinor: Long = DEFAULT_MAX_MINOR,
 ): Arb<NegativeMoney> = Money.arb(currency, -maxMinor..-1).map { NegativeMoney.fromTrusted(it) }

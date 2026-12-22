@@ -8,15 +8,15 @@ import kotlin.test.assertIs
 
 class CurrencyTest {
     @Test
-    fun `accepts JDK supported ISO codes including currencies without a minor unit`() {
-        for (raw in listOf("USD", "EUR", "JPY", "KWD", "XDR")) {
+    fun `accepts ISO codes that have a minor unit`() {
+        for (raw in listOf("USD", "EUR", "JPY", "KWD", "XOF")) {
             assertEquals(raw, assertIs<Either.Right<Currency>>(either { Currency.from(raw) }).value.code)
         }
     }
 
     @Test
     fun `rejects unsupported codes without trimming or changing case`() {
-        for (raw in listOf("", "usd", " USD", "USD ", "ZZZ", "US", "USDD")) {
+        for (raw in listOf("", "usd", " USD", "USD ", "ZZZ", "US", "USDD", "XAU", "XDR", "XXX")) {
             val result: Either<Currency.Error, Currency> = either { Currency.from(raw) }
             assertEquals(Either.Left(Currency.Error.UnsupportedCode(raw)), result)
         }

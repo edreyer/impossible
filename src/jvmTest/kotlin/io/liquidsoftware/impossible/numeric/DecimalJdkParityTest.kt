@@ -94,27 +94,37 @@ class DecimalJdkParityTest {
 
     @Test
     fun `extreme scales match BigDecimal`() {
-        val tiny = Decimal.of(1, Int.MAX_VALUE)
-        assertEquals(BigDecimal(java.math.BigInteger.ONE, Int.MAX_VALUE).toString(), tiny.toString())
-        assertEquals(BigDecimal(java.math.BigInteger.TEN, Int.MIN_VALUE).toString(), Decimal.of(10, Int.MIN_VALUE).toString())
+        val limit = Decimal.MAX_SCALE
+        assertEquals(BigDecimal(java.math.BigInteger.ONE, limit).toString(), Decimal.of(1, limit).toString())
+        assertEquals(BigDecimal(java.math.BigInteger.TEN, -limit).toString(), Decimal.of(10, -limit).toString())
         same({
             BigDecimal("5").setScale(2, java.math.RoundingMode.UP)
         }, { Decimal.of(5).setScale(2, RoundingMode.UP) }, "upscale")
-        same(
-            { BigDecimal(java.math.BigInteger.ONE, 1_000_000).setScale(0, java.math.RoundingMode.UP) },
-            { Decimal.of(1, 1_000_000).setScale(0, RoundingMode.UP) },
-            "tiny round up",
-        )
-        same(
-            { BigDecimal("7").divide(BigDecimal("1E+1000000"), 0, java.math.RoundingMode.CEILING) },
-            { Decimal.of(7).divide(Decimal.fromTrusted("1E+1000000"), 0, RoundingMode.CEILING) },
-            "tiny quotient",
-        )
+        for (m in RoundingMode.entries) {
+            same(
+                { BigDecimal(java.math.BigInteger.ONE, limit).setScale(0, mode(m)) },
+                { Decimal.of(1, limit).setScale(0, m) },
+                "tiny value to scale 0 $m",
+            )
+            same(
+                { BigDecimal("-7").divide(BigDecimal("1E+$limit"), 0, mode(m)) },
+                { Decimal.of(-7).divide(Decimal.fromTrusted("1E+$limit"), 0, m) },
+                "tiny quotient $m",
+            )
+        }
     }
 
     @Test
-    fun `numeric comparison works beyond the arithmetic expansion limit`() {
-        val zeros = "0".repeat(Decimal.MAX_EXPANSION_DIGITS + 1)
+    fun `a BigDecimal beyond the scale limit is rejected`() {
+        val limit = Decimal.MAX_SCALE
+        for (scale in listOf(limit + 1, -limit - 1, Int.MAX_VALUE, Int.MIN_VALUE)) {
+            assertEquals(Decimal.Error.OutOfRange, either { BigDecimal(java.math.BigInteger.ONE, scale).toDecimal() }.leftOrNull())
+        }
+    }
+
+    @Test
+    fun `numeric comparison ignores trailing zeros`() {
+        val zeros = "0".repeat(Decimal.MAX_SCALE - 1)
         val equal = Decimal.fromTrusted("1.$zeros")
         val larger = Decimal.fromTrusted("1.${zeros}1")
         assertEquals(PositiveDecimal.fromTrusted(Decimal.ONE), PositiveDecimal.fromTrusted(equal))

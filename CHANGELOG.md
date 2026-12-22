@@ -13,11 +13,24 @@ version may change the public API.
 - The package is now `io.liquidsoftware.impossible` in every module, matching the
   artifact names. Replace `io.liquidsoftware.safedomain` with it across your imports, and
   `safeDomainSerializersModule` with `impossibleSerializersModule`. The JSON is unchanged.
+- `Decimal` accepts scales from -1,000 to 1,000 (`Decimal.MAX_SCALE`). Text beyond that
+  raises the new `Decimal.Error.OutOfRange` (`decimal.out_of_range`), `Decimal.of` requires
+  it, and `BigDecimal.toDecimal()` needs a `Raise<Decimal.Error>`.
+- Decimal `+` and `-`, sums of refined decimals and `Percentage.ratio` always succeed, so
+  they no longer need `Raise<Decimal.ArithmeticError>`. `ExpansionLimitExceeded` and
+  `MAX_EXPANSION_DIGITS` are gone; a result beyond the limit is `ScaleOverflow`. A
+  `Percentage` holds at most 998 decimal places.
+- `Currency` rejects the 15 ISO codes without a minor unit, such as XAU and XXX.
+  `Currency.minorUnits` is not nullable, `Money.ofMinor`, `Money.zero` and
+  `NonNegativeMoney.zero` need no `Raise`, and `Money.Error.NoMinorUnits` is gone. In
+  impossible-testing, `Currency.arb()` has no `monetaryOnly` parameter.
 - The `linuxX64` target is no longer published. Projects that build a Linux native binary
   against impossible stay on 0.4.0 or open an issue.
 
 ### Fixed
 
+- Short decimal text with a huge exponent, such as `1E+2000000000`, can no longer crash or
+  exhaust memory when the value is printed.
 - `validate` reports every failure whatever the order of its fields. A dependent
   `field { }` or `fieldAt { }` that read a failed field used to end the whole block, so the
   fields declared after it were never checked. Now only that dependent field is skipped.

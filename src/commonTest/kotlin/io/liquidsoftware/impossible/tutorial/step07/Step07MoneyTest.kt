@@ -85,7 +85,7 @@ class Step07MoneyTest {
         assertNotEquals(a, b)
         assertEquals(0, a.compareTo(b))
         val percent = Percentage.fromTrusted(Decimal.fromTrusted("12.5"))
-        assertEquals(Decimal.fromTrusted("0.125"), either { percent.ratio }.getOrNull())
+        assertEquals(Decimal.fromTrusted("0.125"), percent.ratio)
     }
 
     @Test

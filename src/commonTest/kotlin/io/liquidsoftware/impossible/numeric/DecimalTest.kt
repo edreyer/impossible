@@ -2,9 +2,11 @@ package io.liquidsoftware.impossible.numeric
 
 import arrow.core.Either
 import arrow.core.raise.either
+import io.liquidsoftware.impossible.fromEither
 import io.liquidsoftware.impossible.fromTrusted
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
@@ -50,36 +52,72 @@ class DecimalTest {
         assertEquals(Decimal.ArithmeticError.DivisionByZero, zero.leftOrNull())
         val rounded = either { Decimal.fromTrusted("1.005").setScale(2, RoundingMode.UNNECESSARY) }
         assertEquals(Decimal.ArithmeticError.RoundingRequired, rounded.leftOrNull())
-        val tiny = either { Decimal.of(1, Int.MAX_VALUE).setScale(0, RoundingMode.UNNECESSARY) }
+        val tiny = either { Decimal.of(1, Decimal.MAX_SCALE).setScale(0, RoundingMode.UNNECESSARY) }
         assertEquals(Decimal.ArithmeticError.RoundingRequired, tiny.leftOrNull())
     }
 
     @Test
-    fun `scale overflow reaches callers through multiplication and percentage ratios`() {
-        val tiny = Decimal.of(1, Int.MAX_VALUE)
-        val large = Decimal.of(1, Int.MIN_VALUE)
-        val overflow = Decimal.ArithmeticError.ScaleOverflow
-        assertEquals(overflow, either { tiny * Decimal.of(1, 1) }.leftOrNull())
-        assertEquals(overflow, either { large.movePointLeft(-1) }.leftOrNull())
-        assertEquals(overflow, either { Percentage.fromTrusted(tiny).ratio }.leftOrNull())
-        assertEquals(Int.MAX_VALUE, either { Decimal.of(0, Int.MAX_VALUE).movePointLeft(1) }.getOrNull()?.scale)
+    fun `text beyond the scale limit is rejected so no value can expand without bound`() {
+        val limit = Decimal.MAX_SCALE
+        val rejected = listOf(
+            "1E+2147483648",
+            "1E+2000000000",
+            "1E-2000000000",
+            "1E+99999999999999999999",
+            "1E+${limit + 1}",
+            "1E-${limit + 1}",
+            "0E+${limit + 1}",
+            "0." + "0".repeat(limit) + "1",
+        )
+        for (text in rejected) {
+            assertEquals(Decimal.Error.OutOfRange, Decimal.fromEither(text).leftOrNull(), text)
+            assertNull(Decimal.parseOrNull(text), text)
+        }
+        assertEquals("1" + "0".repeat(limit), Decimal.fromTrusted("1E+$limit").toPlainString())
+        assertEquals("0." + "0".repeat(limit - 1) + "1", Decimal.fromTrusted("1E-$limit").toPlainString())
+        assertEquals("-1" + "0".repeat(limit), Decimal.fromTrusted("-1E+$limit").toPlainString())
+        for (text in listOf("1E", "1E+", "1Ex", "1E+99999999999x", "1F5")) {
+            assertEquals(Decimal.Error.InvalidFormat, Decimal.fromEither(text).leftOrNull(), text)
+        }
+        assertFailsWith<IllegalArgumentException> { Decimal.of(1, limit + 1) }
+        assertFailsWith<IllegalArgumentException> { Decimal.of(1, -limit - 1) }
     }
 
     @Test
-    fun `expansion limit applies to all arithmetic paths including signed sums`() {
-        val limit = Decimal.MAX_EXPANSION_DIGITS
-        val tiny = Decimal.of(1, limit + 1)
-        val expansion = Decimal.ArithmeticError.ExpansionLimitExceeded
-        assertEquals(expansion, either { Decimal.ONE + tiny }.leftOrNull())
-        assertEquals(expansion, either { Decimal.ONE - tiny }.leftOrNull())
-        assertEquals(expansion, either { Decimal.ONE.setScale(limit + 1, RoundingMode.DOWN) }.leftOrNull())
-        assertEquals(expansion, either { Decimal.ONE.divide(tiny, 0, RoundingMode.DOWN) }.leftOrNull())
-        val positive = PositiveDecimal.fromTrusted(tiny)
-        val one = PositiveDecimal.fromTrusted(Decimal.ONE)
-        assertEquals(expansion, either { one + positive }.leftOrNull())
-        assertEquals(expansion, either { -one + -positive }.leftOrNull())
-        val unsigned = either { one.toNonNegativeDecimal() + positive.toNonNegativeDecimal() }
-        assertEquals(expansion, unsigned.leftOrNull())
-        assertEquals(limit, either { Decimal.ONE.setScale(limit, RoundingMode.DOWN) }.getOrNull()?.scale)
+    fun `sums never fail even between the smallest and largest scales`() {
+        val limit = Decimal.MAX_SCALE
+        val large = Decimal.of(1, -limit)
+        val tiny = Decimal.of(1, limit)
+        assertEquals("1" + "0".repeat(limit) + "." + "0".repeat(limit - 1) + "1", (large + tiny).toPlainString())
+        assertEquals(large.setScaleTrusted(limit), large + tiny - tiny)
+        val positive = PositiveDecimal.fromTrusted(large) + PositiveDecimal.fromTrusted(tiny)
+        assertEquals(large + tiny, positive.value)
+        assertEquals(-(large + tiny), (-PositiveDecimal.fromTrusted(large) + -PositiveDecimal.fromTrusted(tiny)).value)
     }
+
+    @Test
+    fun `a result beyond the scale limit is a typed failure`() {
+        val limit = Decimal.MAX_SCALE
+        val tiny = Decimal.of(1, limit)
+        val large = Decimal.of(1, -limit)
+        val overflow = Decimal.ArithmeticError.ScaleOverflow
+        assertEquals(overflow, either { tiny * Decimal.of(1, 1) }.leftOrNull())
+        assertEquals(overflow, either { large.movePointLeft(-1) }.leftOrNull())
+        assertEquals(overflow, either { Decimal.ONE.setScale(limit + 1, RoundingMode.DOWN) }.leftOrNull())
+        assertEquals(overflow, either { Decimal.ONE.divide(Decimal.of(3), limit + 1, RoundingMode.DOWN) }.leftOrNull())
+        assertEquals(limit, either { Decimal.of(0, limit).movePointLeft(1) }.getOrNull()?.scale)
+        assertEquals(large, either { large.setScale(limit, RoundingMode.DOWN).setScale(-limit, RoundingMode.DOWN) }.getOrNull())
+        assertEquals(large.setScaleTrusted(limit), either { Decimal.ONE.divide(tiny, limit, RoundingMode.DOWN) }.getOrNull())
+    }
+
+    @Test
+    fun `a percentage always has a ratio`() {
+        val longest = Decimal.MAX_SCALE - 2
+        assertEquals(Decimal.MAX_SCALE, Percentage.fromTrusted(Decimal.of(1, longest)).ratio.scale)
+        val longer = Decimal.of(1, longest + 1)
+        assertEquals(Percentage.Error.OutOfRange(longer), Percentage.fromEither(longer).leftOrNull())
+    }
+
+    private fun Decimal.setScaleTrusted(scale: Int): Decimal =
+        either { setScale(scale, RoundingMode.UNNECESSARY) }.getOrNull()!!
 }

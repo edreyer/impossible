@@ -519,17 +519,21 @@ Both return `Either<Decimal.Error, Decimal>`. Invalid syntax and scales outside 
 Use `Decimal.fromTrusted("12.30")` for literals.
 
 Exact decimals use the library's own `Decimal`, which works the same on every
-platform. It stores an arbitrary-precision unscaled integer and an `Int` scale,
+platform. It stores an arbitrary-precision unscaled integer and a scale,
 and mirrors `java.math.BigDecimal`: `Decimal.fromTrusted("12.30")` keeps scale 2,
-`equals` includes scale while `compareTo` is numeric even beyond the arithmetic
-expansion limit, and `toString` matches
+`equals` includes scale while `compareTo` is numeric, and `toString` matches
 `BigDecimal.toString()`. A JVM test compares arithmetic with `BigDecimal`.
+
+One difference is deliberate: a scale lies between -1,000 and 1,000
+(`Decimal.MAX_SCALE`). Short hostile text such as `1E+2000000000` raises
+`Decimal.Error.OutOfRange` when it is read, instead of exhausting memory when something
+later prints it.
 The arbitrary-precision integer comes from
 [bignum](https://github.com/ionspin/kotlin-multiplatform-bignum), an internal dependency.
 
-Use `Raise<Decimal.ArithmeticError>` for binary `+`, `-`, `*`, `divide`, `setScale`
-and `movePointLeft`. Operations are exact unless you specify a rounding mode.
-Unary negation, absolute value and comparison remain total.
+`+`, `-`, negation, absolute value and comparison always succeed. `*`, `divide`,
+`setScale` and `movePointLeft` need a `Raise<Decimal.ArithmeticError>`. Operations are
+exact unless you specify a rounding mode.
 
 <!-- checked -->
 ```kotlin
@@ -544,9 +548,8 @@ Use `either { perUnit(total, count) }` to handle the result as a value.
 | Decimal.ArithmeticError | Cause |
 | --- | --- |
 | `DivisionByZero` | The divisor is zero. |
-| `ScaleOverflow` | A nonzero result needs a scale outside the `Int` range. |
+| `ScaleOverflow` | The result needs a scale beyond `Decimal.MAX_SCALE`. |
 | `RoundingRequired` | `UNNECESSARY` would discard nonzero digits. |
-| `ExpansionLimitExceeded` | A power of ten exceeds `Decimal.MAX_EXPANSION_DIGITS` (10,000). |
 
 `PositiveDecimal.from(Decimal.fromTrusted(...))` and `NonNegativeDecimal.from(Decimal.fromTrusted(...))`
 enforce their sign invariants. `Percentage.from(Decimal.fromTrusted("12.5"))` means **12.5%**
@@ -563,8 +566,6 @@ always keeps the invariant: `PositiveDecimal + PositiveDecimal`,
 `NonNegativeDecimal + NonNegativeDecimal`, `NegativeDecimal + NegativeDecimal`,
 `PositiveDecimal.toNonNegativeDecimal()`, and negation between `PositiveDecimal` and
 `NegativeDecimal`.
-Sums of refined decimals and `Percentage.ratio` also require
-`Raise<Decimal.ArithmeticError>` for scale alignment and movement.
 `Percentage.ratio` is the exact ratio (12.5% is `0.125`), and `Money` accepts a
 `Percentage` directly. Other arithmetic on extracted values has ordinary `Decimal` behavior.
 
@@ -762,23 +763,23 @@ bundled list, including historic and fund codes such as `XDR`. The list is the
 same on every platform, so validation never depends on the runtime's currency
 data. Codes are case-sensitive and are never trimmed or repaired. This is not a
 guarantee of current legal tender. `Currency.minorUnits` gives the decimal places of
-the minor unit (2 for USD, 0 for JPY, 3 for KWD) and is null for codes without one,
-such as `XAU` and `XXX`.
+the minor unit (2 for USD, 0 for JPY, 3 for KWD). ISO codes without a minor
+unit, such as `XAU` (gold) and `XXX` (no currency), are rejected, because no `Money`
+can use them.
 
 `Money` stores a signed `Long` count of the currency's minor units (`minor`) plus the
 `Currency`: USD 12.34 is 1234 cents, JPY 1234 is 1234 yen. An amount finer than the
-minor unit cannot exist, and currencies without a minor unit (`XAU`, `XXX`) cannot be
-money. `amount` gives the value in major units as a `Decimal` at the currency's
+minor unit cannot exist. `amount` gives the value in major units as a `Decimal` at the currency's
 scale, for display and interop. Equality and hashing use `minor` and `currency`.
 
 | Construction | Behavior |
 | --- | --- |
 | `Money.of(amount: Decimal, currency)` | Requires the amount to be exact in minor units: `12.345` USD raises `NotInMinorUnits`, never rounds |
-| `Money.ofMinor(minor: Long, currency)`, `Money.zero(currency)` | From minor units directly |
+| `Money.ofMinor(minor: Long, currency)`, `Money.zero(currency)` | From minor units directly; always succeeds |
 | `Money.from(Money.Input(amount, currency = "EUR"))` | Validates the currency code, then as `of` |
 | `Money.parser.from(Money.Text("12.34", "EUR"))` | Parses text and validates the currency independently, accumulating both, then checks minor units |
 
-Construction raises `Money.Error`: `InvalidAmount`, `InvalidCurrency`, `NoMinorUnits`,
+Construction raises `Money.Error`: `InvalidAmount`, `InvalidCurrency`,
 `NotInMinorUnits`, or `OutOfRange` (beyond a `Long` of minor units, about 92
 quadrillion USD). Decimal text follows `Decimal.parse`, which is the JDK's
 `BigDecimal` syntax with ASCII digits, including scientific notation; whitespace,

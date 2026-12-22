@@ -10,6 +10,7 @@ import io.liquidsoftware.impossible.ErrorMessage
 import io.liquidsoftware.impossible.ErrorMessages
 import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.ValueFactory
+import io.liquidsoftware.impossible.fromOrNull
 
 /**
  * An immutable, arbitrary-precision decimal: an unscaled integer and a [scale], so the
@@ -18,9 +19,11 @@ import io.liquidsoftware.impossible.ValueFactory
  * is numeric. Operations never round implicitly; [divide] and [setScale] take an
  * explicit [RoundingMode].
  *
- * Operations raise [ArithmeticError] on division by zero, an unrepresentable result scale,
- * when [RoundingMode.UNNECESSARY] would have to round, or when aligning scales would
- * need more than [MAX_EXPANSION_DIGITS] extra digits.
+ * Every value has a scale from -[MAX_SCALE] to [MAX_SCALE], so short hostile text such as
+ * `1E+2000000000` is rejected when it is read and can never expand into gigabytes later.
+ * That also makes addition and subtraction always succeed. The other operations raise
+ * [ArithmeticError] on division by zero, a result scale outside that range, or when
+ * [RoundingMode.UNNECESSARY] would have to round.
  */
 public class Decimal private constructor(
     internal val unscaled: BigInteger,
@@ -42,19 +45,18 @@ public class Decimal private constructor(
         override fun describe(): ErrorMessage = ErrorMessages.describe(this)
 
         public data object DivisionByZero : ArithmeticError
+
+        /** The result needs a scale outside -[MAX_SCALE]..[MAX_SCALE]. */
         public data object ScaleOverflow : ArithmeticError
         public data object RoundingRequired : ArithmeticError
-        public data object ExpansionLimitExceeded : ArithmeticError
     }
 
-    context(raise: Raise<ArithmeticError>)
     public operator fun plus(other: Decimal): Decimal = when {
         scale == other.scale -> Decimal(unscaled + other.unscaled, scale)
         scale < other.scale -> Decimal(upscale(other.scale) + other.unscaled, other.scale)
         else -> Decimal(unscaled + other.upscale(scale), scale)
     }
 
-    context(raise: Raise<ArithmeticError>)
     public operator fun minus(other: Decimal): Decimal = this + (-other)
 
     context(raise: Raise<ArithmeticError>)
@@ -70,40 +72,34 @@ public class Decimal private constructor(
     public fun movePointLeft(places: Int): Decimal =
         Decimal(unscaled, checkScale(scale.toLong() + places, isZero = sign == 0))
 
+    /** This value divided by 100, for a [Percentage] whose scale leaves room for two more digits. */
+    internal fun hundredth(): Decimal = Decimal(unscaled, scale + PERCENT_DIGITS)
+
     public fun abs(): Decimal = if (sign < 0) -this else this
 
     /** Divides and rounds the quotient to [scale] digits after the point. */
     context(raise: Raise<ArithmeticError>)
     public fun divide(divisor: Decimal, scale: Int, roundingMode: RoundingMode): Decimal {
         raise.ensure(divisor.sign != 0) { ArithmeticError.DivisionByZero }
-        if (sign == 0) return Decimal(BigInteger.ZERO, scale)
+        raise.ensure(scale in scales) { ArithmeticError.ScaleOverflow }
         // quotient = unscaled * 10^shift / divisor.unscaled, rounded to an integer.
-        val shift = scale.toLong() - this.scale + divisor.scale
-        return if (shift >= 0) {
-            Decimal(roundedQuotient(unscaled * powerOfTen(shift), divisor.unscaled, roundingMode), scale)
+        val shift = scale - this.scale + divisor.scale
+        val quotient = if (shift >= 0) {
+            roundedQuotient(unscaled * powerOfTen(shift), divisor.unscaled, roundingMode)
         } else {
-            val digitsAvailable = precision.toLong() - divisor.precision
-            if (-shift > digitsAvailable + 1) {
-                Decimal(roundTinyRemainder(sign * divisor.sign, roundingMode), scale)
-            } else {
-                Decimal(roundedQuotient(unscaled, divisor.unscaled * powerOfTen(-shift), roundingMode), scale)
-            }
+            roundedQuotient(unscaled, divisor.unscaled * powerOfTen(-shift), roundingMode)
         }
+        return Decimal(quotient, scale)
     }
 
     /** Returns this value with [scale] digits after the point, rounding only as [roundingMode] allows. */
     context(raise: Raise<ArithmeticError>)
-    public fun setScale(scale: Int, roundingMode: RoundingMode): Decimal = when {
-        scale == this.scale -> this
-        scale > this.scale -> Decimal(upscale(scale), scale)
-        sign == 0 -> Decimal(BigInteger.ZERO, scale)
-        else -> {
-            val drop = this.scale.toLong() - scale
-            if (drop > precision) {
-                Decimal(roundTinyRemainder(sign, roundingMode), scale)
-            } else {
-                Decimal(roundedQuotient(unscaled, powerOfTen(drop), roundingMode), scale)
-            }
+    public fun setScale(scale: Int, roundingMode: RoundingMode): Decimal {
+        raise.ensure(scale in scales) { ArithmeticError.ScaleOverflow }
+        return when {
+            scale == this.scale -> this
+            scale > this.scale -> Decimal(upscale(scale), scale)
+            else -> Decimal(roundedQuotient(unscaled, powerOfTen(this.scale - scale), roundingMode), scale)
         }
     }
 
@@ -116,7 +112,7 @@ public class Decimal private constructor(
     }
 
     // Equal leading exponents align the first digits. Compare with implicit trailing
-    // zeros so even very different scales need no arithmetic expansion.
+    // zeros so different scales need no arithmetic.
     private fun compareSignificands(other: Decimal): Int {
         val left = unscaledDigits
         val right = other.unscaledDigits
@@ -175,20 +171,26 @@ public class Decimal private constructor(
         return 31 * significant.hashCode() + normalizedScale.hashCode()
     }
 
-    context(raise: Raise<ArithmeticError>)
-    private fun upscale(newScale: Int): BigInteger =
-        if (sign == 0) unscaled else unscaled * powerOfTen(newScale.toLong() - scale)
+    private fun upscale(newScale: Int): BigInteger = unscaled * powerOfTen(newScale - scale)
 
-    /** Rejected decimal syntax or a scale outside the [Int] range. */
+    /** Why text is not a decimal. */
     public sealed interface Error : ValidationError {
         override fun describe(): ErrorMessage = ErrorMessages.describe(this)
 
         public data object InvalidFormat : Error
+
+        /** The number has more decimal places, or a larger exponent, than [MAX_SCALE] allows. */
+        public data object OutOfRange : Error
     }
 
     public companion object : ValueFactory<String, Error, Decimal> {
-        /** The most digits an operation may add when aligning or extending scales. */
-        public const val MAX_EXPANSION_DIGITS: Int = 10_000
+        /** The most digits after the point, and the most zeros an exponent may add before it. */
+        public const val MAX_SCALE: Int = 1_000
+
+        /** A percentage has two fewer digits after the point than its ratio. */
+        internal const val PERCENT_DIGITS: Int = 2
+
+        private val scales = -MAX_SCALE..MAX_SCALE
 
         public val ZERO: Decimal = Decimal(BigInteger.ZERO, 0)
         public val ONE: Decimal = Decimal(BigInteger.ONE, 0)
@@ -196,16 +198,26 @@ public class Decimal private constructor(
         /** [value] with scale 0. */
         public fun of(value: Long): Decimal = Decimal(BigInteger.fromLong(value), 0)
 
-        /** `unscaled × 10^-scale`, so `of(1234, 2)` is 12.34. */
-        public fun of(unscaled: Long, scale: Int): Decimal = Decimal(BigInteger.fromLong(unscaled), scale)
+        /**
+         * `unscaled × 10^-scale`, so `of(1234, 2)` is 12.34. The scale is programmer
+         * configuration: one outside -[MAX_SCALE]..[MAX_SCALE] throws [IllegalArgumentException].
+         */
+        public fun of(unscaled: Long, scale: Int): Decimal {
+            require(scale in scales) { "Scale must be in $scales: $scale" }
+            return Decimal(BigInteger.fromLong(unscaled), scale)
+        }
+
+        /** The value of [text] read as [parse] does, or null when it is not a decimal within range. */
+        public fun parseOrNull(text: String): Decimal? = fromOrNull(text)
 
         /**
          * Parses `java.math.BigDecimal` syntax: an optional sign, digits with an optional
-         * point, and an optional exponent (`-12.30`, `1E+4`, `.5`). Digits must be ASCII and
-         * the resulting scale must fit in an [Int]. Whitespace, `NaN` and `Infinity` are rejected.
+         * point, and an optional exponent (`-12.30`, `1E+4`, `.5`). Digits must be ASCII.
+         * Whitespace, `NaN` and `Infinity` raise [Error.InvalidFormat], and a scale outside
+         * -[MAX_SCALE]..[MAX_SCALE] raises [Error.OutOfRange].
          */
-        @Suppress("CyclomaticComplexMethod") // A hand-written parser; one branch per grammar case.
-        public fun parseOrNull(text: String): Decimal? {
+        context(raise: Raise<Error>)
+        public fun parse(text: String): Decimal {
             var index = 0
             val negative = text.startsWith('-')
             if (negative || text.startsWith('+')) index++
@@ -224,26 +236,18 @@ public class Decimal private constructor(
                 }
                 index++
             }
-            if (digits.isEmpty()) return null
-            var exponent = 0L
-            if (index < text.length) {
-                if (text[index] != 'e' && text[index] != 'E') return null
-                exponent = parseExponent(text, index + 1) ?: return null
-            }
-            val scale = fractionDigits - exponent
-            if (scale !in Int.MIN_VALUE..Int.MAX_VALUE) return null
-            return ofUnscaled((if (negative) "-" else "") + digits, scale.toInt())
+            raise.ensure(digits.isNotEmpty()) { Error.InvalidFormat }
+            val exponent = if (index < text.length) parseExponent(text, index) else 0L
+            return ofUnscaled((if (negative) "-" else "") + digits, fractionDigits - exponent)
         }
-
-        /** Parses the same syntax as [parseOrNull], raising [Error.InvalidFormat] on failure. */
-        context(raise: Raise<Error>)
-        public fun parse(text: String): Decimal = parseOrNull(text) ?: raise.raise(Error.InvalidFormat)
 
         context(raise: Raise<Error>)
         override fun from(value: String): Decimal = parse(value)
 
         /** Builds a value from a base-10 unscaled integer such as "-1234". */
-        internal fun ofUnscaled(digits: String, scale: Int): Decimal {
+        context(raise: Raise<Error>)
+        internal fun ofUnscaled(digits: String, scale: Long): Decimal {
+            raise.ensure(scale in scales) { Error.OutOfRange }
             val negative = digits.startsWith('-')
             val magnitude = digits.trimStart('-', '+').trimStart('0')
             val unscaled = when {
@@ -251,35 +255,35 @@ public class Decimal private constructor(
                 negative -> BigInteger.parseString("-$magnitude", 10)
                 else -> BigInteger.parseString(magnitude, 10)
             }
-            return Decimal(unscaled, scale)
+            return Decimal(unscaled, scale.toInt())
         }
 
-        private fun parseExponent(text: String, start: Int): Long? {
-            var index = start
+        /** Reads `e` or `E`, an optional sign and digits, from [start] to the end of [text]. */
+        context(raise: Raise<Error>)
+        private fun parseExponent(text: String, start: Int): Long {
+            raise.ensure(text[start] == 'e' || text[start] == 'E') { Error.InvalidFormat }
+            var index = start + 1
             val negative = index < text.length && text[index] == '-'
             if (index < text.length && (text[index] == '-' || text[index] == '+')) index++
-            if (index == text.length) return null
+            raise.ensure(index < text.length) { Error.InvalidFormat }
             var value = 0L
             while (index < text.length) {
                 val char = text[index++]
-                if (char !in '0'..'9') return null
-                value = value * 10 + (char - '0')
-                // Anything past this already overflows every Int scale.
-                if (value > 10L * Int.MAX_VALUE) return null
+                raise.ensure(char in '0'..'9') { Error.InvalidFormat }
+                // Stop growing once no fraction can bring the scale back into range.
+                if (value <= Int.MAX_VALUE) value = value * 10 + (char - '0')
             }
             return if (negative) -value else value
         }
 
-        context(raise: Raise<ArithmeticError>)
-        private fun powerOfTen(exponent: Long): BigInteger {
-            raise.ensure(exponent <= MAX_EXPANSION_DIGITS) { ArithmeticError.ExpansionLimitExceeded }
-            return BigInteger.TEN.pow(exponent)
-        }
+        /** 10^[exponent]; aligning two scales in range never needs more than a few thousand digits. */
+        private fun powerOfTen(exponent: Int): BigInteger = BigInteger.TEN.pow(exponent)
 
+        /** The scale of a product or shift; zero keeps the nearest scale in range. */
         context(raise: Raise<ArithmeticError>)
         private fun checkScale(scale: Long, isZero: Boolean): Int = when {
-            scale in Int.MIN_VALUE..Int.MAX_VALUE -> scale.toInt()
-            isZero -> if (scale > 0) Int.MAX_VALUE else Int.MIN_VALUE
+            scale in scales -> scale.toInt()
+            isZero -> if (scale > 0) MAX_SCALE else -MAX_SCALE
             else -> raise.raise(ArithmeticError.ScaleOverflow)
         }
 
@@ -298,11 +302,6 @@ public class Decimal private constructor(
                 quotient
             }
         }
-
-        /** Rounds a zero quotient whose nonzero remainder is less than half the divisor. */
-        context(raise: Raise<ArithmeticError>)
-        private fun roundTinyRemainder(direction: Int, mode: RoundingMode): BigInteger =
-            if (roundsAway(mode, direction, half = -1, quotientIsOdd = false)) BigInteger.fromInt(direction) else BigInteger.ZERO
 
         /**
          * Whether an inexact quotient moves one unit away from zero. [direction] is the sign of

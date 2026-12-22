@@ -28,7 +28,6 @@ public class NonNegativeDecimal private constructor(public val value: Decimal) :
     override fun toString(): String = "NonNegativeDecimal(value=$value)"
 
     /** The sum of two non-negative decimals is always non-negative. */
-    context(raise: Raise<Decimal.ArithmeticError>)
     public operator fun plus(other: NonNegativeDecimal): NonNegativeDecimal = NonNegativeDecimal(value + other.value)
 
     public companion object : ValueFactory<Decimal, Error, NonNegativeDecimal> {

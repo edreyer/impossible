@@ -17,7 +17,7 @@ class SignedMoneyTest {
     private val eur = Currency.fromTrusted("EUR")
 
     private fun minor(value: Long, currency: Currency = usd): Money =
-        either<Money.Error, Money> { Money.ofMinor(value, currency) }.getOrNull()!!
+        Money.ofMinor(value, currency)
 
     private fun <A> calc(block: Raise<Money.ArithmeticError>.() -> A): Either<Money.ArithmeticError, A> =
         either { block() }
@@ -89,7 +89,7 @@ class SignedMoneyTest {
 
     @Test
     fun `non-negative amounts start at zero take shares and allocate`() {
-        val zero = either<Money.Error, NonNegativeMoney> { NonNegativeMoney.zero(usd) }.getOrNull()!!
+        val zero = NonNegativeMoney.zero(usd)
         val total = calc { zero.add(NonNegativeMoney.fromTrusted(minor(1000))) }.getOrNull()!!
         assertEquals(NonNegativeMoney.fromTrusted(minor(1000)), total)
         assertEquals(

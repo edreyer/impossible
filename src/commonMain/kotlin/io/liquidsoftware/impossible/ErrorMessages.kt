@@ -148,12 +148,15 @@ public object ErrorMessages {
         Decimal.ArithmeticError.DivisionByZero -> ErrorMessage("decimal.division_by_zero", "A number cannot be divided by zero.")
         Decimal.ArithmeticError.ScaleOverflow -> ErrorMessage("decimal.scale_overflow", "The result scale is out of range.")
         Decimal.ArithmeticError.RoundingRequired -> ErrorMessage("decimal.rounding_required", "The result requires rounding.")
-        Decimal.ArithmeticError.ExpansionLimitExceeded ->
-            ErrorMessage("decimal.expansion_limit_exceeded", "The operation would expand too many digits.")
     }
 
     public fun describe(error: Decimal.Error): ErrorMessage = when (error) {
         Decimal.Error.InvalidFormat -> ErrorMessage("decimal.invalid_format", "The value is not a decimal number.")
+        Decimal.Error.OutOfRange -> ErrorMessage(
+            "decimal.out_of_range",
+            "Enter a number with at most ${Decimal.MAX_SCALE} decimal places, and no exponent above ${Decimal.MAX_SCALE}.",
+            mapOf("maximum" to "${Decimal.MAX_SCALE}"),
+        )
     }
 
     public fun describe(error: PositiveDecimal.Error): ErrorMessage = when (error) {
@@ -217,11 +220,6 @@ public object ErrorMessages {
     public fun describe(error: Money.Error): ErrorMessage = when (error) {
         is Money.Error.InvalidAmount -> ErrorMessage("money.invalid_amount", "Enter an amount such as 12.34.")
         is Money.Error.InvalidCurrency -> describe(error.cause)
-        is Money.Error.NoMinorUnits -> ErrorMessage(
-            "money.no_minor_units",
-            "${error.currency.code} cannot be used for amounts of money.",
-            mapOf("currency" to error.currency.code),
-        )
         is Money.Error.NotInMinorUnits -> ErrorMessage(
             "money.not_in_minor_units",
             if (error.minorUnits == 0) {
