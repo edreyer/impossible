@@ -242,9 +242,10 @@ public fun <Mapped, A> fieldAt(name: String? = null, block: Raise<Mapped>.() -> 
         scope.attempt { scope.withError({ error: Mapped -> FieldError(path, error) }) { block() } }
     }
 
-// Boundary mode: in a composite whose error is FieldError<ValidationError>, a library
-// factory's field records the library's own error as it is, with no wrapper and no
-// mapping. Precise per-composite errors stay the recommended model inside a domain.
+// Before Composite, a composite that kept the library's own errors used these helpers
+// without onError. They stay for one release so that existing code keeps compiling.
+
+private const val USE_COMPOSITE = "Build the type with Composite and declare each field with field(value)."
 
 /**
  * Validates one field and records the factory's own error at the field's path, for a
@@ -254,6 +255,7 @@ public fun <Mapped, A> fieldAt(name: String? = null, block: Raise<Mapped>.() -> 
  * val email by Email.fieldAt(input.email)   // an Email.Error at "email"
  * ```
  */
+@Deprecated(USE_COMPOSITE)
 context(scope: ValidationScope<FieldError<ValidationError>>)
 public fun <Input, Error : ValidationError, Value> ValueFactory<Input, Error, Value>.fieldAt(
     value: Input,
@@ -265,6 +267,7 @@ public fun <Input, Error : ValidationError, Value> ValueFactory<Input, Error, Va
  * [RequiredError.Missing] and an invalid value as the factory's own error.
  */
 @JvmName("requiredFieldAt")
+@Deprecated(USE_COMPOSITE)
 context(scope: ValidationScope<FieldError<ValidationError>>)
 public fun <Input, Error : ValidationError, Value> ValueFactory<Input, RequiredError<Error>, Value>.fieldAt(
     value: Input,
@@ -272,6 +275,7 @@ public fun <Input, Error : ValidationError, Value> ValueFactory<Input, RequiredE
 ): PathField<Value> = fieldAt<Input, Error, Value, ValidationError>(value, name, { RequiredError.Missing }) { it }
 
 /** Validates every element, recording each factory error as it is at `field[index]`. */
+@Deprecated(USE_COMPOSITE)
 context(scope: ValidationScope<FieldError<ValidationError>>)
 public fun <Input, Error : ValidationError, Value> ValueFactory<Input, Error, Value>.eachFieldAt(
     values: Iterable<Input>,
@@ -279,6 +283,7 @@ public fun <Input, Error : ValidationError, Value> ValueFactory<Input, Error, Va
 ): PathField<List<Value>> = eachFieldAt<Input, Error, Value, ValidationError>(values, name) { it }
 
 /** Validates one field from an accumulating factory, recording each of its errors as it is at the field's path. */
+@Deprecated(USE_COMPOSITE)
 context(scope: ValidationScope<FieldError<ValidationError>>)
 public fun <Input, Error : ValidationError, Value> ValueFactory<Input, NonEmptyList<Error>, Value>.flatFieldAt(
     value: Input,
@@ -286,6 +291,7 @@ public fun <Input, Error : ValidationError, Value> ValueFactory<Input, NonEmptyL
 ): PathField<Value> = flatFieldAt<Input, Error, Value, ValidationError>(value, name) { it }
 
 /** Validates a nested composite, prefixing each of its inner paths with this field's path and keeping its errors. */
+@Deprecated(USE_COMPOSITE)
 context(scope: ValidationScope<FieldError<ValidationError>>)
 public fun <Input, Error : ValidationError, Value> ValueFactory<Input, NonEmptyList<FieldError<Error>>, Value>.nestedFieldAt(
     value: Input,

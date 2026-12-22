@@ -7,7 +7,7 @@
 
 ## Validate in the controller
 
-Accept a DTO of plain values, then build the domain value with a boundary composite
+Accept a DTO of plain values, then build the domain value with a `Composite`
 (see the [Ktor recipe](ktor.md) for a `Signup` built that way). `fromOrElse` is inline,
 so its lambda can return from the handler:
 
@@ -45,7 +45,7 @@ The same function serves a `@RestControllerAdvice` when validation runs deeper, 
 example in a service that raises a domain exception carrying the failures:
 
 ```kotlin
-class InvalidRequest(val failures: NonEmptyList<FieldError<ValidationError>>) : RuntimeException("Invalid request")
+class InvalidRequest(val failures: Invalid) : RuntimeException("Invalid request")
 
 @RestControllerAdvice
 class ProblemAdvice {

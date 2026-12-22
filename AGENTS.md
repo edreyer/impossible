@@ -64,7 +64,12 @@ their domain names, policies, authorization decisions, and workflows.
 - Compose validated types through `ValueFactory<Input, Error, Value>` when the
   factory contract fits. Use `from(value, onError = ...)` to map failures into
   the constructing type's own precise error model.
-- Build accumulating composites with `validate { }` and named `by` fields
+- Two styles, taught in this order. The short style (`Composite`, `field`, `text`,
+  `within`, `ensure(code, text)`, `list`) is for types whose errors only become a message
+  or a response; its error is always `Invalid`. The precise style (`validate { }` with the
+  type's own sealed error) is for domain code that branches on failures. Do not add a
+  third way to declare a field.
+- Build composites with precise errors with `validate { }` and named `by` fields
   (`field`, `flatField`, `eachField`, and `field { }` for dependent steps)
   rather than `zipOrAccumulate` or Arrow's `accumulate`. Read field values only in
   the final construction or inside a dependent `field { }` block, which is skipped
@@ -72,10 +77,7 @@ their domain names, policies, authorization decisions, and workflows.
 - Composites that boundaries report field by field use the path-aware helpers
   (`fieldAt`, `eachFieldAt`, `flatFieldAt`, `nestedFieldAt`) and raise
   `NonEmptyList<FieldError<Error>>`. Paths come from property names; pass `name`
-  only when the wire name differs. A composite whose only consumer is a message
-  or a response may use boundary mode instead: raise
-  `NonEmptyList<FieldError<ValidationError>>` and call the helpers without an
-  `onError` lambda, so library errors are recorded as they are.
+  only when the wire name differs.
 - Every validation error the library defines has a `describe` overload in
   `ErrorMessages` with a stable snake_case `type.error` code. Codes are public API:
   never rename one. Descriptions never quote rejected free text.

@@ -1,21 +1,17 @@
 package io.liquidsoftware.impossible.readme
 
-import arrow.core.NonEmptyList
-import arrow.core.raise.Raise
-import io.liquidsoftware.impossible.FieldError
+import io.liquidsoftware.impossible.Composite
 import io.liquidsoftware.impossible.ProblemDetails
-import io.liquidsoftware.impossible.ValidationError
-import io.liquidsoftware.impossible.ValueFactory
 import io.liquidsoftware.impossible.contact.Email
-import io.liquidsoftware.impossible.fieldAt
-import io.liquidsoftware.impossible.flatFieldAt
 import io.liquidsoftware.impossible.fromEither
+import io.liquidsoftware.impossible.list
+import io.liquidsoftware.impossible.locale.CountryCode
 import io.liquidsoftware.impossible.money.Money
 import io.liquidsoftware.impossible.money.PositiveMoney
 import io.liquidsoftware.impossible.numeric.PositiveInt
-import io.liquidsoftware.impossible.required
+import io.liquidsoftware.impossible.text
 import io.liquidsoftware.impossible.toProblemDetails
-import io.liquidsoftware.impossible.validate
+import io.liquidsoftware.impossible.within
 import java.math.BigDecimal
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,22 +33,36 @@ object Before {
 data class OrderInput(val email: String?, val quantity: Int, val total: Money.Text)
 
 data class Order(val email: Email, val quantity: PositiveInt, val total: PositiveMoney) {
-    companion object : ValueFactory<OrderInput, NonEmptyList<FieldError<ValidationError>>, Order> {
-        context(raise: Raise<NonEmptyList<FieldError<ValidationError>>>)
-        override fun from(value: OrderInput): Order = validate {
-            val email by Email.required().fieldAt(value.email)
-            val quantity by PositiveInt.fieldAt(value.quantity)
-            val amount by Money.parser.flatFieldAt(value.total, name = "total")
-            val total by fieldAt { PositiveMoney.from(amount) }
-            Order(email, quantity, total)
-        }
-    }
+    companion object : Composite<OrderInput, Order>({ input ->
+        val email by Email.field(input.email)
+        val quantity by PositiveInt.field(input.quantity)
+        val total by PositiveMoney.parser.field(input.total)
+        Order(email, quantity, total)
+    })
 }
 
 fun accept(input: OrderInput): String = Order.fromEither(input).fold(
     ifLeft = { failures -> render(failures.toProblemDetails()) }, // 422 application/problem+json
     ifRight = { order -> "accepted ${order.quantity.value}" },
 )
+
+object ShortStyle {
+    data class SignupRequest(val email: Email, val name: String, val country: CountryCode, val seats: List<Int>) {
+        data class Input(val email: String?, val name: String, val country: String, val seats: List<Int>)
+
+        companion object : Composite<Input, SignupRequest>({ input ->
+            val email by Email.field(input.email) // null is reported as missing
+            val name by text(80, trim = true).field(input.name)
+            val country by CountryCode.field(input.country)
+            val seats by within(1..40).list(1..6).field(input.seats) // seats[2]
+            SignupRequest(email, name, country, seats)
+        })
+    }
+
+    val problem = SignupRequest.fromEither(input).mapLeft { it.toProblemDetails() }
+
+    private val input get() = SignupRequest.Input(null, " Ann ", "NL", listOf(1, 41))
+}
 
 private fun render(problem: ProblemDetails): String = problem.errors.joinToString { "${it.pointer} ${it.code}" }
 
@@ -70,5 +80,15 @@ class ReadmeLandingTest {
             accept(OrderInput("nope", 0, Money.Text("0.00", "EUR"))),
         )
         assertEquals("accepted 2", accept(OrderInput("ann@example.com", 2, Money.Text("12.50", "EUR"))))
+    }
+
+    @Test
+    fun `the short style reports a missing value and a list position`() {
+        assertEquals(
+            "/email required.missing, /seats/1 range.outside",
+            ShortStyle.problem.leftOrNull()?.let {
+                render(it)
+            },
+        )
     }
 }

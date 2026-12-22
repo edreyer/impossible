@@ -11,7 +11,7 @@ its own meaning and policies.
 
 impossible is a construction kit for domain types plus an error pipeline: over 30
 validated value types (email, money, typed ids, date ranges, URLs, and more), a
-`validate { }` DSL that composes them into your own types and reports every failure at
+`Composite` that builds your own types from them and reports every failure at
 once, and stable error codes that become an RFC 9457 HTTP response in one call.
 Validation behaves identically on the JVM, JS, Wasm, iOS and macOS, and failures
 are typed values built on Arrow's `Raise`, never exceptions.
@@ -40,16 +40,12 @@ is collected against the field that caused it, and the error path is one line.
 data class OrderInput(val email: String?, val quantity: Int, val total: Money.Text)
 
 data class Order(val email: Email, val quantity: PositiveInt, val total: PositiveMoney) {
-    companion object : ValueFactory<OrderInput, NonEmptyList<FieldError<ValidationError>>, Order> {
-        context(raise: Raise<NonEmptyList<FieldError<ValidationError>>>)
-        override fun from(value: OrderInput): Order = validate {
-            val email by Email.required().fieldAt(value.email)
-            val quantity by PositiveInt.fieldAt(value.quantity)
-            val amount by Money.parser.flatFieldAt(value.total, name = "total")
-            val total by fieldAt { PositiveMoney.from(amount) }
-            Order(email, quantity, total)
-        }
-    }
+    companion object : Composite<OrderInput, Order>({ input ->
+        val email by Email.field(input.email)
+        val quantity by PositiveInt.field(input.quantity)
+        val total by PositiveMoney.parser.field(input.total)
+        Order(email, quantity, total)
+    })
 }
 
 fun accept(input: OrderInput): String = Order.fromEither(input).fold(
@@ -77,6 +73,8 @@ a translation needs. The rejected email address never appears in it.
 
 ### Where next
 
+- The [quick start](docs/tutorial/00-quick-start.md) shows on one page how to define your
+  own types, check a request and answer with every mistake.
 - The [tutorial](docs/tutorial/README.md) builds a small bookshop domain step by step,
   from a single value to JSON and property tests.
 - The [recipes](docs/recipes/README.md) show the library in Ktor, Spring, Exposed and
@@ -109,7 +107,7 @@ package holds the construction contract shared by every type.
 
 | Package | Contents |
 | --- | --- |
-| `io.liquidsoftware.impossible` | `ValueFactory` with `optional()`, `required()`, `fromTrusted` and the combinators `map`, `mapError`, `andThen` and `ensure`, and the `validate { }` DSL (`field`, `flatField`, `eachField`, `ValidationScope`, `Validated`) |
+| `io.liquidsoftware.impossible` | `Composite`, the rules `text`, `within`, `list` and `nonEmptyList`, `ValueFactory` with `optional()`, `required()`, `fromTrusted` and the combinators `map`, `mapError`, `andThen` and `ensure`, and the `validate { }` DSL (`field`, `flatField`, `eachField`, `ValidationScope`, `Validated`) |
 | `.text` | `NonBlankString`, `Slug`, `Secret` |
 | `.contact` | `Email`, `Phone` |
 | `.numeric` | `PositiveInt`, `NonNegativeInt`, `PositiveLong`, `NonNegativeLong`, `BoundedInt`, `PositiveDecimal`, `NegativeDecimal`, `NonNegativeDecimal`, `Percentage`, `Decimal` |
@@ -1037,53 +1035,57 @@ pass `detail =` your own text, or `null` to leave it out. It is plain data; rend
 [PathValidationTest](src/commonTest/kotlin/io/liquidsoftware/impossible/PathValidationTest.kt)
 shows the whole flow.
 
-### Boundary mode
+### The short style: `Composite`
 
 Every error this library defines implements `ValidationError`, whose one member,
-`describe()`, gives the error's stable code, text and arguments. A composite that only exists to check a request or a form can raise
-`NonEmptyList<FieldError<ValidationError>>` and declare its fields with no wrapper
-errors and no `onError` lambdas; each library error is recorded as it is:
+`describe()`, gives the error's stable code, text and arguments. When the only consumer
+of the errors is a message or a response, build the type with `Composite`: one verb,
+`field`, for every kind of field, and no error classes of your own:
 
+<!-- checked -->
 ```kotlin
-data class SignupRequest(val email: Email, val name: NonBlankString, val country: CountryCode, val seats: PositiveInt) {
-    data class Input(val email: String?, val name: String, val country: String, val seats: Int)
+data class SignupRequest(val email: Email, val name: String, val country: CountryCode, val seats: List<Int>) {
+    data class Input(val email: String?, val name: String, val country: String, val seats: List<Int>)
 
-    companion object : ValueFactory<Input, NonEmptyList<FieldError<ValidationError>>, SignupRequest> {
-        context(raise: Raise<NonEmptyList<FieldError<ValidationError>>>)
-        override fun from(value: Input): SignupRequest = validate {
-            val email by Email.required().fieldAt(value.email) // RequiredError.Missing or an Email.Error
-            val name by NonBlankString.fieldAt(value.name)
-            val country by CountryCode.fieldAt(value.country)
-            val seats by PositiveInt.fieldAt(value.seats)
-            SignupRequest(email, name, country, seats)
-        }
-    }
+    companion object : Composite<Input, SignupRequest>({ input ->
+        val email by Email.field(input.email) // null is reported as missing
+        val name by text(80, trim = true).field(input.name)
+        val country by CountryCode.field(input.country)
+        val seats by within(1..40).list(1..6).field(input.seats) // seats[2]
+        SignupRequest(email, name, country, seats)
+    })
 }
 
 val problem = SignupRequest.fromEither(input).mapLeft { it.toProblemDetails() }
 ```
 
-`toProblemDetails()` without a `describe` argument describes each failure with its own
-`describe()`. The other boundary-mode helpers are `eachFieldAt(values)`, `flatFieldAt(value)` and
-`nestedFieldAt(value)` (for a nested boundary composite), and the precise forms with a
-lambda still work in the same block.
+| Declaration | Use it for | Path of a failure |
+| --- | --- | --- |
+| `Factory.field(value)` | a value, another `Composite`, or a list; null is reported as missing | `email`, `address.street`, `lines[2].price` |
+| `Factory.optional().field(value)` | a value that may be null | `nickname` |
+| `field { ... }` | a step that needs other fields, or a check across them | the property's name |
+| `ensure(condition) { error }` after the fields | a check that belongs to no single field | the whole value |
 
-Which to use: keep precise per-composite errors (the `Shipment` above) when the domain
-branches on them, such as retrying, compensating, or choosing an outcome. Use boundary
-mode when the only consumer of the errors is a message or a response. To add your own
-failure to a boundary composite, give it a type that implements `ValidationError`; the
-compiler then requires its description, so no error reaches a response undescribed:
+The errors arrive as `Invalid`, short for `NonEmptyList<FieldError<ValidationError>>`.
+`composite { }` is the same thing as a function, for a construction that needs several
+inputs or a context such as a clock.
 
-```kotlin
-data class SeatsOverLimit(val limit: Int) : ValidationError {
-    override fun describe() = ErrorMessage("signup.seats_over_limit", "Book at most $limit seats.")
-}
+Rules for a type of your own, in the root package:
 
-failures.toProblemDetails() // library errors and SeatsOverLimit alike
-```
+| Rule | Accepts |
+| --- | --- |
+| `text(maxLength, trim)` | text that is not blank |
+| `within(range)` | a value inside a range of any ordered type: numbers, decimals, dates, durations |
+| `ensure(code, text) { }` | whatever the factory before it accepts, and your check too |
+| `list(size)`, `nonEmptyList(size)` | a list whose every element the factory accepts |
 
-Pass a `describe` function to `toProblemDetails` only to change the wording, such as for
-a translation.
+An error of your own needs a code and a sentence: `ErrorMessage("signup.full", "This
+session is full.")`. For one that carries data, implement `ValidationError`; the compiler
+then requires its description, so no error reaches a response undescribed.
+
+Which to use: keep precise errors (the `Shipment` above) where the domain branches on
+them, such as retrying, compensating, or choosing an outcome. The two mix: any factory
+whose errors implement `ValidationError` can be a field of a `Composite`.
 
 ## JSON and other formats
 

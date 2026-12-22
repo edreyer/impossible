@@ -47,7 +47,14 @@ import io.liquidsoftware.impossible.web.IpAddress
  * attacker chose, and the caller already has it. They may mention values that passed
  * validation or are not free text, such as a currency code, a length, or a date.
  */
-public data class ErrorMessage(val code: String, val text: String, val arguments: Map<String, String> = emptyMap())
+public data class ErrorMessage(
+    val code: String,
+    val text: String,
+    val arguments: Map<String, String> = emptyMap(),
+) : ValidationError {
+    /** This message itself, so a code and a sentence are enough for an error of your own. */
+    override fun describe(): ErrorMessage = this
+}
 
 /**
  * Default English descriptions of each validation error, one overload per
@@ -361,6 +368,12 @@ public object ErrorMessages {
     }
 
     internal fun malformed(): ErrorMessage = ErrorMessage("decoding.malformed", "The request could not be decoded.")
+
+    internal fun outside(minimum: String, maximum: String): ErrorMessage = ErrorMessage(
+        "range.outside",
+        "Enter a value from $minimum to $maximum.",
+        mapOf("minimum" to minimum, "maximum" to maximum),
+    )
 
     internal fun missing(): ErrorMessage = ErrorMessage("required.missing", "A value is required.")
 
