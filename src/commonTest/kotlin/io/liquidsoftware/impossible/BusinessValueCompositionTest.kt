@@ -103,7 +103,7 @@ class BusinessValueCompositionTest {
         fun charge(input: Money.Text, other: Money.Text): Money {
             val amount = Money.parser.from(input, onError = ChargeError::InvalidInput)
             val additional = Money.parser.from(other, onError = ChargeError::InvalidInput)
-            return raise.withError(ChargeError::CalculationRejected) { amount.add(additional) }
+            return raise.withError(ChargeError::CalculationRejected) { amount + additional }
         }
 
         val result: Either<ChargeError, Money> = either { charge(Money.Text("1", "USD"), Money.Text("2", "EUR")) }

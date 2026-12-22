@@ -121,10 +121,13 @@ their domain names, policies, authorization decisions, and workflows.
   validity, and use `fromTrusted` only for literals and already validated data.
 - Do not model "past" or "future" as stored value types; check relationships to
   the current time through a `Clock` context parameter and store the plain value.
-- Sign refinements come in mirrored pairs: every `PositiveX` has a `NegativeX`
-  with negation between them. A `NonNegativeX` exists only where zero is a common
-  valid value (`Decimal`, `Money`); integers use `BoundedInt` instead. There are no
-  `NonPositive` types.
+- Every number has a `PositiveX` and a `NonNegativeX`. A `NegativeX`, with negation
+  to and from `PositiveX`, exists only where negative amounts are domain values
+  (`Decimal`, `Money`). There are no `NonPositive` types.
+- A type that wraps one value prints as that value: `toString` returns the text or
+  number itself, never `Type(value=...)`. `Secret` is redacted.
+- Exact operations are operators (`+`, `-`, `*`). An operation that rounds is a named
+  function with an explicit `RoundingMode`.
 - Keep operations invariant-preserving. If arithmetic is introduced, handle
   overflow and invalid results explicitly through precise typed failures.
 - Do not duplicate Arrow's result types or build a generic validation framework.

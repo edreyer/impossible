@@ -28,7 +28,8 @@ public class TimeZoneId private constructor(public val value: String, public val
 
     override fun hashCode(): Int = value.hashCode()
 
-    override fun toString(): String = "TimeZoneId(value=$value)"
+    /** The zone ID itself, such as `Europe/Amsterdam`. */
+    override fun toString(): String = value
 
     public companion object : ValueFactory<String, Error, TimeZoneId> {
         private val regionId = Regex("[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+)+")

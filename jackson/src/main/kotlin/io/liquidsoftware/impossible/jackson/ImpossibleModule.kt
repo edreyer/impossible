@@ -20,9 +20,9 @@ import io.liquidsoftware.impossible.money.PositiveMoney
 import io.liquidsoftware.impossible.numeric.BoundedInt
 import io.liquidsoftware.impossible.numeric.Decimal
 import io.liquidsoftware.impossible.numeric.NegativeDecimal
-import io.liquidsoftware.impossible.numeric.NegativeInt
-import io.liquidsoftware.impossible.numeric.NegativeLong
 import io.liquidsoftware.impossible.numeric.NonNegativeDecimal
+import io.liquidsoftware.impossible.numeric.NonNegativeInt
+import io.liquidsoftware.impossible.numeric.NonNegativeLong
 import io.liquidsoftware.impossible.numeric.Percentage
 import io.liquidsoftware.impossible.numeric.PositiveDecimal
 import io.liquidsoftware.impossible.numeric.PositiveInt
@@ -130,8 +130,8 @@ public class ImpossibleModule : SimpleModule("impossible") {
             writeInt { it.value },
         )
         add(
-            NegativeInt::class.java,
-            validating("$PACKAGE.numeric.NegativeInt", NegativeInt, readInt),
+            NonNegativeInt::class.java,
+            validating("$PACKAGE.numeric.NonNegativeInt", NonNegativeInt, readInt),
             writeInt { it.value },
         )
         add(
@@ -140,8 +140,8 @@ public class ImpossibleModule : SimpleModule("impossible") {
             writeLong { it.value },
         )
         add(
-            NegativeLong::class.java,
-            validating("$PACKAGE.numeric.NegativeLong", NegativeLong, readLong),
+            NonNegativeLong::class.java,
+            validating("$PACKAGE.numeric.NonNegativeLong", NonNegativeLong, readLong),
             writeLong { it.value },
         )
         decimal(PositiveDecimal::class.java, "$PACKAGE.numeric.PositiveDecimal", PositiveDecimal, {

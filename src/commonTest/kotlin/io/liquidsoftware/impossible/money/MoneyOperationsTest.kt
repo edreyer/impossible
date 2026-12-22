@@ -34,21 +34,21 @@ class MoneyOperationsTest {
 
     @Test
     fun `addition subtraction negation and quantity are exact`() {
-        assertEquals(Either.Right(usd("0.30")), calc { usd("0.10").add(usd("0.20")) })
-        assertEquals(Either.Right(usd("-0.10")), calc { usd("0.10").subtract(usd("0.20")) })
-        assertEquals(Either.Right(usd("-0.10")), calc { usd("0.10").negate() })
-        assertEquals(Either.Right(usd("29.97")), calc { usd("9.99").multiply(PositiveInt.fromTrusted(3)) })
+        assertEquals(Either.Right(usd("0.30")), calc { usd("0.10") + usd("0.20") })
+        assertEquals(Either.Right(usd("-0.10")), calc { usd("0.10") - usd("0.20") })
+        assertEquals(Either.Right(usd("-0.10")), calc { -usd("0.10") })
+        assertEquals(Either.Right(usd("29.97")), calc { usd("9.99") * PositiveInt.fromTrusted(3) })
     }
 
     @Test
     fun `arithmetic overflow is a typed failure not a wraparound`() {
         val max = usdMinor(Long.MAX_VALUE)
         val min = usdMinor(Long.MIN_VALUE)
-        assertEquals(Either.Left(Money.ArithmeticError.Overflow), calc { max.add(usdMinor(1)) })
-        assertEquals(Either.Left(Money.ArithmeticError.Overflow), calc { min.subtract(usdMinor(1)) })
-        assertEquals(Either.Left(Money.ArithmeticError.Overflow), calc { min.negate() })
-        assertEquals(Either.Left(Money.ArithmeticError.Overflow), calc { max.multiply(PositiveInt.fromTrusted(2)) })
-        assertEquals(Either.Right(usdMinor(Long.MAX_VALUE - 1)), calc { max.subtract(usdMinor(1)) })
+        assertEquals(Either.Left(Money.ArithmeticError.Overflow), calc { max + usdMinor(1) })
+        assertEquals(Either.Left(Money.ArithmeticError.Overflow), calc { min - usdMinor(1) })
+        assertEquals(Either.Left(Money.ArithmeticError.Overflow), calc { -min })
+        assertEquals(Either.Left(Money.ArithmeticError.Overflow), calc { max * PositiveInt.fromTrusted(2) })
+        assertEquals(Either.Right(usdMinor(Long.MAX_VALUE - 1)), calc { max - usdMinor(1) })
     }
 
     @Test
@@ -110,8 +110,8 @@ class MoneyOperationsTest {
         val euros = money(Decimal.ONE, eur)
         val mismatch = Money.ArithmeticError.CurrencyMismatch(usd, eur)
         assertEquals(Either.Left(mismatch), calc { Money.sum(nonEmptyListOf(usd("1"), euros)) })
-        assertEquals(Either.Left(mismatch), calc { usd("1").add(euros) })
-        assertEquals(Either.Left(mismatch), calc { usd("1").subtract(euros) })
+        assertEquals(Either.Left(mismatch), calc { usd("1") + euros })
+        assertEquals(Either.Left(mismatch), calc { usd("1") - euros })
         assertEquals(Either.Left(mismatch), calc { usd("1").compare(euros) })
         assertEquals(Either.Right(-1), calc { usd("-1").compare(usd("0")) })
         assertEquals(Either.Right(0), calc { usd("1.00").compare(usd("1")) })
@@ -120,9 +120,9 @@ class MoneyOperationsTest {
     @Test
     fun `subtraction checks the result even when the subtrahend cannot be negated`() {
         val min = usdMinor(Long.MIN_VALUE)
-        assertEquals(Either.Right(usdMinor(0)), calc { min.subtract(min) })
-        assertEquals(Either.Right(usdMinor(Long.MAX_VALUE)), calc { usdMinor(-1).subtract(min) })
-        assertEquals(Either.Left(Money.ArithmeticError.Overflow), calc { usdMinor(0).subtract(min) })
+        assertEquals(Either.Right(usdMinor(0)), calc { min - min })
+        assertEquals(Either.Right(usdMinor(Long.MAX_VALUE)), calc { usdMinor(-1) - min })
+        assertEquals(Either.Left(Money.ArithmeticError.Overflow), calc { usdMinor(0) - min })
     }
 
     @Test

@@ -22,6 +22,9 @@ public value class Slug private constructor(public val value: String) {
         public data class InvalidFormat(val value: String) : Error
     }
 
+    /** The text itself. */
+    override fun toString(): String = value
+
     public companion object : ValueFactory<String, Error, Slug> {
         // A repeated regex group consumes stack per separator on the JVM.
         private fun isValid(value: String): Boolean {

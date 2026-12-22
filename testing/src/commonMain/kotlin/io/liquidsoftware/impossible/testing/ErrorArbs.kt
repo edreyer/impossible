@@ -33,9 +33,9 @@ import io.liquidsoftware.impossible.money.PositiveMoney
 import io.liquidsoftware.impossible.numeric.BoundedInt
 import io.liquidsoftware.impossible.numeric.Decimal
 import io.liquidsoftware.impossible.numeric.NegativeDecimal
-import io.liquidsoftware.impossible.numeric.NegativeInt
-import io.liquidsoftware.impossible.numeric.NegativeLong
 import io.liquidsoftware.impossible.numeric.NonNegativeDecimal
+import io.liquidsoftware.impossible.numeric.NonNegativeInt
+import io.liquidsoftware.impossible.numeric.NonNegativeLong
 import io.liquidsoftware.impossible.numeric.Percentage
 import io.liquidsoftware.impossible.numeric.PositiveDecimal
 import io.liquidsoftware.impossible.numeric.PositiveInt
@@ -77,7 +77,7 @@ private fun invalidText(valid: Arb<String>): Arb<String> = Arb.choice(Arb.untrus
 /** Failures of [NonBlankString.bounded] with [maxLength]: blank text, and text longer than [maxLength]. */
 public fun NonBlankString.Companion.errorArb(maxLength: Int = 60): Arb<NonBlankString.Error> {
     require(maxLength >= 1) { "maxLength must be positive: $maxLength" }
-    val factory = NonBlankString.bounded(PositiveInt.fromTrusted(maxLength))
+    val factory = NonBlankString.bounded(maxLength)
     val blank = textOf(" \t\n\r ", 0..8)
     val tooLong = textOf(ALPHANUMERIC, (maxLength + 1)..(maxLength + 20))
     return Arb.choice(blank, tooLong).map { rejected { factory.from(it) } }
@@ -117,17 +117,17 @@ public fun TypedId.Companion.errorArb(): Arb<TypedId.Error> =
 public fun PositiveInt.Companion.errorArb(): Arb<PositiveInt.Error> =
     Arb.int(Int.MIN_VALUE..0).map { rejected { PositiveInt.from(it) } }
 
-/** [NegativeInt.Error.NonNegative] for zero and positive integers, including [Int.MAX_VALUE]. */
-public fun NegativeInt.Companion.errorArb(): Arb<NegativeInt.Error> =
-    Arb.int(0..Int.MAX_VALUE).map { rejected { NegativeInt.from(it) } }
+/** [NonNegativeInt.Error.Negative] for integers below zero, including [Int.MIN_VALUE]. */
+public fun NonNegativeInt.Companion.errorArb(): Arb<NonNegativeInt.Error> =
+    Arb.int(Int.MIN_VALUE..-1).map { rejected { NonNegativeInt.from(it) } }
 
 /** [PositiveLong.Error.NonPositive] for zero and negative longs, including [Long.MIN_VALUE]. */
 public fun PositiveLong.Companion.errorArb(): Arb<PositiveLong.Error> =
     Arb.long(Long.MIN_VALUE..0).map { rejected { PositiveLong.from(it) } }
 
-/** [NegativeLong.Error.NonNegative] for zero and positive longs, including [Long.MAX_VALUE]. */
-public fun NegativeLong.Companion.errorArb(): Arb<NegativeLong.Error> =
-    Arb.long(0..Long.MAX_VALUE).map { rejected { NegativeLong.from(it) } }
+/** [NonNegativeLong.Error.Negative] for longs below zero, including [Long.MIN_VALUE]. */
+public fun NonNegativeLong.Companion.errorArb(): Arb<NonNegativeLong.Error> =
+    Arb.long(Long.MIN_VALUE..-1).map { rejected { NonNegativeLong.from(it) } }
 
 /** Decimal text rejected by the parser, for its syntax or for an exponent beyond the limit. */
 public fun Decimal.Companion.errorArb(): Arb<Decimal.Error> = Arb.choice(
@@ -214,13 +214,13 @@ public fun Money.Companion.arithmeticErrorArb(): Arb<Money.ArithmeticError> {
         val second = currencies.filter { it != first }.bind()
         val augend = Money.zero(first)
         val addend = Money.zero(second)
-        rejected { augend.add(addend) }
+        rejected { augend + addend }
     }
     val divisionByZero = amounts.map { money -> rejected { money.divide(Decimal.ZERO, RoundingMode.HALF_EVEN) } }
     val overflow = currencies.map { currency ->
         val largest = Money.ofMinor(Long.MAX_VALUE, currency)
         val one = Money.ofMinor(1, currency)
-        rejected { largest.add(one) }
+        rejected { largest + one }
     }
     // One minor unit times one half is half a minor unit, which needs rounding.
     val roundingRequired = currencies.map { currency ->

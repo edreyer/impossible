@@ -8,7 +8,6 @@ import io.liquidsoftware.impossible.contact.Email
 import io.liquidsoftware.impossible.contact.Phone
 import io.liquidsoftware.impossible.fromEither
 import io.liquidsoftware.impossible.fromTrusted
-import io.liquidsoftware.impossible.numeric.PositiveInt
 import io.liquidsoftware.impossible.text.NonBlankString
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,7 +42,7 @@ context(raise: Raise<Email.Error>)
 fun emailFromForm(raw: String): Email = Email.from(raw.trim())
 
 val displayName: ValueFactory<String, NonBlankString.Error, NonBlankString> =
-    NonBlankString.bounded(PositiveInt.fromTrusted(80), trim = true)
+    NonBlankString.bounded(80, trim = true)
 
 class NormalizeThenParseTest {
     @Test

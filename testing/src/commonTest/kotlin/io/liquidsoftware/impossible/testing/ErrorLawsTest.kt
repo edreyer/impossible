@@ -22,9 +22,9 @@ import io.liquidsoftware.impossible.money.PositiveMoney
 import io.liquidsoftware.impossible.numeric.BoundedInt
 import io.liquidsoftware.impossible.numeric.Decimal
 import io.liquidsoftware.impossible.numeric.NegativeDecimal
-import io.liquidsoftware.impossible.numeric.NegativeInt
-import io.liquidsoftware.impossible.numeric.NegativeLong
 import io.liquidsoftware.impossible.numeric.NonNegativeDecimal
+import io.liquidsoftware.impossible.numeric.NonNegativeInt
+import io.liquidsoftware.impossible.numeric.NonNegativeLong
 import io.liquidsoftware.impossible.numeric.Percentage
 import io.liquidsoftware.impossible.numeric.PositiveDecimal
 import io.liquidsoftware.impossible.numeric.PositiveInt
@@ -61,9 +61,9 @@ class ErrorLawsTest {
         LanguageTag.errorArb().map(ErrorMessages::describe),
         TypedId.errorArb().map(ErrorMessages::describe),
         PositiveInt.errorArb().map(ErrorMessages::describe),
-        NegativeInt.errorArb().map(ErrorMessages::describe),
+        NonNegativeInt.errorArb().map(ErrorMessages::describe),
         PositiveLong.errorArb().map(ErrorMessages::describe),
-        NegativeLong.errorArb().map(ErrorMessages::describe),
+        NonNegativeLong.errorArb().map(ErrorMessages::describe),
         Decimal.errorArb().map(ErrorMessages::describe),
         Decimal.arithmeticErrorArb().map(ErrorMessages::describe),
         PositiveDecimal.errorArb().map(ErrorMessages::describe),
@@ -97,8 +97,8 @@ class ErrorLawsTest {
     private val fixed: List<ErrorMessage> = listOf(
         ErrorMessages.describe(PositiveInt.Overflow),
         ErrorMessages.describe(PositiveLong.Overflow),
-        ErrorMessages.describe(NegativeInt.Overflow),
-        ErrorMessages.describe(NegativeLong.Overflow),
+        ErrorMessages.describe(NonNegativeInt.Overflow),
+        ErrorMessages.describe(NonNegativeLong.Overflow),
         ErrorMessages.describe(RequiredError.Missing) { error: Nothing -> error },
     )
 
@@ -122,8 +122,8 @@ class ErrorLawsTest {
         "decimal.invalid_format", "decimal.out_of_range", "decimal.division_by_zero", "decimal.scale_overflow",
         "decimal.rounding_required",
         "positive_decimal.non_positive",
-        "negative_int.non_negative", "negative_int.overflow",
-        "negative_long.non_negative", "negative_long.overflow",
+        "non_negative_int.negative", "non_negative_int.overflow",
+        "non_negative_long.negative", "non_negative_long.overflow",
         "negative_decimal.non_negative",
         "non_negative_decimal.negative",
         "bounded_int.out_of_range",
@@ -185,9 +185,9 @@ class ErrorLawsTest {
         agreement(LanguageTag.errorArb()) { ErrorMessages.describe(it) },
         agreement(TypedId.errorArb()) { ErrorMessages.describe(it) },
         agreement(PositiveInt.errorArb()) { ErrorMessages.describe(it) },
-        agreement(NegativeInt.errorArb()) { ErrorMessages.describe(it) },
+        agreement(NonNegativeInt.errorArb()) { ErrorMessages.describe(it) },
         agreement(PositiveLong.errorArb()) { ErrorMessages.describe(it) },
-        agreement(NegativeLong.errorArb()) { ErrorMessages.describe(it) },
+        agreement(NonNegativeLong.errorArb()) { ErrorMessages.describe(it) },
         agreement(Decimal.errorArb()) { ErrorMessages.describe(it) },
         agreement(Decimal.arithmeticErrorArb()) { ErrorMessages.describe(it) },
         agreement(PositiveDecimal.errorArb()) { ErrorMessages.describe(it) },
@@ -225,9 +225,9 @@ class ErrorLawsTest {
             forAll(pairs, iterations = 50) { (specific, dispatched) -> assertEquals(specific, dispatched) }
         }
         val overflows: List<ValidationError> =
-            listOf(PositiveInt.Overflow, PositiveLong.Overflow, NegativeInt.Overflow, NegativeLong.Overflow)
+            listOf(PositiveInt.Overflow, PositiveLong.Overflow, NonNegativeInt.Overflow, NonNegativeLong.Overflow)
         assertEquals(
-            listOf("positive_int.overflow", "positive_long.overflow", "negative_int.overflow", "negative_long.overflow"),
+            listOf("positive_int.overflow", "positive_long.overflow", "non_negative_int.overflow", "non_negative_long.overflow"),
             overflows.map { it.describe().code },
         )
         assertEquals("required.missing", RequiredError.Missing.describe().code)

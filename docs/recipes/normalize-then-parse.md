@@ -68,5 +68,5 @@ and length checks, and the stored value is the trimmed text:
 
 ```kotlin
 val displayName: ValueFactory<String, NonBlankString.Error, NonBlankString> =
-    NonBlankString.bounded(PositiveInt.fromTrusted(80), trim = true)
+    NonBlankString.bounded(80, trim = true)
 ```

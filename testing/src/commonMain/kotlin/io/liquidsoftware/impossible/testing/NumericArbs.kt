@@ -9,9 +9,9 @@ import io.liquidsoftware.impossible.fromTrusted
 import io.liquidsoftware.impossible.numeric.BoundedInt
 import io.liquidsoftware.impossible.numeric.Decimal
 import io.liquidsoftware.impossible.numeric.NegativeDecimal
-import io.liquidsoftware.impossible.numeric.NegativeInt
-import io.liquidsoftware.impossible.numeric.NegativeLong
 import io.liquidsoftware.impossible.numeric.NonNegativeDecimal
+import io.liquidsoftware.impossible.numeric.NonNegativeInt
+import io.liquidsoftware.impossible.numeric.NonNegativeLong
 import io.liquidsoftware.impossible.numeric.Percentage
 import io.liquidsoftware.impossible.numeric.PositiveDecimal
 import io.liquidsoftware.impossible.numeric.PositiveInt
@@ -23,10 +23,10 @@ public fun PositiveInt.Companion.arb(range: IntRange = 1..Int.MAX_VALUE): Arb<Po
     return Arb.int(range).map { PositiveInt.fromTrusted(it) }
 }
 
-/** Negative integers in [range], including its edges. */
-public fun NegativeInt.Companion.arb(range: IntRange = Int.MIN_VALUE..-1): Arb<NegativeInt> {
-    require(range.last <= -1 && !range.isEmpty()) { "Range must be a non-empty subrange of Int.MIN_VALUE..-1: $range" }
-    return Arb.int(range).map { NegativeInt.fromTrusted(it) }
+/** Non-negative integers in [range], including its edges. */
+public fun NonNegativeInt.Companion.arb(range: IntRange = 0..Int.MAX_VALUE): Arb<NonNegativeInt> {
+    require(range.first >= 0 && !range.isEmpty()) { "Range must be a non-empty subrange of 0..Int.MAX_VALUE: $range" }
+    return Arb.int(range).map { NonNegativeInt.fromTrusted(it) }
 }
 
 /** Positive longs in [range], including its edges. */
@@ -35,10 +35,10 @@ public fun PositiveLong.Companion.arb(range: LongRange = 1..Long.MAX_VALUE): Arb
     return Arb.long(range).map { PositiveLong.fromTrusted(it) }
 }
 
-/** Negative longs in [range], including its edges. */
-public fun NegativeLong.Companion.arb(range: LongRange = Long.MIN_VALUE..-1): Arb<NegativeLong> {
-    require(range.last <= -1 && !range.isEmpty()) { "Range must be a non-empty subrange of Long.MIN_VALUE..-1: $range" }
-    return Arb.long(range).map { NegativeLong.fromTrusted(it) }
+/** Non-negative longs in [range], including its edges. */
+public fun NonNegativeLong.Companion.arb(range: LongRange = 0..Long.MAX_VALUE): Arb<NonNegativeLong> {
+    require(range.first >= 0 && !range.isEmpty()) { "Range must be a non-empty subrange of 0..Long.MAX_VALUE: $range" }
+    return Arb.long(range).map { NonNegativeLong.fromTrusted(it) }
 }
 
 /** Values of the factory's [bounds], including both edges. */

@@ -18,9 +18,9 @@ import io.liquidsoftware.impossible.money.PositiveMoney
 import io.liquidsoftware.impossible.numeric.BoundedInt
 import io.liquidsoftware.impossible.numeric.Decimal
 import io.liquidsoftware.impossible.numeric.NegativeDecimal
-import io.liquidsoftware.impossible.numeric.NegativeInt
-import io.liquidsoftware.impossible.numeric.NegativeLong
 import io.liquidsoftware.impossible.numeric.NonNegativeDecimal
+import io.liquidsoftware.impossible.numeric.NonNegativeInt
+import io.liquidsoftware.impossible.numeric.NonNegativeLong
 import io.liquidsoftware.impossible.numeric.Percentage
 import io.liquidsoftware.impossible.numeric.PositiveDecimal
 import io.liquidsoftware.impossible.numeric.PositiveInt
@@ -163,12 +163,12 @@ public object ErrorMessages {
         is PositiveDecimal.Error.NonPositive -> greaterThanZero("positive_decimal.non_positive")
     }
 
-    public fun describe(error: NegativeInt.Error): ErrorMessage = when (error) {
-        is NegativeInt.Error.NonNegative -> lessThanZero("negative_int.non_negative")
+    public fun describe(error: NonNegativeInt.Error): ErrorMessage = when (error) {
+        is NonNegativeInt.Error.Negative -> zeroOrGreater("non_negative_int.negative")
     }
 
-    public fun describe(error: NegativeLong.Error): ErrorMessage = when (error) {
-        is NegativeLong.Error.NonNegative -> lessThanZero("negative_long.non_negative")
+    public fun describe(error: NonNegativeLong.Error): ErrorMessage = when (error) {
+        is NonNegativeLong.Error.Negative -> zeroOrGreater("non_negative_long.negative")
     }
 
     public fun describe(error: NegativeDecimal.Error): ErrorMessage = when (error) {
@@ -183,17 +183,16 @@ public object ErrorMessages {
         PositiveLong.Overflow -> outOfRange("positive_long.overflow")
     }
 
-    public fun describe(error: NegativeInt.Overflow): ErrorMessage = when (error) {
-        NegativeInt.Overflow -> outOfRange("negative_int.overflow")
+    public fun describe(error: NonNegativeInt.Overflow): ErrorMessage = when (error) {
+        NonNegativeInt.Overflow -> outOfRange("non_negative_int.overflow")
     }
 
-    public fun describe(error: NegativeLong.Overflow): ErrorMessage = when (error) {
-        NegativeLong.Overflow -> outOfRange("negative_long.overflow")
+    public fun describe(error: NonNegativeLong.Overflow): ErrorMessage = when (error) {
+        NonNegativeLong.Overflow -> outOfRange("non_negative_long.overflow")
     }
 
     public fun describe(error: NonNegativeDecimal.Error): ErrorMessage = when (error) {
-        is NonNegativeDecimal.Error.Negative ->
-            ErrorMessage("non_negative_decimal.negative", "Enter zero or a number greater than zero.")
+        is NonNegativeDecimal.Error.Negative -> zeroOrGreater("non_negative_decimal.negative")
     }
 
     public fun describe(error: BoundedInt.Error): ErrorMessage = when (error) {
@@ -366,6 +365,8 @@ public object ErrorMessages {
     internal fun missing(): ErrorMessage = ErrorMessage("required.missing", "A value is required.")
 
     private fun greaterThanZero(code: String) = ErrorMessage(code, "Enter a number greater than zero.")
+
+    private fun zeroOrGreater(code: String) = ErrorMessage(code, "Enter zero or a number greater than zero.")
 
     private fun lessThanZero(code: String) = ErrorMessage(code, "Enter a number less than zero.")
 

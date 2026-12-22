@@ -10,8 +10,8 @@ import io.liquidsoftware.impossible.locale.LanguageTag
 import io.liquidsoftware.impossible.money.Currency
 import io.liquidsoftware.impossible.money.Money
 import io.liquidsoftware.impossible.numeric.Decimal
-import io.liquidsoftware.impossible.numeric.NegativeInt
-import io.liquidsoftware.impossible.numeric.NegativeLong
+import io.liquidsoftware.impossible.numeric.NonNegativeInt
+import io.liquidsoftware.impossible.numeric.NonNegativeLong
 import io.liquidsoftware.impossible.numeric.Percentage
 import io.liquidsoftware.impossible.numeric.PositiveDecimal
 import io.liquidsoftware.impossible.numeric.PositiveInt
@@ -81,9 +81,9 @@ class RoundTripLawsTest {
     @Test
     fun `numeric refinements accept their own values`() = runTest {
         forAll(PositiveInt.arb()) { assertRoundTrip(it, attempt { PositiveInt.from(it.value) }) }
-        forAll(NegativeInt.arb()) { assertRoundTrip(it, attempt { NegativeInt.from(it.value) }) }
+        forAll(NonNegativeInt.arb()) { assertRoundTrip(it, attempt { NonNegativeInt.from(it.value) }) }
         forAll(PositiveLong.arb()) { assertRoundTrip(it, attempt { PositiveLong.from(it.value) }) }
-        forAll(NegativeLong.arb()) { assertRoundTrip(it, attempt { NegativeLong.from(it.value) }) }
+        forAll(NonNegativeLong.arb()) { assertRoundTrip(it, attempt { NonNegativeLong.from(it.value) }) }
         forAll(PositiveDecimal.arb()) { assertRoundTrip(it, attempt { PositiveDecimal.from(it.value) }) }
         forAll(Percentage.arb()) { assertRoundTrip(it, attempt { Percentage.from(it.value) }) }
     }

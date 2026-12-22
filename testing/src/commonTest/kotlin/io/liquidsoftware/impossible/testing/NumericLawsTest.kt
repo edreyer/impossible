@@ -6,8 +6,8 @@ import io.kotest.property.arbitrary.arbitrary
 import io.kotest.property.arbitrary.element
 import io.kotest.property.arbitrary.int
 import io.liquidsoftware.impossible.numeric.Decimal
-import io.liquidsoftware.impossible.numeric.NegativeInt
-import io.liquidsoftware.impossible.numeric.NegativeLong
+import io.liquidsoftware.impossible.numeric.NonNegativeInt
+import io.liquidsoftware.impossible.numeric.NonNegativeLong
 import io.liquidsoftware.impossible.numeric.PositiveDecimal
 import io.liquidsoftware.impossible.numeric.PositiveInt
 import io.liquidsoftware.impossible.numeric.PositiveLong
@@ -33,12 +33,12 @@ class NumericLawsTest {
     }
 
     @Test
-    fun `adding negative ints is exact or overflows`() = runTest {
-        forAll(arbitrary { NegativeInt.arb().bind() to NegativeInt.arb().bind() }) { (left, right) ->
+    fun `adding non-negative ints is exact or overflows`() = runTest {
+        forAll(arbitrary { NonNegativeInt.arb().bind() to NonNegativeInt.arb().bind() }) { (left, right) ->
             val exact = left.value.toLong() + right.value
             val sum = attempt { left + right }
-            if (exact < Int.MIN_VALUE) {
-                assertEquals(Either.Left(NegativeInt.Overflow), sum)
+            if (exact > Int.MAX_VALUE) {
+                assertEquals(Either.Left(NonNegativeInt.Overflow), sum)
             } else {
                 assertEquals(exact, sum.getOrNull()?.value?.toLong())
             }
@@ -59,23 +59,20 @@ class NumericLawsTest {
     }
 
     @Test
-    fun `negation round trips between sign pairs`() = runTest {
-        forAll(
-            PositiveInt.arb(),
-        ) { positive ->
-            assertEquals(Either.Right(positive), attempt<NegativeInt.Overflow, PositiveInt> { -(-positive) })
-        }
-        forAll(NegativeInt.arb()) { negative ->
-            val magnitude = attempt { -negative }
-            if (negative.value == Int.MIN_VALUE) {
-                assertEquals(Either.Left(NegativeInt.Overflow), magnitude)
+    fun `adding non-negative longs is exact or overflows`() = runTest {
+        forAll(arbitrary { NonNegativeLong.arb().bind() to NonNegativeLong.arb().bind() }) { (left, right) ->
+            val exact = Decimal.of(left.value) + Decimal.of(right.value)
+            val sum = attempt { left + right }
+            if (exact > Decimal.of(Long.MAX_VALUE)) {
+                assertEquals(Either.Left(NonNegativeLong.Overflow), sum)
             } else {
-                assertEquals(negative, -magnitude.getOrNull()!!)
+                assertEquals(0, Decimal.of(sum.getOrNull()!!.value).compareTo(exact))
             }
         }
-        forAll(NegativeLong.arb()) { negative ->
-            assertEquals(negative.value != Long.MIN_VALUE, attempt { -negative }.isRight())
-        }
+    }
+
+    @Test
+    fun `negation round trips between sign pairs`() = runTest {
         forAll(PositiveDecimal.arb()) { positive -> assertEquals(positive, -(-positive)) }
     }
 

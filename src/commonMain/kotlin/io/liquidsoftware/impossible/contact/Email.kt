@@ -44,7 +44,8 @@ public class Email private constructor(public val value: String) {
 
     override fun hashCode(): Int = comparisonKey.hashCode()
 
-    override fun toString(): String = "Email(value=$value)"
+    /** The address itself. */
+    override fun toString(): String = value
 
     public companion object : ValueFactory<String, Error, Email> {
         private const val MAX_LENGTH = 254

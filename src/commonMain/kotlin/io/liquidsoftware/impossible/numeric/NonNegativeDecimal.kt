@@ -25,7 +25,8 @@ public class NonNegativeDecimal private constructor(public val value: Decimal) :
 
     override fun hashCode(): Int = value.numericHashCode()
 
-    override fun toString(): String = "NonNegativeDecimal(value=$value)"
+    /** The decimal itself, such as `12.30`. */
+    override fun toString(): String = value.toString()
 
     /** The sum of two non-negative decimals is always non-negative. */
     public operator fun plus(other: NonNegativeDecimal): NonNegativeDecimal = NonNegativeDecimal(value + other.value)

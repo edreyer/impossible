@@ -66,7 +66,7 @@ public class Money private constructor(public val minor: Long, public val curren
     public val sign: Int get() = minor.compareTo(0L)
 
     context(raise: Raise<ArithmeticError>)
-    public fun add(other: Money): Money {
+    public operator fun plus(other: Money): Money {
         requireSameCurrency(other)
         val sum = minor + other.minor
         // Overflow occurred when both operands share a sign the result lacks.
@@ -75,7 +75,7 @@ public class Money private constructor(public val minor: Long, public val curren
     }
 
     context(raise: Raise<ArithmeticError>)
-    public fun subtract(other: Money): Money {
+    public operator fun minus(other: Money): Money {
         requireSameCurrency(other)
         val difference = minor - other.minor
         // Opposite signs overflow exactly when the result changes the minuend's sign.
@@ -85,17 +85,17 @@ public class Money private constructor(public val minor: Long, public val curren
 
     /** The same amount with the opposite sign. */
     context(raise: Raise<ArithmeticError>)
-    public fun negate(): Money {
+    public operator fun unaryMinus(): Money {
         raise.ensure(minor != Long.MIN_VALUE) { ArithmeticError.Overflow }
         return Money(-minor, currency, scale)
     }
 
-    /** [negate] for callers that know [minor] is not [Long.MIN_VALUE]. */
+    /** [unaryMinus] for callers that know [minor] is not [Long.MIN_VALUE]. */
     internal fun negateUnchecked(): Money = Money(-minor, currency, scale)
 
     /** Unit price times quantity, exactly. */
     context(raise: Raise<ArithmeticError>)
-    public fun multiply(quantity: PositiveInt): Money =
+    public operator fun times(quantity: PositiveInt): Money =
         multiply(Decimal.of(quantity.value.toLong()), RoundingMode.UNNECESSARY)
 
     /** This amount times [factor], rounded to minor units with [roundingMode]. */
@@ -180,7 +180,24 @@ public class Money private constructor(public val minor: Long, public val curren
 
     override fun hashCode(): Int = 31 * minor.hashCode() + currency.hashCode()
 
-    override fun toString(): String = "Money(amount=${amount.toPlainString()}, currency=${currency.code})"
+    @Deprecated("Use the + operator.", ReplaceWith("this + other"))
+    context(raise: Raise<ArithmeticError>)
+    public fun add(other: Money): Money = this + other
+
+    @Deprecated("Use the - operator.", ReplaceWith("this - other"))
+    context(raise: Raise<ArithmeticError>)
+    public fun subtract(other: Money): Money = this - other
+
+    @Deprecated("Use the unary - operator.", ReplaceWith("-this"))
+    context(raise: Raise<ArithmeticError>)
+    public fun negate(): Money = -this
+
+    @Deprecated("Use the * operator.", ReplaceWith("this * quantity"))
+    context(raise: Raise<ArithmeticError>)
+    public fun multiply(quantity: PositiveInt): Money = this * quantity
+
+    /** Amount and currency code, such as `12.30 EUR`. For logs; format for people with a locale. */
+    override fun toString(): String = "${amount.toPlainString()} ${currency.code}"
 
     public companion object : ValueFactory<Input, Error, Money> {
         private const val PERCENT_PRODUCT_SCALE = -2
@@ -228,7 +245,7 @@ public class Money private constructor(public val minor: Long, public val curren
         /** The sum of [values], which must all share one currency. */
         context(raise: Raise<ArithmeticError>)
         public fun sum(values: NonEmptyList<Money>): Money =
-            values.tail.fold(values.head) { total, next -> total.add(next) }
+            values.tail.fold(values.head) { total, next -> total + next }
 
         context(raise: Raise<Error>)
         private fun parseAmount(value: String): Decimal =

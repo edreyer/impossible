@@ -118,6 +118,6 @@ class MoneyTest {
         assertEquals(1, setOf(money("12.30"), money("12.3")).size)
         assertNotEquals(money("12.30"), money("12.30", eur))
         assertEquals(money("-1000"), money("-1E3"))
-        assertEquals("Money(amount=12.30, currency=USD)", money("12.3").toString())
+        assertEquals("12.30 USD", money("12.3").toString())
     }
 }

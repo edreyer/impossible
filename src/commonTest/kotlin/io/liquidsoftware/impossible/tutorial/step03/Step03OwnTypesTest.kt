@@ -9,7 +9,6 @@ import io.liquidsoftware.impossible.fromTrusted
 import io.liquidsoftware.impossible.map
 import io.liquidsoftware.impossible.mapError
 import io.liquidsoftware.impossible.numeric.BoundedInt
-import io.liquidsoftware.impossible.numeric.PositiveInt
 import io.liquidsoftware.impossible.text.NonBlankString
 import io.liquidsoftware.impossible.text.Slug
 import kotlin.jvm.JvmInline
@@ -23,7 +22,7 @@ import kotlin.test.assertFailsWith
 @JvmInline
 value class Title private constructor(val value: String) {
     companion object : ValueFactory<String, NonBlankString.Error, Title> by (
-        NonBlankString.bounded(PositiveInt.fromTrusted(200), trim = true).map { Title(it.value) }
+        NonBlankString.bounded(200, trim = true).map { Title(it.value) }
         )
 }
 
@@ -59,7 +58,7 @@ value class Shelf private constructor(val slug: Slug) {
     }
 
     companion object : ValueFactory<String, Error, Shelf> by (
-        NonBlankString.bounded(PositiveInt.fromTrusted(24))
+        NonBlankString.bounded(24)
             .mapError(Error::InvalidText)
             .map { it.value }
             .andThen(Slug) { Error.NotASlug(it) }

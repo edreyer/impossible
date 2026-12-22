@@ -98,7 +98,7 @@ class ValueFactoryCombinatorsTest {
 
     @Test
     fun `andThen maps the next factory's failures into the first error model`() {
-        val handle = NonBlankString.bounded(PositiveInt.fromTrusted(10))
+        val handle = NonBlankString.bounded(10)
             .mapError(HandleError::InvalidText)
             .map { it.value }
             .andThen(Slug, HandleError::InvalidSlug)
@@ -212,7 +212,7 @@ class ValueFactoryCombinatorsTest {
 
         // Parentheses let the chain use trailing lambdas inside a class header.
         companion object : ValueFactory<String, Error, Sku> by (
-            NonBlankString.bounded(PositiveInt.fromTrusted(12))
+            NonBlankString.bounded(12)
                 .mapError(Error::InvalidText)
                 .ensure({ text ->
                     text.value.all { it in 'A'..'Z' || it in '0'..'9' || it == '-' }

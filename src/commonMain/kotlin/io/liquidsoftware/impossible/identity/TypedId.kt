@@ -25,7 +25,8 @@ public value class TypedId<Tag> private constructor(public val value: Uuid) {
         public data class InvalidFormat(val value: String) : Error
     }
 
-    override fun toString(): String = "TypedId(value=$value)"
+    /** The canonical UUID text. */
+    override fun toString(): String = value.toString()
 
     public companion object {
         private val parser = object : ValueFactory<String, Error, TypedId<Nothing>> {

@@ -32,10 +32,12 @@ public value class PositiveLong private constructor(public val value: Long) : Co
         return PositiveLong(sum)
     }
 
-    /** The negation of a positive integer always fits. */
-    public operator fun unaryMinus(): NegativeLong = NegativeLong.fromTrustedLong(-value)
+    public fun toNonNegativeLong(): NonNegativeLong = NonNegativeLong.fromTrustedLong(value)
 
     public fun toPositiveDecimal(): PositiveDecimal = PositiveDecimal.fromTrustedDecimal(Decimal.of(value))
+
+    /** The number itself, such as `3`. */
+    override fun toString(): String = value.toString()
 
     public companion object : ValueFactory<Long, Error, PositiveLong> {
         public val ONE: PositiveLong = PositiveLong(1)

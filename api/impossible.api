@@ -74,11 +74,11 @@ public final class io/liquidsoftware/impossible/ErrorMessages {
 	public final fun describe (Lio/liquidsoftware/impossible/numeric/Decimal$ArithmeticError;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/numeric/Decimal$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/numeric/NegativeDecimal$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
-	public final fun describe (Lio/liquidsoftware/impossible/numeric/NegativeInt$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
-	public final fun describe (Lio/liquidsoftware/impossible/numeric/NegativeInt$Overflow;)Lio/liquidsoftware/impossible/ErrorMessage;
-	public final fun describe (Lio/liquidsoftware/impossible/numeric/NegativeLong$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
-	public final fun describe (Lio/liquidsoftware/impossible/numeric/NegativeLong$Overflow;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/numeric/NonNegativeDecimal$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
+	public final fun describe (Lio/liquidsoftware/impossible/numeric/NonNegativeInt$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
+	public final fun describe (Lio/liquidsoftware/impossible/numeric/NonNegativeInt$Overflow;)Lio/liquidsoftware/impossible/ErrorMessage;
+	public final fun describe (Lio/liquidsoftware/impossible/numeric/NonNegativeLong$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
+	public final fun describe (Lio/liquidsoftware/impossible/numeric/NonNegativeLong$Overflow;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/numeric/Percentage$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/numeric/PositiveDecimal$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/numeric/PositiveInt$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
@@ -739,6 +739,16 @@ public final class io/liquidsoftware/impossible/money/Currency$Companion : io/li
 	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 	public fun from-OqDfzXQ (Larrow/core/raise/Raise;Ljava/lang/String;)Ljava/lang/String;
 	public fun from-esBthaw (Larrow/core/raise/Raise;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public final fun getAUD-Xh2Jrm8 ()Ljava/lang/String;
+	public final fun getCAD-Xh2Jrm8 ()Ljava/lang/String;
+	public final fun getCHF-Xh2Jrm8 ()Ljava/lang/String;
+	public final fun getCNY-Xh2Jrm8 ()Ljava/lang/String;
+	public final fun getEUR-Xh2Jrm8 ()Ljava/lang/String;
+	public final fun getGBP-Xh2Jrm8 ()Ljava/lang/String;
+	public final fun getHKD-Xh2Jrm8 ()Ljava/lang/String;
+	public final fun getJPY-Xh2Jrm8 ()Ljava/lang/String;
+	public final fun getSGD-Xh2Jrm8 ()Ljava/lang/String;
+	public final fun getUSD-Xh2Jrm8 ()Ljava/lang/String;
 }
 
 public abstract interface class io/liquidsoftware/impossible/money/Currency$Error : io/liquidsoftware/impossible/ValidationError {
@@ -777,13 +787,17 @@ public final class io/liquidsoftware/impossible/money/Money {
 	public final fun getMinor ()J
 	public final fun getSign ()I
 	public fun hashCode ()I
+	public final fun minus (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public final fun multiply (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/numeric/Decimal;Lio/liquidsoftware/impossible/numeric/RoundingMode;)Lio/liquidsoftware/impossible/money/Money;
 	public final fun multiply (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/numeric/Percentage;Lio/liquidsoftware/impossible/numeric/RoundingMode;)Lio/liquidsoftware/impossible/money/Money;
 	public final fun multiply-rGeER54 (Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
 	public final fun negate (Larrow/core/raise/Raise;)Lio/liquidsoftware/impossible/money/Money;
+	public final fun plus (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public final fun split-IgWPrK4 (I)Ljava/util/List;
 	public final fun subtract (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
+	public final fun times-rGeER54 (Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
 	public fun toString ()Ljava/lang/String;
+	public final fun unaryMinus (Larrow/core/raise/Raise;)Lio/liquidsoftware/impossible/money/Money;
 }
 
 public abstract interface class io/liquidsoftware/impossible/money/Money$ArithmeticError : io/liquidsoftware/impossible/ValidationError {
@@ -941,8 +955,11 @@ public final class io/liquidsoftware/impossible/money/NegativeMoney {
 	public static fun hashCode-impl (Lio/liquidsoftware/impossible/money/Money;)I
 	public static final fun multiply-nEscHTs (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
 	public static final fun negate-A_CXmoQ (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;)Lio/liquidsoftware/impossible/money/Money;
+	public static final fun plus-Wgqe_I0 (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
+	public static final fun times-nEscHTs (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (Lio/liquidsoftware/impossible/money/Money;)Ljava/lang/String;
+	public static final fun unaryMinus-A_CXmoQ (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;)Lio/liquidsoftware/impossible/money/Money;
 	public final synthetic fun unbox-impl ()Lio/liquidsoftware/impossible/money/Money;
 }
 
@@ -951,6 +968,7 @@ public final class io/liquidsoftware/impossible/money/NegativeMoney$Companion : 
 	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 	public fun from-81YSDro (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public fun from-IG-8-Bg (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/money/Money;
+	public final fun getParser ()Lio/liquidsoftware/impossible/ValueFactory;
 }
 
 public abstract interface class io/liquidsoftware/impossible/money/NegativeMoney$Error : io/liquidsoftware/impossible/ValidationError {
@@ -987,7 +1005,9 @@ public final class io/liquidsoftware/impossible/money/NonNegativeMoney {
 	public static fun hashCode-impl (Lio/liquidsoftware/impossible/money/Money;)I
 	public static final fun multiply-BjRsmns (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/numeric/Percentage;Lio/liquidsoftware/impossible/numeric/RoundingMode;)Lio/liquidsoftware/impossible/money/Money;
 	public static final fun multiply-UmaFgNM (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
+	public static final fun plus-ni8L0tM (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public static final fun split-IgWPrK4 (Lio/liquidsoftware/impossible/money/Money;I)Ljava/util/List;
+	public static final fun times-UmaFgNM (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (Lio/liquidsoftware/impossible/money/Money;)Ljava/lang/String;
 	public final synthetic fun unbox-impl ()Lio/liquidsoftware/impossible/money/Money;
@@ -998,6 +1018,7 @@ public final class io/liquidsoftware/impossible/money/NonNegativeMoney$Companion
 	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 	public fun from-BjRsmns (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/money/Money;
 	public fun from-D_6r4Kk (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
+	public final fun getParser ()Lio/liquidsoftware/impossible/ValueFactory;
 	public final fun zero-kmiGFjo (Ljava/lang/String;)Lio/liquidsoftware/impossible/money/Money;
 }
 
@@ -1034,9 +1055,12 @@ public final class io/liquidsoftware/impossible/money/PositiveMoney {
 	public static fun hashCode-impl (Lio/liquidsoftware/impossible/money/Money;)I
 	public static final fun multiply-M4bGTMg (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
 	public static final fun negate-X7pGRWg (Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
+	public static final fun plus-CRnPw9A (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
+	public static final fun times-M4bGTMg (Lio/liquidsoftware/impossible/money/Money;Larrow/core/raise/Raise;I)Lio/liquidsoftware/impossible/money/Money;
 	public static final fun toNonNegativeMoney-bl0lH58 (Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (Lio/liquidsoftware/impossible/money/Money;)Ljava/lang/String;
+	public static final fun unaryMinus-X7pGRWg (Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public final synthetic fun unbox-impl ()Lio/liquidsoftware/impossible/money/Money;
 }
 
@@ -1045,6 +1069,7 @@ public final class io/liquidsoftware/impossible/money/PositiveMoney$Companion : 
 	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 	public fun from-NC5GhsI (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;)Lio/liquidsoftware/impossible/money/Money;
 	public fun from-dE9G2Jo (Larrow/core/raise/Raise;Lio/liquidsoftware/impossible/money/Money;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/money/Money;
+	public final fun getParser ()Lio/liquidsoftware/impossible/ValueFactory;
 }
 
 public abstract interface class io/liquidsoftware/impossible/money/PositiveMoney$Error : io/liquidsoftware/impossible/ValidationError {
@@ -1241,119 +1266,6 @@ public final class io/liquidsoftware/impossible/numeric/NegativeDecimal$Error$No
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/liquidsoftware/impossible/numeric/NegativeInt : java/lang/Comparable {
-	public static final field Companion Lio/liquidsoftware/impossible/numeric/NegativeInt$Companion;
-	public static final synthetic fun box-impl (I)Lio/liquidsoftware/impossible/numeric/NegativeInt;
-	public synthetic fun compareTo (Ljava/lang/Object;)I
-	public fun compareTo-5WpIqNM (I)I
-	public static fun compareTo-5WpIqNM (II)I
-	public fun equals (Ljava/lang/Object;)Z
-	public static fun equals-impl (ILjava/lang/Object;)Z
-	public static final fun equals-impl0 (II)Z
-	public final fun getValue ()I
-	public fun hashCode ()I
-	public static fun hashCode-impl (I)I
-	public static final fun plus-NotRjC8 (ILarrow/core/raise/Raise;I)I
-	public static final fun toNegativeDecimal-impl (I)Lio/liquidsoftware/impossible/numeric/NegativeDecimal;
-	public static final fun toNegativeLong-5VbB4lw (I)J
-	public fun toString ()Ljava/lang/String;
-	public static fun toString-impl (I)Ljava/lang/String;
-	public static final fun unaryMinus-cboiXXE (ILarrow/core/raise/Raise;)I
-	public final synthetic fun unbox-impl ()I
-}
-
-public final class io/liquidsoftware/impossible/numeric/NegativeInt$Companion : io/liquidsoftware/impossible/ValueFactory {
-	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;)Ljava/lang/Object;
-	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
-	public fun from-DQdC4A8 (Larrow/core/raise/Raise;ILkotlin/jvm/functions/Function1;)I
-	public fun from-vMsMpgo (Larrow/core/raise/Raise;I)I
-	public final fun getMINUS_ONE-0s7E78Y ()I
-}
-
-public abstract interface class io/liquidsoftware/impossible/numeric/NegativeInt$Error : io/liquidsoftware/impossible/ValidationError {
-	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
-}
-
-public final class io/liquidsoftware/impossible/numeric/NegativeInt$Error$DefaultImpls {
-	public static fun describe (Lio/liquidsoftware/impossible/numeric/NegativeInt$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
-}
-
-public final class io/liquidsoftware/impossible/numeric/NegativeInt$Error$NonNegative : io/liquidsoftware/impossible/numeric/NegativeInt$Error {
-	public fun <init> (I)V
-	public final fun component1 ()I
-	public final fun copy (I)Lio/liquidsoftware/impossible/numeric/NegativeInt$Error$NonNegative;
-	public static synthetic fun copy$default (Lio/liquidsoftware/impossible/numeric/NegativeInt$Error$NonNegative;IILjava/lang/Object;)Lio/liquidsoftware/impossible/numeric/NegativeInt$Error$NonNegative;
-	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getValue ()I
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class io/liquidsoftware/impossible/numeric/NegativeInt$Overflow : io/liquidsoftware/impossible/ValidationError {
-	public static final field INSTANCE Lio/liquidsoftware/impossible/numeric/NegativeInt$Overflow;
-	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
-	public fun equals (Ljava/lang/Object;)Z
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class io/liquidsoftware/impossible/numeric/NegativeLong : java/lang/Comparable {
-	public static final field Companion Lio/liquidsoftware/impossible/numeric/NegativeLong$Companion;
-	public static final synthetic fun box-impl (J)Lio/liquidsoftware/impossible/numeric/NegativeLong;
-	public synthetic fun compareTo (Ljava/lang/Object;)I
-	public fun compareTo-29FZaYw (J)I
-	public static fun compareTo-29FZaYw (JJ)I
-	public fun equals (Ljava/lang/Object;)Z
-	public static fun equals-impl (JLjava/lang/Object;)Z
-	public static final fun equals-impl0 (JJ)Z
-	public final fun getValue ()J
-	public fun hashCode ()I
-	public static fun hashCode-impl (J)I
-	public static final fun plus-0Jn_kM0 (JLarrow/core/raise/Raise;J)J
-	public static final fun toNegativeDecimal-impl (J)Lio/liquidsoftware/impossible/numeric/NegativeDecimal;
-	public fun toString ()Ljava/lang/String;
-	public static fun toString-impl (J)Ljava/lang/String;
-	public static final fun unaryMinus-7dFVxxA (JLarrow/core/raise/Raise;)J
-	public final synthetic fun unbox-impl ()J
-}
-
-public final class io/liquidsoftware/impossible/numeric/NegativeLong$Companion : io/liquidsoftware/impossible/ValueFactory {
-	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;)Ljava/lang/Object;
-	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
-	public fun from-WWZ5y4M (Larrow/core/raise/Raise;J)J
-	public fun from-hew7les (Larrow/core/raise/Raise;JLkotlin/jvm/functions/Function1;)J
-	public final fun getMINUS_ONE-5VbB4lw ()J
-}
-
-public abstract interface class io/liquidsoftware/impossible/numeric/NegativeLong$Error : io/liquidsoftware/impossible/ValidationError {
-	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
-}
-
-public final class io/liquidsoftware/impossible/numeric/NegativeLong$Error$DefaultImpls {
-	public static fun describe (Lio/liquidsoftware/impossible/numeric/NegativeLong$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
-}
-
-public final class io/liquidsoftware/impossible/numeric/NegativeLong$Error$NonNegative : io/liquidsoftware/impossible/numeric/NegativeLong$Error {
-	public fun <init> (J)V
-	public final fun component1 ()J
-	public final fun copy (J)Lio/liquidsoftware/impossible/numeric/NegativeLong$Error$NonNegative;
-	public static synthetic fun copy$default (Lio/liquidsoftware/impossible/numeric/NegativeLong$Error$NonNegative;JILjava/lang/Object;)Lio/liquidsoftware/impossible/numeric/NegativeLong$Error$NonNegative;
-	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getValue ()J
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class io/liquidsoftware/impossible/numeric/NegativeLong$Overflow : io/liquidsoftware/impossible/ValidationError {
-	public static final field INSTANCE Lio/liquidsoftware/impossible/numeric/NegativeLong$Overflow;
-	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
-	public fun equals (Ljava/lang/Object;)Z
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
-}
-
 public final class io/liquidsoftware/impossible/numeric/NonNegativeDecimal : java/lang/Comparable {
 	public static final field Companion Lio/liquidsoftware/impossible/numeric/NonNegativeDecimal$Companion;
 	public fun compareTo (Lio/liquidsoftware/impossible/numeric/NonNegativeDecimal;)I
@@ -1389,6 +1301,117 @@ public final class io/liquidsoftware/impossible/numeric/NonNegativeDecimal$Error
 	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getValue ()Lio/liquidsoftware/impossible/numeric/Decimal;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/impossible/numeric/NonNegativeInt : java/lang/Comparable {
+	public static final field Companion Lio/liquidsoftware/impossible/numeric/NonNegativeInt$Companion;
+	public static final synthetic fun box-impl (I)Lio/liquidsoftware/impossible/numeric/NonNegativeInt;
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun compareTo-NcsqAg0 (I)I
+	public static fun compareTo-NcsqAg0 (II)I
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (ILjava/lang/Object;)Z
+	public static final fun equals-impl0 (II)Z
+	public final fun getValue ()I
+	public fun hashCode ()I
+	public static fun hashCode-impl (I)I
+	public static final fun plus-2I3azng (ILarrow/core/raise/Raise;I)I
+	public static final fun toNonNegativeDecimal-impl (I)Lio/liquidsoftware/impossible/numeric/NonNegativeDecimal;
+	public static final fun toNonNegativeLong-7BTaD-I (I)J
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (I)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()I
+}
+
+public final class io/liquidsoftware/impossible/numeric/NonNegativeInt$Companion : io/liquidsoftware/impossible/ValueFactory {
+	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;)Ljava/lang/Object;
+	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public fun from-8enEhr8 (Larrow/core/raise/Raise;ILkotlin/jvm/functions/Function1;)I
+	public fun from-EPmbdZI (Larrow/core/raise/Raise;I)I
+	public final fun getZERO-ADzDtOU ()I
+}
+
+public abstract interface class io/liquidsoftware/impossible/numeric/NonNegativeInt$Error : io/liquidsoftware/impossible/ValidationError {
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+}
+
+public final class io/liquidsoftware/impossible/numeric/NonNegativeInt$Error$DefaultImpls {
+	public static fun describe (Lio/liquidsoftware/impossible/numeric/NonNegativeInt$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
+}
+
+public final class io/liquidsoftware/impossible/numeric/NonNegativeInt$Error$Negative : io/liquidsoftware/impossible/numeric/NonNegativeInt$Error {
+	public fun <init> (I)V
+	public final fun component1 ()I
+	public final fun copy (I)Lio/liquidsoftware/impossible/numeric/NonNegativeInt$Error$Negative;
+	public static synthetic fun copy$default (Lio/liquidsoftware/impossible/numeric/NonNegativeInt$Error$Negative;IILjava/lang/Object;)Lio/liquidsoftware/impossible/numeric/NonNegativeInt$Error$Negative;
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/impossible/numeric/NonNegativeInt$Overflow : io/liquidsoftware/impossible/ValidationError {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/numeric/NonNegativeInt$Overflow;
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/impossible/numeric/NonNegativeLong : java/lang/Comparable {
+	public static final field Companion Lio/liquidsoftware/impossible/numeric/NonNegativeLong$Companion;
+	public static final synthetic fun box-impl (J)Lio/liquidsoftware/impossible/numeric/NonNegativeLong;
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun compareTo-iXOeh5Q (J)I
+	public static fun compareTo-iXOeh5Q (JJ)I
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (JLjava/lang/Object;)Z
+	public static final fun equals-impl0 (JJ)Z
+	public final fun getValue ()J
+	public fun hashCode ()I
+	public static fun hashCode-impl (J)I
+	public static final fun plus-BZzaNGc (JLarrow/core/raise/Raise;J)J
+	public static final fun toNonNegativeDecimal-impl (J)Lio/liquidsoftware/impossible/numeric/NonNegativeDecimal;
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (J)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()J
+}
+
+public final class io/liquidsoftware/impossible/numeric/NonNegativeLong$Companion : io/liquidsoftware/impossible/ValueFactory {
+	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;)Ljava/lang/Object;
+	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public fun from-VsXlwUQ (Larrow/core/raise/Raise;J)J
+	public fun from-_auD5dY (Larrow/core/raise/Raise;JLkotlin/jvm/functions/Function1;)J
+	public final fun getZERO-7BTaD-I ()J
+}
+
+public abstract interface class io/liquidsoftware/impossible/numeric/NonNegativeLong$Error : io/liquidsoftware/impossible/ValidationError {
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+}
+
+public final class io/liquidsoftware/impossible/numeric/NonNegativeLong$Error$DefaultImpls {
+	public static fun describe (Lio/liquidsoftware/impossible/numeric/NonNegativeLong$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
+}
+
+public final class io/liquidsoftware/impossible/numeric/NonNegativeLong$Error$Negative : io/liquidsoftware/impossible/numeric/NonNegativeLong$Error {
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lio/liquidsoftware/impossible/numeric/NonNegativeLong$Error$Negative;
+	public static synthetic fun copy$default (Lio/liquidsoftware/impossible/numeric/NonNegativeLong$Error$Negative;JILjava/lang/Object;)Lio/liquidsoftware/impossible/numeric/NonNegativeLong$Error$Negative;
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/impossible/numeric/NonNegativeLong$Overflow : io/liquidsoftware/impossible/ValidationError {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/numeric/NonNegativeLong$Overflow;
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -1484,11 +1507,11 @@ public final class io/liquidsoftware/impossible/numeric/PositiveInt : java/lang/
 	public fun hashCode ()I
 	public static fun hashCode-impl (I)I
 	public static final fun plus--Aq1CL4 (ILarrow/core/raise/Raise;I)I
+	public static final fun toNonNegativeInt-ADzDtOU (I)I
 	public static final fun toPositiveDecimal-impl (I)Lio/liquidsoftware/impossible/numeric/PositiveDecimal;
 	public static final fun toPositiveLong-XvAxphQ (I)J
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (I)Ljava/lang/String;
-	public static final fun unaryMinus-0s7E78Y (I)I
 	public final synthetic fun unbox-impl ()I
 }
 
@@ -1541,10 +1564,10 @@ public final class io/liquidsoftware/impossible/numeric/PositiveLong : java/lang
 	public fun hashCode ()I
 	public static fun hashCode-impl (J)I
 	public static final fun plus-09S5z6s (JLarrow/core/raise/Raise;J)J
+	public static final fun toNonNegativeLong-7BTaD-I (J)J
 	public static final fun toPositiveDecimal-impl (J)Lio/liquidsoftware/impossible/numeric/PositiveDecimal;
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (J)Ljava/lang/String;
-	public static final fun unaryMinus-5VbB4lw (J)J
 	public final synthetic fun unbox-impl ()J
 }
 
@@ -1613,6 +1636,8 @@ public final class io/liquidsoftware/impossible/text/NonBlankString {
 }
 
 public final class io/liquidsoftware/impossible/text/NonBlankString$Companion : io/liquidsoftware/impossible/ValueFactory {
+	public final fun bounded (IZ)Lio/liquidsoftware/impossible/ValueFactory;
+	public static synthetic fun bounded$default (Lio/liquidsoftware/impossible/text/NonBlankString$Companion;IZILjava/lang/Object;)Lio/liquidsoftware/impossible/ValueFactory;
 	public final fun bounded-Jm1saOI (IZ)Lio/liquidsoftware/impossible/ValueFactory;
 	public static synthetic fun bounded-Jm1saOI$default (Lio/liquidsoftware/impossible/text/NonBlankString$Companion;IZILjava/lang/Object;)Lio/liquidsoftware/impossible/ValueFactory;
 	public synthetic fun from (Larrow/core/raise/Raise;Ljava/lang/Object;)Ljava/lang/Object;

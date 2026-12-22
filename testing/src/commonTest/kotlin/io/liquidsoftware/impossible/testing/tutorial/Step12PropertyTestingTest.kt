@@ -45,7 +45,7 @@ value class Shelf private constructor(val slug: Slug) {
     }
 
     companion object : ValueFactory<String, Error, Shelf> by (
-        NonBlankString.bounded(PositiveInt.fromTrusted(24))
+        NonBlankString.bounded(24)
             .mapError(Error::InvalidText)
             .map { it.value }
             .andThen(Slug) { Error.NotASlug(it) }
@@ -71,7 +71,7 @@ val basketLines: Arb<BasketLine> = arbitrary {
 }
 
 context(raise: Raise<Money.ArithmeticError>)
-fun BasketLine.total(): NonNegativeMoney = unitPrice.multiply(copies)
+fun BasketLine.total(): NonNegativeMoney = unitPrice * copies
 
 class Step12PropertyTestingTest {
     @Test

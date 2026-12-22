@@ -158,24 +158,6 @@ public final class io/liquidsoftware/impossible/serialization/NegativeDecimalSer
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 
-public final class io/liquidsoftware/impossible/serialization/NegativeIntSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/NegativeIntSerializer;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-gbq90nw (Lkotlinx/serialization/encoding/Decoder;)I
-	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-4vgeGbc (Lkotlinx/serialization/encoding/Encoder;I)V
-}
-
-public final class io/liquidsoftware/impossible/serialization/NegativeLongSerializer : kotlinx/serialization/KSerializer {
-	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/NegativeLongSerializer;
-	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
-	public fun deserialize-jdF7xVQ (Lkotlinx/serialization/encoding/Decoder;)J
-	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
-	public fun serialize-3AhhGfk (Lkotlinx/serialization/encoding/Encoder;J)V
-}
-
 public final class io/liquidsoftware/impossible/serialization/NegativeMoneySerializer : kotlinx/serialization/KSerializer {
 	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/NegativeMoneySerializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -201,6 +183,24 @@ public final class io/liquidsoftware/impossible/serialization/NonNegativeDecimal
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/liquidsoftware/impossible/numeric/NonNegativeDecimal;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class io/liquidsoftware/impossible/serialization/NonNegativeIntSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/NonNegativeIntSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun deserialize-Uk9sGag (Lkotlinx/serialization/encoding/Decoder;)I
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun serialize-W1wHL0o (Lkotlinx/serialization/encoding/Encoder;I)V
+}
+
+public final class io/liquidsoftware/impossible/serialization/NonNegativeLongSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/serialization/NonNegativeLongSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun deserialize--fCYKyo (Lkotlinx/serialization/encoding/Decoder;)J
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun serialize-w85nIJc (Lkotlinx/serialization/encoding/Encoder;J)V
 }
 
 public final class io/liquidsoftware/impossible/serialization/NonNegativeMoneySerializer : kotlinx/serialization/KSerializer {
