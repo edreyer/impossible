@@ -125,7 +125,8 @@ Every field is checked, whatever the order you write them in.
 
 These are data classes for brevity. Every part is always valid, but the public
 constructor and `copy()` skip a rule across fields, such as the limit of 20 copies. When
-a type has such a rule, make it a plain class with a private constructor.
+a type has such a rule, make its constructor private. Then use a plain class, or add
+`@ConsistentCopyVisibility` to the data class, which makes `copy()` private too.
 
 ## Text from a URL or a form
 
@@ -170,6 +171,12 @@ A request with six mistakes answers all six:
 | `/lines/1/isbn` | `isbn.digits` |
 | `/lines/1/copies` | `range.outside` |
 | `/total` | `positive_money.non_positive` |
+
+JSON can also be read straight into these types, with the same answers. See
+[kotlinx.serialization](../reference.md#kotlinxserialization) and
+[Jackson](../reference.md#jackson). Each type of your own needs one line there: without it,
+Jackson's Kotlin module calls the constructor of a value class such as `Isbn` and skips its
+rules.
 
 ## When to go further
 

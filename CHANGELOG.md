@@ -8,6 +8,12 @@ version may change the public API.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
+Every type is easier to define, combine and send. A type of your own takes a few lines and
+no error classes, and one call reports everything that is wrong with a JSON body. The
+[upgrade guide](docs/upgrading-to-0.5.md) takes you from 0.4 step by step.
+
 ### Breaking changes
 
 - The package is now `io.liquidsoftware.impossible` in every module, matching the
@@ -15,8 +21,8 @@ version may change the public API.
   `safeDomainSerializersModule` with `impossibleSerializersModule`. The JSON is unchanged.
 - `Decimal` accepts scales from -1,000 to 1,000 (`Decimal.MAX_SCALE`). Text beyond that
   raises the new `Decimal.Error.OutOfRange` (`decimal.out_of_range`), and so does a number
-  with more than 2,001 digits (`Decimal.MAX_DIGITS`). `Decimal.of` requires a scale in that
-  range, and `BigDecimal.toDecimal()` needs a `Raise<Decimal.Error>`.
+  with more than 2,001 digits (`Decimal.MAX_DIGITS`). `Decimal.of(unscaled, scale)` throws
+  for a scale out of range, and `BigDecimal.toDecimal()` needs a `Raise<Decimal.Error>`.
 - Decimal `+` and `-`, sums of refined decimals and `Percentage.ratio` always succeed, so
   they no longer need `Raise<Decimal.ArithmeticError>`. `ExpansionLimitExceeded` and
   `MAX_EXPANSION_DIGITS` are gone; a result beyond the limit is `ScaleOverflow`. A
@@ -102,6 +108,8 @@ version may change the public API.
 ### Changed
 
 - `validate` no longer uses Arrow's experimental accumulation API.
+- The README is a short start page. The full description of every type, rule and error is
+  in the new [reference](docs/reference.md), and the build is in `CONTRIBUTING.md`.
 - Only the root artifact of each module (and `impossible-jackson`) carries the Dokka HTML
   docs in its javadoc jar; each per-target javadoc jar holds a short README that points to
   them. Releases no longer include `.sha256` and `.sha512` checksum files; `.md5` and `.sha1`

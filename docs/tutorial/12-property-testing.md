@@ -125,12 +125,12 @@ tell you before your users did.
 The module's own tests are laws the library promises on every platform: rendering and
 reparsing gives an equal value, parsers never throw, money never loses a minor unit,
 error descriptions never quote rejected text, and more. The
-[README](../../README.md#property-based-testing) lists them all. Your types inherit
+[reference](../reference.md#property-based-testing) lists them all. Your types inherit
 those guarantees, so your properties can focus on your own rules.
 
 ## Where to go next
 
-You've now used every part of the library. The [README](../../README.md) is the
+You've now used every part of the library. The [reference](../reference.md) is the
 reference for each type's exact rules, normalization and equality, and
 [AGENTS.md](../../AGENTS.md) records the design rules the library follows, which are
 a good guide for your own types too.
