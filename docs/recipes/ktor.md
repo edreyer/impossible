@@ -65,6 +65,21 @@ post("/signups") {
 
 `fromOrElse` is inline, so the lambda can leave the route with `return@post`.
 
+## Query parameters
+
+A query is a composite too. `Parse` reads text, and a parameter that is absent is reported
+as missing unless its factory is `optional()`:
+
+```kotlin
+data class Page(val number: PositiveInt, val size: Int) {
+    companion object : Composite<Parameters, Page>({ query ->
+        val number by Parse.int.andThen(PositiveInt).field(query["page"], name = "page")
+        val size by Parse.int.andThen(within(1..100)).field(query["size"] ?: "20")
+        Page(number, size)
+    })
+}
+```
+
 ## Values decoded directly
 
 If a DTO declares library types itself (`@Contextual val email: Email` with

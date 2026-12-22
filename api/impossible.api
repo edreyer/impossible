@@ -94,6 +94,7 @@ public final class io/liquidsoftware/impossible/ErrorMessage : io/liquidsoftware
 
 public final class io/liquidsoftware/impossible/ErrorMessages {
 	public static final field INSTANCE Lio/liquidsoftware/impossible/ErrorMessages;
+	public final fun describe (Lio/liquidsoftware/impossible/Parse$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/RequiredError;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/ValidationError;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public final fun describe (Lio/liquidsoftware/impossible/collections/BoundedList$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
@@ -194,6 +195,82 @@ public final class io/liquidsoftware/impossible/FieldPath$Segment$Name : io/liqu
 	public static synthetic fun copy$default (Lio/liquidsoftware/impossible/FieldPath$Segment$Name;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/FieldPath$Segment$Name;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/impossible/Parse {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/Parse;
+	public final fun getBoolean ()Lio/liquidsoftware/impossible/ValueFactory;
+	public final fun getDate ()Lio/liquidsoftware/impossible/ValueFactory;
+	public final fun getInstant ()Lio/liquidsoftware/impossible/ValueFactory;
+	public final fun getInt ()Lio/liquidsoftware/impossible/ValueFactory;
+	public final fun getLong ()Lio/liquidsoftware/impossible/ValueFactory;
+	public final fun oneOf (Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/ValueFactory;
+}
+
+public abstract interface class io/liquidsoftware/impossible/Parse$Error : io/liquidsoftware/impossible/ValidationError {
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+}
+
+public final class io/liquidsoftware/impossible/Parse$Error$DefaultImpls {
+	public static fun describe (Lio/liquidsoftware/impossible/Parse$Error;)Lio/liquidsoftware/impossible/ErrorMessage;
+}
+
+public final class io/liquidsoftware/impossible/Parse$Error$IntegerOutOfRange : io/liquidsoftware/impossible/Parse$Error {
+	public fun <init> (JJ)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun copy (JJ)Lio/liquidsoftware/impossible/Parse$Error$IntegerOutOfRange;
+	public static synthetic fun copy$default (Lio/liquidsoftware/impossible/Parse$Error$IntegerOutOfRange;JJILjava/lang/Object;)Lio/liquidsoftware/impossible/Parse$Error$IntegerOutOfRange;
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaximum ()J
+	public final fun getMinimum ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/impossible/Parse$Error$NotABoolean : io/liquidsoftware/impossible/Parse$Error {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/Parse$Error$NotABoolean;
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/impossible/Parse$Error$NotADate : io/liquidsoftware/impossible/Parse$Error {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/Parse$Error$NotADate;
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/impossible/Parse$Error$NotAnInstant : io/liquidsoftware/impossible/Parse$Error {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/Parse$Error$NotAnInstant;
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/impossible/Parse$Error$NotAnInteger : io/liquidsoftware/impossible/Parse$Error {
+	public static final field INSTANCE Lio/liquidsoftware/impossible/Parse$Error$NotAnInteger;
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/impossible/Parse$Error$UnknownOption : io/liquidsoftware/impossible/Parse$Error {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lio/liquidsoftware/impossible/Parse$Error$UnknownOption;
+	public static synthetic fun copy$default (Lio/liquidsoftware/impossible/Parse$Error$UnknownOption;Ljava/util/List;ILjava/lang/Object;)Lio/liquidsoftware/impossible/Parse$Error$UnknownOption;
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOptions ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

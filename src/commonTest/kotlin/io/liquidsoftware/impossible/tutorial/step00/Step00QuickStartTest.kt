@@ -3,9 +3,11 @@ package io.liquidsoftware.impossible.tutorial.step00
 import arrow.core.NonEmptyList
 import io.liquidsoftware.impossible.Composite
 import io.liquidsoftware.impossible.ErrorMessage
+import io.liquidsoftware.impossible.Parse
 import io.liquidsoftware.impossible.ProblemDetails
 import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.ValueFactory
+import io.liquidsoftware.impossible.andThen
 import io.liquidsoftware.impossible.contact.Email
 import io.liquidsoftware.impossible.ensure
 import io.liquidsoftware.impossible.fromEither
@@ -14,10 +16,12 @@ import io.liquidsoftware.impossible.map
 import io.liquidsoftware.impossible.money.Money
 import io.liquidsoftware.impossible.money.PositiveMoney
 import io.liquidsoftware.impossible.nonEmptyList
+import io.liquidsoftware.impossible.numeric.PositiveInt
 import io.liquidsoftware.impossible.optional
 import io.liquidsoftware.impossible.text
 import io.liquidsoftware.impossible.toProblemDetails
 import io.liquidsoftware.impossible.within
+import kotlinx.datetime.LocalDate
 import kotlin.jvm.JvmInline
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -103,6 +107,17 @@ data class Order(
     })
 }
 
+enum class Sort { TITLE, PRICE }
+
+data class Search(val page: PositiveInt, val sort: Sort?, val publishedAfter: LocalDate?) {
+    companion object : Composite<Map<String, String>, Search>({ parameters ->
+        val page by Parse.int.andThen(PositiveInt).field(parameters["page"])
+        val sort by Parse.enum<Sort> { it.name.lowercase() }.optional().field(parameters["sort"])
+        val publishedAfter by Parse.date.optional().field(parameters["published_after"], name = "published_after")
+        Search(page, sort, publishedAfter)
+    })
+}
+
 fun problemOf(input: OrderInput): ProblemDetails? = Order.fromEither(input).leftOrNull()?.toProblemDetails()
 
 class Step00QuickStartTest {
@@ -156,6 +171,17 @@ class Step00QuickStartTest {
                 "/total" to "positive_money.non_positive",
             ),
             problemOf(input)?.errors?.map { it.pointer to it.code },
+        )
+    }
+
+    @Test
+    fun `query parameters become values`() {
+        val search = Search.fromEither(mapOf("page" to "2", "sort" to "price", "published_after" to "2026-01-31"))
+        assertEquals("Search(page=2, sort=PRICE, publishedAfter=2026-01-31)", search.getOrNull().toString())
+        val failures = Search.fromEither(mapOf("page" to "zero", "sort" to "size", "published_after" to "31/01/2026")).leftOrNull()
+        assertEquals(
+            listOf("parse.not_an_integer", "parse.unknown_option", "parse.not_a_date"),
+            failures.orEmpty().map { it.error.describe().code },
         )
     }
 

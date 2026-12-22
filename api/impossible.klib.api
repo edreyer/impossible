@@ -1972,7 +1972,81 @@ final object io.liquidsoftware.impossible/ErrorMessages { // io.liquidsoftware.i
     final fun describe(io.liquidsoftware.impossible.web/DomainName.Error): io.liquidsoftware.impossible/ErrorMessage // io.liquidsoftware.impossible/ErrorMessages.describe|describe(io.liquidsoftware.impossible.web.DomainName.Error){}[0]
     final fun describe(io.liquidsoftware.impossible.web/HttpUrl.Error): io.liquidsoftware.impossible/ErrorMessage // io.liquidsoftware.impossible/ErrorMessages.describe|describe(io.liquidsoftware.impossible.web.HttpUrl.Error){}[0]
     final fun describe(io.liquidsoftware.impossible.web/IpAddress.Error): io.liquidsoftware.impossible/ErrorMessage // io.liquidsoftware.impossible/ErrorMessages.describe|describe(io.liquidsoftware.impossible.web.IpAddress.Error){}[0]
+    final fun describe(io.liquidsoftware.impossible/Parse.Error): io.liquidsoftware.impossible/ErrorMessage // io.liquidsoftware.impossible/ErrorMessages.describe|describe(io.liquidsoftware.impossible.Parse.Error){}[0]
     final fun describe(io.liquidsoftware.impossible/ValidationError): io.liquidsoftware.impossible/ErrorMessage // io.liquidsoftware.impossible/ErrorMessages.describe|describe(io.liquidsoftware.impossible.ValidationError){}[0]
+}
+
+final object io.liquidsoftware.impossible/Parse { // io.liquidsoftware.impossible/Parse|null[0]
+    final val boolean // io.liquidsoftware.impossible/Parse.boolean|{}boolean[0]
+        final fun <get-boolean>(): io.liquidsoftware.impossible/ValueFactory<kotlin/String, io.liquidsoftware.impossible/Parse.Error, kotlin/Boolean> // io.liquidsoftware.impossible/Parse.boolean.<get-boolean>|<get-boolean>(){}[0]
+    final val date // io.liquidsoftware.impossible/Parse.date|{}date[0]
+        final fun <get-date>(): io.liquidsoftware.impossible/ValueFactory<kotlin/String, io.liquidsoftware.impossible/Parse.Error, kotlinx.datetime/LocalDate> // io.liquidsoftware.impossible/Parse.date.<get-date>|<get-date>(){}[0]
+    final val instant // io.liquidsoftware.impossible/Parse.instant|{}instant[0]
+        final fun <get-instant>(): io.liquidsoftware.impossible/ValueFactory<kotlin/String, io.liquidsoftware.impossible/Parse.Error, kotlin.time/Instant> // io.liquidsoftware.impossible/Parse.instant.<get-instant>|<get-instant>(){}[0]
+    final val int // io.liquidsoftware.impossible/Parse.int|{}int[0]
+        final fun <get-int>(): io.liquidsoftware.impossible/ValueFactory<kotlin/String, io.liquidsoftware.impossible/Parse.Error, kotlin/Int> // io.liquidsoftware.impossible/Parse.int.<get-int>|<get-int>(){}[0]
+    final val long // io.liquidsoftware.impossible/Parse.long|{}long[0]
+        final fun <get-long>(): io.liquidsoftware.impossible/ValueFactory<kotlin/String, io.liquidsoftware.impossible/Parse.Error, kotlin/Long> // io.liquidsoftware.impossible/Parse.long.<get-long>|<get-long>(){}[0]
+
+    final fun <#A1: kotlin/Any> oneOf(kotlin.collections/List<#A1>, kotlin/Function1<#A1, kotlin/String>): io.liquidsoftware.impossible/ValueFactory<kotlin/String, io.liquidsoftware.impossible/Parse.Error, #A1> // io.liquidsoftware.impossible/Parse.oneOf|oneOf(kotlin.collections.List<0:0>;kotlin.Function1<0:0,kotlin.String>){0§<kotlin.Any>}[0]
+    final inline fun <#A1: reified kotlin/Enum<#A1>> enum(noinline kotlin/Function1<#A1, kotlin/String> = ...): io.liquidsoftware.impossible/ValueFactory<kotlin/String, io.liquidsoftware.impossible/Parse.Error, #A1> // io.liquidsoftware.impossible/Parse.enum|enum(kotlin.Function1<0:0,kotlin.String>){0§<kotlin.Enum<0:0>>}[0]
+
+    sealed interface Error : io.liquidsoftware.impossible/ValidationError { // io.liquidsoftware.impossible/Parse.Error|null[0]
+        open fun describe(): io.liquidsoftware.impossible/ErrorMessage // io.liquidsoftware.impossible/Parse.Error.describe|describe(){}[0]
+
+        final class IntegerOutOfRange : io.liquidsoftware.impossible/Parse.Error { // io.liquidsoftware.impossible/Parse.Error.IntegerOutOfRange|null[0]
+            constructor <init>(kotlin/Long, kotlin/Long) // io.liquidsoftware.impossible/Parse.Error.IntegerOutOfRange.<init>|<init>(kotlin.Long;kotlin.Long){}[0]
+
+            final val maximum // io.liquidsoftware.impossible/Parse.Error.IntegerOutOfRange.maximum|{}maximum[0]
+                final fun <get-maximum>(): kotlin/Long // io.liquidsoftware.impossible/Parse.Error.IntegerOutOfRange.maximum.<get-maximum>|<get-maximum>(){}[0]
+            final val minimum // io.liquidsoftware.impossible/Parse.Error.IntegerOutOfRange.minimum|{}minimum[0]
+                final fun <get-minimum>(): kotlin/Long // io.liquidsoftware.impossible/Parse.Error.IntegerOutOfRange.minimum.<get-minimum>|<get-minimum>(){}[0]
+
+            final fun component1(): kotlin/Long // io.liquidsoftware.impossible/Parse.Error.IntegerOutOfRange.component1|component1(){}[0]
+            final fun component2(): kotlin/Long // io.liquidsoftware.impossible/Parse.Error.IntegerOutOfRange.component2|component2(){}[0]
+            final fun copy(kotlin/Long = ..., kotlin/Long = ...): io.liquidsoftware.impossible/Parse.Error.IntegerOutOfRange // io.liquidsoftware.impossible/Parse.Error.IntegerOutOfRange.copy|copy(kotlin.Long;kotlin.Long){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible/Parse.Error.IntegerOutOfRange.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible/Parse.Error.IntegerOutOfRange.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.liquidsoftware.impossible/Parse.Error.IntegerOutOfRange.toString|toString(){}[0]
+        }
+
+        final class UnknownOption : io.liquidsoftware.impossible/Parse.Error { // io.liquidsoftware.impossible/Parse.Error.UnknownOption|null[0]
+            constructor <init>(kotlin.collections/List<kotlin/String>) // io.liquidsoftware.impossible/Parse.Error.UnknownOption.<init>|<init>(kotlin.collections.List<kotlin.String>){}[0]
+
+            final val options // io.liquidsoftware.impossible/Parse.Error.UnknownOption.options|{}options[0]
+                final fun <get-options>(): kotlin.collections/List<kotlin/String> // io.liquidsoftware.impossible/Parse.Error.UnknownOption.options.<get-options>|<get-options>(){}[0]
+
+            final fun component1(): kotlin.collections/List<kotlin/String> // io.liquidsoftware.impossible/Parse.Error.UnknownOption.component1|component1(){}[0]
+            final fun copy(kotlin.collections/List<kotlin/String> = ...): io.liquidsoftware.impossible/Parse.Error.UnknownOption // io.liquidsoftware.impossible/Parse.Error.UnknownOption.copy|copy(kotlin.collections.List<kotlin.String>){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible/Parse.Error.UnknownOption.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible/Parse.Error.UnknownOption.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.liquidsoftware.impossible/Parse.Error.UnknownOption.toString|toString(){}[0]
+        }
+
+        final object NotABoolean : io.liquidsoftware.impossible/Parse.Error { // io.liquidsoftware.impossible/Parse.Error.NotABoolean|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible/Parse.Error.NotABoolean.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible/Parse.Error.NotABoolean.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.liquidsoftware.impossible/Parse.Error.NotABoolean.toString|toString(){}[0]
+        }
+
+        final object NotADate : io.liquidsoftware.impossible/Parse.Error { // io.liquidsoftware.impossible/Parse.Error.NotADate|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible/Parse.Error.NotADate.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible/Parse.Error.NotADate.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.liquidsoftware.impossible/Parse.Error.NotADate.toString|toString(){}[0]
+        }
+
+        final object NotAnInstant : io.liquidsoftware.impossible/Parse.Error { // io.liquidsoftware.impossible/Parse.Error.NotAnInstant|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible/Parse.Error.NotAnInstant.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible/Parse.Error.NotAnInstant.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.liquidsoftware.impossible/Parse.Error.NotAnInstant.toString|toString(){}[0]
+        }
+
+        final object NotAnInteger : io.liquidsoftware.impossible/Parse.Error { // io.liquidsoftware.impossible/Parse.Error.NotAnInteger|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.liquidsoftware.impossible/Parse.Error.NotAnInteger.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible/Parse.Error.NotAnInteger.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.liquidsoftware.impossible/Parse.Error.NotAnInteger.toString|toString(){}[0]
+        }
+    }
 }
 
 final fun (arrow.core/NonEmptyList<io.liquidsoftware.impossible/FieldError<io.liquidsoftware.impossible/ValidationError>>).io.liquidsoftware.impossible/toProblemDetails(kotlin/String = ..., kotlin/Int = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ...): io.liquidsoftware.impossible/ProblemDetails // io.liquidsoftware.impossible/toProblemDetails|toProblemDetails@arrow.core.NonEmptyList<io.liquidsoftware.impossible.FieldError<io.liquidsoftware.impossible.ValidationError>>(kotlin.String;kotlin.Int;kotlin.String;kotlin.String?;kotlin.String?){}[0]
