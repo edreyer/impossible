@@ -48,7 +48,7 @@ class NumericLawsTest {
     @Test
     fun `adding positive longs is exact or overflows`() = runTest {
         forAll(arbitrary { PositiveLong.arb().bind() to PositiveLong.arb().bind() }) { (left, right) ->
-            val exact = valid { Decimal.of(left.value) + Decimal.of(right.value) }
+            val exact = Decimal.of(left.value) + Decimal.of(right.value)
             val sum = attempt { left + right }
             if (exact > Decimal.of(Long.MAX_VALUE)) {
                 assertTrue(sum.isLeft())

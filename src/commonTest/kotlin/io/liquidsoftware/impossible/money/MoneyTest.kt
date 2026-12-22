@@ -4,6 +4,7 @@ import arrow.core.Either
 import arrow.core.NonEmptyList
 import arrow.core.nonEmptyListOf
 import arrow.core.raise.either
+import io.liquidsoftware.impossible.fromEither
 import io.liquidsoftware.impossible.fromTrusted
 import io.liquidsoftware.impossible.numeric.Decimal
 import kotlin.test.Test
@@ -16,7 +17,6 @@ class MoneyTest {
     private val eur = Currency.fromTrusted("EUR")
     private val jpy = Currency.fromTrusted("JPY")
     private val kwd = Currency.fromTrusted("KWD")
-    private val gold = Currency.fromTrusted("XAU")
 
     private fun money(amount: String, currency: Currency = usd): Money =
         assertIs<Either.Right<Money>>(
@@ -51,13 +51,9 @@ class MoneyTest {
 
     @Test
     fun `currencies without minor units and amounts beyond Long are rejected`() {
-        assertEquals(
-            Either.Left(Money.Error.NoMinorUnits(gold)),
-            either<Money.Error, Money> {
-                Money.of(Decimal.ONE, gold)
-            },
-        )
-        assertEquals(Either.Left(Money.Error.NoMinorUnits(gold)), either<Money.Error, Money> { Money.ofMinor(1, gold) })
+        for (code in listOf("XAU", "XDR", "XXX")) {
+            assertEquals(Either.Left(Currency.Error.UnsupportedCode(code)), Currency.fromEither(code))
+        }
         val huge = Decimal.fromTrusted("92233720368547758.08")
         assertEquals(Either.Left(Money.Error.OutOfRange(huge)), either<Money.Error, Money> { Money.of(huge, usd) })
         assertEquals(Long.MAX_VALUE, money("92233720368547758.07").minor)
@@ -65,13 +61,10 @@ class MoneyTest {
 
     @Test
     fun `minor unit construction and zero`() {
-        val result = either<Money.Error, Unit> {
-            assertEquals(money("12.34"), Money.ofMinor(1234, usd))
-            assertEquals(money("0"), Money.zero(usd))
-            assertEquals(0, Money.zero(usd).sign)
-            assertEquals(-1, Money.ofMinor(-1, usd).sign)
-        }
-        assertEquals(Either.Right(Unit), result)
+        assertEquals(money("12.34"), Money.ofMinor(1234, usd))
+        assertEquals(money("0"), Money.zero(usd))
+        assertEquals(0, Money.zero(usd).sign)
+        assertEquals(-1, Money.ofMinor(-1, usd).sign)
     }
 
     @Test
@@ -113,7 +106,7 @@ class MoneyTest {
             either<Money.Error, Money> { Money.from(Money.Input(Decimal.ONE, "usd")) },
         )
         assertEquals(
-            Either.Left(Money.Error.NoMinorUnits(Currency.fromTrusted("XXX"))),
+            Either.Left(Money.Error.InvalidCurrency(Currency.Error.UnsupportedCode("XXX"))),
             either<Money.Error, Money> { Money.from(Money.Input(Decimal.ONE, "XXX")) },
         )
     }

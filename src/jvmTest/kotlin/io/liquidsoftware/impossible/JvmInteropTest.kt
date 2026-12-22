@@ -26,10 +26,15 @@ class JvmInteropTest {
     fun `decimals convert to and from BigDecimal without losing scale`() {
         for (raw in listOf("0", "0.00", "-12.30", "1E+4", "123456789012345678901234567890.5")) {
             assertEquals(BigDecimal(raw), Decimal.fromTrusted(raw).toJavaBigDecimal())
-            assertEquals(Decimal.fromTrusted(raw), BigDecimal(raw).toDecimal())
+            assertEquals(
+                Either.Right(Decimal.fromTrusted(raw)),
+                either<Decimal.Error, Decimal> {
+                    BigDecimal(raw).toDecimal()
+                },
+            )
         }
-        val extreme = BigDecimal(BigInteger.TEN, Int.MIN_VALUE)
-        assertEquals(extreme, extreme.toDecimal().toJavaBigDecimal())
+        val largest = BigDecimal(BigInteger.TEN, -Decimal.MAX_SCALE)
+        assertEquals(Either.Right(largest), either<Decimal.Error, BigDecimal> { largest.toDecimal().toJavaBigDecimal() })
         for (mode in RoundingMode.entries) assertEquals(mode, mode.toJavaRoundingMode().toDecimalRoundingMode())
     }
 

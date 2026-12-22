@@ -58,8 +58,7 @@ fun InsertStatement<*>.total(money: Money) {
 }
 ```
 
-An unknown code raises `Money.Error.InvalidCurrency`. A known code without minor units
-such as `XAU` raises `Money.Error.NoMinorUnits`. A repository can then decide whether to skip
+An unknown code raises `Money.Error.InvalidCurrency`. A repository can then decide whether to skip
 and report a corrupt row or fail the request.
 
 ## JPA: attribute converters

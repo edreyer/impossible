@@ -23,14 +23,13 @@ class MoneyOperationsTest {
 
     private fun usd(amount: String): Money = money(Decimal.fromTrusted(amount), usd)
 
-    private fun usdMinor(minor: Long): Money = either<Money.Error, Money> { Money.ofMinor(minor, usd) }.getOrNull()!!
+    private fun usdMinor(minor: Long): Money = Money.ofMinor(minor, usd)
 
     @Test
     fun `currencies know their minor units`() {
         assertEquals(2, usd.minorUnits)
         assertEquals(0, jpy.minorUnits)
         assertEquals(3, Currency.fromTrusted("KWD").minorUnits)
-        assertNull(Currency.fromTrusted("XAU").minorUnits)
     }
 
     @Test
@@ -128,7 +127,7 @@ class MoneyOperationsTest {
 
     @Test
     fun `tiny factors round in minor units even at maximum scale`() {
-        val factor = Decimal.of(1, Int.MAX_VALUE)
+        val factor = Decimal.of(1, Decimal.MAX_SCALE)
         assertEquals(Either.Right(usdMinor(0)), calc { usdMinor(1).multiply(factor, RoundingMode.DOWN) })
         assertEquals(Either.Right(usdMinor(-1)), calc { usdMinor(-1).multiply(factor, RoundingMode.FLOOR) })
         assertEquals(
@@ -139,8 +138,8 @@ class MoneyOperationsTest {
 
     @Test
     fun `extreme magnitudes report overflow rather than rounding`() {
-        val tiny = Decimal.of(1, Int.MAX_VALUE)
-        val huge = Decimal.of(1, Int.MIN_VALUE)
+        val tiny = Decimal.of(1, Decimal.MAX_SCALE)
+        val huge = Decimal.of(1, -Decimal.MAX_SCALE)
         val zero = usdMinor(0)
         assertEquals(Either.Right(zero), calc { zero.divide(tiny, RoundingMode.DOWN) })
         assertEquals(Either.Right(zero), calc { zero.multiply(huge, RoundingMode.DOWN) })
@@ -153,8 +152,8 @@ class MoneyOperationsTest {
     }
 
     @Test
-    fun `tiny percentages round without overflowing the ratio scale`() {
-        val percent = Percentage.fromTrusted(Decimal.of(1, Int.MAX_VALUE))
+    fun `tiny percentages round in minor units`() {
+        val percent = Percentage.fromTrusted(Decimal.of(1, Decimal.MAX_SCALE - 2))
         assertEquals(Either.Right(usdMinor(1)), calc { usdMinor(1).multiply(percent, RoundingMode.UP) })
         assertEquals(Either.Right(usdMinor(0)), calc { usdMinor(1).multiply(percent, RoundingMode.HALF_UP) })
     }

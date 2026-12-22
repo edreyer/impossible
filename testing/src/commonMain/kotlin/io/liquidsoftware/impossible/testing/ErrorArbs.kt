@@ -129,16 +129,17 @@ public fun PositiveLong.Companion.errorArb(): Arb<PositiveLong.Error> =
 public fun NegativeLong.Companion.errorArb(): Arb<NegativeLong.Error> =
     Arb.long(0..Long.MAX_VALUE).map { rejected { NegativeLong.from(it) } }
 
-/** Decimal text rejected by the parser. */
-public fun Decimal.Companion.errorArb(): Arb<Decimal.Error> =
-    Arb.untrustedText(0..20).map { rejected { Decimal.parse("x$it") } }
+/** Decimal text rejected by the parser, for its syntax or for an exponent beyond the limit. */
+public fun Decimal.Companion.errorArb(): Arb<Decimal.Error> = Arb.choice(
+    Arb.untrustedText(0..20).map { rejected { Decimal.parse("x$it") } },
+    Arb.int(Decimal.MAX_SCALE + 1..Int.MAX_VALUE).map { rejected { Decimal.parse("1E$it") } },
+)
 
-/** All four failure modes from real decimal operations. */
+/** All three failure modes from real decimal operations. */
 public fun Decimal.Companion.arithmeticErrorArb(): Arb<Decimal.ArithmeticError> = Arb.element(
     rejected { Decimal.ONE.divide(Decimal.ZERO, 0, RoundingMode.DOWN) },
-    rejected { Decimal.of(1, Int.MAX_VALUE).movePointLeft(1) },
+    rejected { Decimal.of(1, Decimal.MAX_SCALE).movePointLeft(1) },
     rejected { Decimal.of(1, 1).setScale(0, RoundingMode.UNNECESSARY) },
-    rejected { Decimal.ONE.setScale(Decimal.MAX_EXPANSION_DIGITS + 1, RoundingMode.DOWN) },
 )
 
 /** [PositiveDecimal.Error.NonPositive] for zeros of several scales and negative decimals. */
@@ -167,7 +168,7 @@ public fun BoundedInt.Companion.errorArb(bounds: IntRange): Arb<BoundedInt.Error
 /** [Percentage.Error.OutOfRange] for decimals below 0 and above 100. */
 public fun Percentage.Companion.errorArb(): Arb<Percentage.Error> {
     val magnitudes = nonZeroMagnitudes(maxDigits = 20, scales = -2..8)
-    return Arb.choice(magnitudes.map { -it }, magnitudes.map { valid { Decimal.of(100) + it } })
+    return Arb.choice(magnitudes.map { -it }, magnitudes.map { Decimal.of(100) + it })
         .map { rejected { Percentage.from(it) } }
 }
 
@@ -177,22 +178,18 @@ public fun Currency.Companion.errorArb(): Arb<Currency.Error> =
     rejections(invalidText(Currency.arb().map { it.code })) { Currency.from(it) }
 
 /**
- * Every [Money.Error]: amounts that are not decimals, unknown currencies, currencies
- * without a minor unit (such as XAU), amounts finer than the currency's minor unit, and
- * amounts too large for a Long count of minor units.
+ * Every [Money.Error]: amounts that are not decimals, unknown currencies, amounts finer
+ * than the currency's minor unit, and amounts too large for a Long count of minor units.
  */
 public fun Money.Companion.errorArb(): Arb<Money.Error> {
-    val monetary = Currency.arb(monetaryOnly = true)
     val invalidAmount = rejections(Arb.untrustedText(0..20)) { Money.parser.from(Money.Text(it, "EUR")) }
         .map { it.head }
     val invalidCurrency = rejections(invalidText(Currency.arb().map { it.code })) {
         Money.from(Money.Input(Decimal.ONE, it))
     }
-    val noMinorUnits = Currency.arb().filter { it.minorUnits == null }
-        .map { rejected { Money.of(Decimal.ONE, it) } }
     val notInMinorUnits = arbitrary { rs ->
-        val currency = monetary.bind()
-        val scale = (currency.minorUnits ?: 0) + rs.random.nextInt(1, 5)
+        val currency = Currency.arb().bind()
+        val scale = currency.minorUnits + rs.random.nextInt(1, 5)
         // A last digit of 1..9 makes the amount finer than the currency's minor unit.
         val unscaled = rs.random.nextLong(0, 1_000_000_000) * 10 + rs.random.nextLong(1, 10)
         rejected { Money.of(Decimal.of(unscaled, scale), currency) }
@@ -200,9 +197,9 @@ public fun Money.Companion.errorArb(): Arb<Money.Error> {
     val outOfRange = arbitrary { rs ->
         val digits = (1..rs.random.nextInt(20, 31)).joinToString("") { DIGITS.drop(1).random(rs.random).toString() }
         val sign = if (rs.random.nextBoolean()) "-" else ""
-        rejected { Money.of(Decimal.fromTrusted(sign + digits), monetary.bind()) }
+        rejected { Money.of(Decimal.fromTrusted(sign + digits), Currency.arb().bind()) }
     }
-    return Arb.choice(invalidAmount, invalidCurrency, noMinorUnits, notInMinorUnits, outOfRange)
+    return Arb.choice(invalidAmount, invalidCurrency, notInMinorUnits, outOfRange)
 }
 
 /**
@@ -210,24 +207,24 @@ public fun Money.Companion.errorArb(): Arb<Money.Error> {
  * the minor-unit count, and multiplying without rounding where the result needs it.
  */
 public fun Money.Companion.arithmeticErrorArb(): Arb<Money.ArithmeticError> {
-    val currencies = Currency.arb(monetaryOnly = true)
+    val currencies = Currency.arb()
     val amounts = Money.arb()
     val mismatch = arbitrary {
         val first = currencies.bind()
         val second = currencies.filter { it != first }.bind()
-        val augend = valid { Money.zero(first) }
-        val addend = valid { Money.zero(second) }
+        val augend = Money.zero(first)
+        val addend = Money.zero(second)
         rejected { augend.add(addend) }
     }
     val divisionByZero = amounts.map { money -> rejected { money.divide(Decimal.ZERO, RoundingMode.HALF_EVEN) } }
     val overflow = currencies.map { currency ->
-        val largest = valid { Money.ofMinor(Long.MAX_VALUE, currency) }
-        val one = valid { Money.ofMinor(1, currency) }
+        val largest = Money.ofMinor(Long.MAX_VALUE, currency)
+        val one = Money.ofMinor(1, currency)
         rejected { largest.add(one) }
     }
     // One minor unit times one half is half a minor unit, which needs rounding.
     val roundingRequired = currencies.map { currency ->
-        val one = valid { Money.ofMinor(1, currency) }
+        val one = Money.ofMinor(1, currency)
         rejected { one.multiply(Decimal.of(5, 1), RoundingMode.UNNECESSARY) }
     }
     return Arb.choice(mismatch, divisionByZero, overflow, roundingRequired)

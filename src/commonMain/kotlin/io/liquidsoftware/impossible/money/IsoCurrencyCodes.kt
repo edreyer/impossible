@@ -4,12 +4,12 @@ package io.liquidsoftware.impossible.money
  * ISO 4217 alphabetic codes, including historic codes and funds such as XDR, with their
  * minor units (decimal places), as published in the JDK 21 currency data
  * (`java.util.Currency.getAvailableCurrencies()` and `defaultFractionDigits`), extracted
- * on 2026-10-10. `-` marks codes without minor units (`defaultFractionDigits` of -1),
- * such as precious metals (XAU) and XXX. Bundled so validation is identical on every
+ * on 2026-10-10. Codes without minor units (`defaultFractionDigits` of -1), such as
+ * precious metals (XAU) and XXX, are left out. Bundled so validation is identical on every
  * platform. Update this list, and the extraction date and JDK version above, when ISO
  * 4217 publishes new codes.
  */
-internal val isoCurrencyMinorUnits: Map<String, Int?> = listOf(
+internal val isoCurrencyMinorUnits: Map<String, Int> = listOf(
     "ADP:0 AED:2 AFA:2 AFN:2 ALL:2 AMD:2 ANG:2 AOA:2 ARS:2 ATS:2 AUD:2 AWG:2",
     "AYM:2 AZM:2 AZN:2 BAM:2 BBD:2 BDT:2 BEF:0 BGL:2 BGN:2 BHD:3 BIF:0 BMD:2",
     "BND:2 BOB:2 BOV:2 BRL:2 BSD:2 BTN:2 BWP:2 BYB:0 BYN:2 BYR:0 BZD:2 CAD:2",
@@ -27,10 +27,9 @@ internal val isoCurrencyMinorUnits: Map<String, Int?> = listOf(
     "SRG:2 SSP:2 STD:2 STN:2 SVC:2 SYP:2 SZL:2 THB:2 TJS:2 TMM:2 TMT:2 TND:3",
     "TOP:2 TPE:0 TRL:0 TRY:2 TTD:2 TWD:2 TZS:2 UAH:2 UGX:0 USD:2 USN:2 USS:2",
     "UYI:0 UYU:2 UZS:2 VEB:2 VED:2 VEF:2 VES:2 VND:0 VUV:0 WST:2 XAD:2 XAF:0",
-    "XAG:- XAU:- XBA:- XBB:- XBC:- XBD:- XCD:2 XCG:2 XDR:- XFO:- XFU:- XOF:0",
-    "XPD:- XPF:0 XPT:- XSU:- XTS:- XUA:- XXX:- YER:2 YUM:2 ZAR:2 ZMK:2 ZMW:2",
-    "ZWD:2 ZWG:2 ZWL:2 ZWN:2 ZWR:2",
+    "XCD:2 XCG:2 XOF:0 XPF:0 YER:2 YUM:2 ZAR:2 ZMK:2 ZMW:2 ZWD:2 ZWG:2 ZWL:2",
+    "ZWN:2 ZWR:2",
 ).flatMap { it.split(' ') }.associate { entry ->
     val (code, units) = entry.split(':')
-    code to units.toIntOrNull()
+    code to units.toInt()
 }

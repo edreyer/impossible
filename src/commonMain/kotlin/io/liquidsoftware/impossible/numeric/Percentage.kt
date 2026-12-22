@@ -11,7 +11,8 @@ import io.liquidsoftware.impossible.ValueFactory
  * An exact percentage in the inclusive range 0..100, in whole percentage units:
  * 12.5 means 12.5%, not a ratio of 12.5. Preserves input scale without rounding;
  * equality, hashing, and ordering use numeric value. Growth rates outside this
- * range require a different consuming-domain type.
+ * range require a different consuming-domain type. The value may have at most 998
+ * decimal places, so that [ratio] is always a [Decimal].
  */
 public class Percentage private constructor(public val value: Decimal) : Comparable<Percentage> {
     public sealed interface Error : ValidationError {
@@ -21,8 +22,7 @@ public class Percentage private constructor(public val value: Decimal) : Compara
     }
 
     /** The same value as a ratio, exactly: 12.5% is 0.125. */
-    context(raise: Raise<Decimal.ArithmeticError>)
-    public val ratio: Decimal get() = value.movePointLeft(2)
+    public val ratio: Decimal get() = value.hundredth()
 
     override fun compareTo(other: Percentage): Int = value.compareTo(other.value)
 
@@ -35,10 +35,13 @@ public class Percentage private constructor(public val value: Decimal) : Compara
 
     public companion object : ValueFactory<Decimal, Error, Percentage> {
         private val maximum = Decimal.of(100)
+        private const val MAX_PERCENT_SCALE = Decimal.MAX_SCALE - Decimal.PERCENT_DIGITS
 
         context(raise: Raise<Error>)
         override fun from(value: Decimal): Percentage {
-            raise.ensure(value.sign >= 0 && value <= maximum) { Error.OutOfRange(value) }
+            raise.ensure(value.sign >= 0 && value <= maximum && value.scale <= MAX_PERCENT_SCALE) {
+                Error.OutOfRange(value)
+            }
             return Percentage(value)
         }
     }
