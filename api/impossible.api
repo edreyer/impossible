@@ -1,3 +1,44 @@
+public abstract class io/liquidsoftware/impossible/Composite : io/liquidsoftware/impossible/ValueFactory {
+	public fun <init> (Lkotlin/jvm/functions/Function2;)V
+	public fun from (Larrow/core/raise/Raise;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun from (Larrow/core/raise/Raise;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
+public final class io/liquidsoftware/impossible/CompositeKt {
+	public static final fun composite (Larrow/core/raise/Raise;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
+public final class io/liquidsoftware/impossible/CompositeScope : arrow/core/raise/Raise {
+	public fun bind (Larrow/core/Either;)Ljava/lang/Object;
+	public fun bind (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public fun bind (Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun bindAll (Ljava/lang/Iterable;)Ljava/util/List;
+	public fun bindAll (Ljava/util/Map;)Ljava/util/Map;
+	public fun bindAll-1TN0_VU (Ljava/util/Set;)Ljava/util/Set;
+	public fun bindAll-vcjLgH4 (Ljava/util/List;)Ljava/util/List;
+	public final fun compositeField (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;)Lio/liquidsoftware/impossible/PathField;
+	public static synthetic fun compositeField$default (Lio/liquidsoftware/impossible/CompositeScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
+	public final fun ensure (ZLkotlin/jvm/functions/Function0;)V
+	public final fun explicitlyRequiredField (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;)Lio/liquidsoftware/impossible/PathField;
+	public static synthetic fun explicitlyRequiredField$default (Lio/liquidsoftware/impossible/CompositeScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
+	public final fun field (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;)Lio/liquidsoftware/impossible/PathField;
+	public final fun field (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/PathField;
+	public static synthetic fun field$default (Lio/liquidsoftware/impossible/CompositeScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
+	public static synthetic fun field$default (Lio/liquidsoftware/impossible/CompositeScope;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
+	public final fun fieldOfMany (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;)Lio/liquidsoftware/impossible/PathField;
+	public static synthetic fun fieldOfMany$default (Lio/liquidsoftware/impossible/CompositeScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
+	public fun invoke (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public fun invoke (Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun raise (Lio/liquidsoftware/impossible/ValidationError;)Ljava/lang/Void;
+	public synthetic fun raise (Ljava/lang/Object;)Ljava/lang/Void;
+	public final fun requiredCompositeField (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;)Lio/liquidsoftware/impossible/PathField;
+	public static synthetic fun requiredCompositeField$default (Lio/liquidsoftware/impossible/CompositeScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
+	public final fun requiredField (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;)Lio/liquidsoftware/impossible/PathField;
+	public static synthetic fun requiredField$default (Lio/liquidsoftware/impossible/CompositeScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
+	public final fun requiredFieldOfMany (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;)Lio/liquidsoftware/impossible/PathField;
+	public static synthetic fun requiredFieldOfMany$default (Lio/liquidsoftware/impossible/CompositeScope;Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)Lio/liquidsoftware/impossible/PathField;
+}
+
 public abstract interface class io/liquidsoftware/impossible/DecodingError {
 	public abstract fun getPointer ()Ljava/lang/String;
 	public abstract fun getTypeName ()Ljava/lang/String;
@@ -34,7 +75,7 @@ public final class io/liquidsoftware/impossible/DecodingError$Malformed : io/liq
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/liquidsoftware/impossible/ErrorMessage {
+public final class io/liquidsoftware/impossible/ErrorMessage : io/liquidsoftware/impossible/ValidationError {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -42,6 +83,7 @@ public final class io/liquidsoftware/impossible/ErrorMessage {
 	public final fun component3 ()Ljava/util/Map;
 	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lio/liquidsoftware/impossible/ErrorMessage;
 	public static synthetic fun copy$default (Lio/liquidsoftware/impossible/ErrorMessage;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lio/liquidsoftware/impossible/ErrorMessage;
+	public fun describe ()Lio/liquidsoftware/impossible/ErrorMessage;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getArguments ()Ljava/util/Map;
 	public final fun getCode ()Ljava/lang/String;
@@ -228,6 +270,25 @@ public final class io/liquidsoftware/impossible/RequiredError$Missing : io/liqui
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/liquidsoftware/impossible/RulesKt {
+	public static final fun compositeList (Lio/liquidsoftware/impossible/ValueFactory;Lkotlin/ranges/IntRange;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static synthetic fun compositeList$default (Lio/liquidsoftware/impossible/ValueFactory;Lkotlin/ranges/IntRange;ILjava/lang/Object;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static final fun ensure (Lio/liquidsoftware/impossible/ValueFactory;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static final fun list (Lio/liquidsoftware/impossible/ValueFactory;Lkotlin/ranges/IntRange;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static synthetic fun list$default (Lio/liquidsoftware/impossible/ValueFactory;Lkotlin/ranges/IntRange;ILjava/lang/Object;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static final fun listOfMany (Lio/liquidsoftware/impossible/ValueFactory;Lkotlin/ranges/IntRange;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static synthetic fun listOfMany$default (Lio/liquidsoftware/impossible/ValueFactory;Lkotlin/ranges/IntRange;ILjava/lang/Object;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static final fun nonEmptyCompositeList (Lio/liquidsoftware/impossible/ValueFactory;Lkotlin/ranges/IntRange;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static synthetic fun nonEmptyCompositeList$default (Lio/liquidsoftware/impossible/ValueFactory;Lkotlin/ranges/IntRange;ILjava/lang/Object;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static final fun nonEmptyList (Lio/liquidsoftware/impossible/ValueFactory;Lkotlin/ranges/IntRange;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static synthetic fun nonEmptyList$default (Lio/liquidsoftware/impossible/ValueFactory;Lkotlin/ranges/IntRange;ILjava/lang/Object;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static final fun nonEmptyListOfMany (Lio/liquidsoftware/impossible/ValueFactory;Lkotlin/ranges/IntRange;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static synthetic fun nonEmptyListOfMany$default (Lio/liquidsoftware/impossible/ValueFactory;Lkotlin/ranges/IntRange;ILjava/lang/Object;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static final fun text (IZ)Lio/liquidsoftware/impossible/ValueFactory;
+	public static synthetic fun text$default (IZILjava/lang/Object;)Lio/liquidsoftware/impossible/ValueFactory;
+	public static final fun within (Lkotlin/ranges/ClosedRange;)Lio/liquidsoftware/impossible/ValueFactory;
 }
 
 public final class io/liquidsoftware/impossible/Validated {

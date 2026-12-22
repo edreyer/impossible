@@ -4,7 +4,7 @@
 > with `ContentNegotiation` and kotlinx.serialization.
 
 The shape: decode the body into a plain DTO of strings and numbers, run it through a
-boundary composite with `fromEither`, and turn the failures into RFC 9457 problem
+`Composite`, and turn the failures into RFC 9457 problem
 details. Nothing invalid reaches the handler's happy path.
 
 ## The request
@@ -14,16 +14,13 @@ details. Nothing invalid reaches the handler's happy path.
 data class SignupDto(val email: String? = null, val name: String, val country: String, val seats: Int)
 
 data class Signup(val email: Email, val name: NonBlankString, val country: CountryCode, val seats: PositiveInt) {
-    companion object : ValueFactory<SignupDto, NonEmptyList<FieldError<ValidationError>>, Signup> {
-        context(raise: Raise<NonEmptyList<FieldError<ValidationError>>>)
-        override fun from(value: SignupDto): Signup = validate {
-            val email by Email.required().fieldAt(value.email)
-            val name by NonBlankString.fieldAt(value.name)
-            val country by CountryCode.fieldAt(value.country)
-            val seats by PositiveInt.fieldAt(value.seats)
-            Signup(email, name, country, seats)
-        }
-    }
+    companion object : Composite<SignupDto, Signup>({ dto ->
+        val email by Email.field(dto.email)
+        val name by NonBlankString.field(dto.name)
+        val country by CountryCode.field(dto.country)
+        val seats by PositiveInt.field(dto.seats)
+        Signup(email, name, country, seats)
+    })
 }
 ```
 

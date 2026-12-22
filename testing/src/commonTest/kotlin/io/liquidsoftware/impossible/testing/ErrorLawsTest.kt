@@ -10,6 +10,7 @@ import io.liquidsoftware.impossible.collections.BoundedList
 import io.liquidsoftware.impossible.collections.UniqueList
 import io.liquidsoftware.impossible.contact.Email
 import io.liquidsoftware.impossible.contact.Phone
+import io.liquidsoftware.impossible.fromEither
 import io.liquidsoftware.impossible.geo.GeoPoint
 import io.liquidsoftware.impossible.identity.TypedId
 import io.liquidsoftware.impossible.locale.CountryCode
@@ -40,6 +41,7 @@ import io.liquidsoftware.impossible.time.TimeZoneId
 import io.liquidsoftware.impossible.web.DomainName
 import io.liquidsoftware.impossible.web.HttpUrl
 import io.liquidsoftware.impossible.web.IpAddress
+import io.liquidsoftware.impossible.within
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -93,13 +95,14 @@ class ErrorLawsTest {
         PositiveInt.errorArb().map { ErrorMessages.describe(RequiredError.Invalid(it), ErrorMessages::describe) },
     )
 
-    /** Errors no generator yields: the arithmetic overflows and a missing required value. */
+    /** Errors no generator yields: the arithmetic overflows, a missing required value and a value outside a range. */
     private val fixed: List<ErrorMessage> = listOf(
         ErrorMessages.describe(PositiveInt.Overflow),
         ErrorMessages.describe(PositiveLong.Overflow),
         ErrorMessages.describe(NonNegativeInt.Overflow),
         ErrorMessages.describe(NonNegativeLong.Overflow),
         ErrorMessages.describe(RequiredError.Missing) { error: Nothing -> error },
+        within(1..5).fromEither(6).leftOrNull()!!.describe(),
     )
 
     /**
@@ -108,7 +111,7 @@ class ErrorLawsTest {
      * breaking change.
      */
     private val publishedCodes = setOf(
-        "required.missing",
+        "required.missing", "range.outside",
         "non_blank_string.blank", "non_blank_string.too_long",
         "slug.invalid_format",
         "secret.blank",

@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION") // The boundary-mode helpers stay covered until they are removed.
+
 package io.liquidsoftware.impossible
 
 import arrow.core.Either

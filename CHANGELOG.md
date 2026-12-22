@@ -35,6 +35,16 @@ version may change the public API.
 
 ### Added
 
+- A short style that needs no error classes. `Composite<Input, Value>({ input -> ... })`
+  builds a type from its fields with one verb, `field`, for values, lists, other
+  composites, nullable input and computed fields, and reports `Invalid`: every failure
+  with its path. `composite { }` is the same as a function. The new
+  [quick start](docs/tutorial/00-quick-start.md) teaches it on one page.
+- Rules for your own types: `text(maxLength, trim)`, `within(range)` for any ordered type,
+  `ensure(code, text) { }`, `list(size)` and `nonEmptyList(size)`. `within` reports
+  `range.outside`.
+- `ErrorMessage` implements `ValidationError`, so a code and a sentence are enough for an
+  error of your own.
 - `NonNegativeInt` and `NonNegativeLong`, for counts where zero is valid, with JSON support
   and generators like every other type.
 - Operators on `Money` and its sign refinements: `+`, `-`, unary `-` and `* PositiveInt`.
@@ -45,6 +55,8 @@ version may change the public API.
 
 ### Deprecated
 
+- `fieldAt`, `eachFieldAt`, `flatFieldAt` and `nestedFieldAt` without `onError`. Build the
+  type with `Composite` instead. The forms with `onError` stay.
 - `add`, `subtract`, `negate` and `multiply(quantity)` on money, in favor of the operators,
   and `NonBlankString.bounded(PositiveInt)`. The IDE can replace each one.
 

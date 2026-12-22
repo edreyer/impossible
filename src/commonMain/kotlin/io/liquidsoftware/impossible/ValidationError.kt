@@ -2,14 +2,13 @@ package io.liquidsoftware.impossible
 
 /**
  * Implemented by every validation error, so a boundary that only needs to
- * describe failures can handle them without naming each type: the boundary-mode
- * `fieldAt` overloads record them as they are, and `toProblemDetails()` describes them
- * with [describe].
+ * describe failures can handle them without naming each type: a [Composite] records them
+ * as they are, and `toProblemDetails()` describes them with [describe].
  *
  * It is deliberately not a hierarchy with meaning. Inside a domain, keep each type's
- * precise `Error` and branch on that. A consumer error implements it to join a
- * boundary-mode composite, and then must say how it is described, so no error can reach
- * a response undescribed:
+ * precise `Error` and branch on that. For an error of your own, an [ErrorMessage] is
+ * enough; implement this interface for one that carries data. It then must say how it is
+ * described, so no error can reach a response undescribed:
  *
  * ```kotlin
  * data class SeatsOverLimit(val limit: Int) : ValidationError {
