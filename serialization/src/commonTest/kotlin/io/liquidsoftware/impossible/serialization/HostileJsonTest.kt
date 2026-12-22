@@ -9,11 +9,18 @@ import io.liquidsoftware.impossible.numeric.PositiveInt
 import io.liquidsoftware.impossible.toProblemDetails
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.descriptors.StructureKind
+import kotlinx.serialization.descriptors.buildClassSerialDescriptor
+import kotlinx.serialization.descriptors.buildSerialDescriptor
 import kotlinx.serialization.encoding.CompositeDecoder
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
@@ -87,22 +94,21 @@ internal object CheckedEventSerializer : KSerializer<Event.Checked> by Event.Che
     { Event.Checked.Input(it.n.value) },
 )
 
-/** Uses each element as soon as it is read, so it fails on a stand-in for one that was rejected. */
-private object SumSerializer : KSerializer<Int> {
-    private val element = PositiveIntSerializer
-    override val descriptor: SerialDescriptor = ListSerializer(element).descriptor
+/** A serializer written by hand, which uses what it reads as soon as it has it. */
+private class ByHand<T>(
+    override val descriptor: SerialDescriptor,
+    private val read: CompositeDecoder.(SerialDescriptor) -> T,
+) : KSerializer<T> {
+    override fun deserialize(decoder: Decoder): T = decoder.decodeStructure(descriptor) { read(descriptor) }
+    override fun serialize(encoder: Encoder, value: T) = error("Not used")
+}
 
-    override fun deserialize(decoder: Decoder): Int = decoder.decodeStructure(descriptor) {
-        var sum = 0
-        while (true) {
-            val index = decodeElementIndex(descriptor)
-            if (index == CompositeDecoder.DECODE_DONE) break
-            sum += decodeSerializableElement(descriptor, index, element).value
-        }
-        sum
+private inline fun CompositeDecoder.forEachIndex(descriptor: SerialDescriptor, use: (Int) -> Unit) {
+    while (true) {
+        val index = decodeElementIndex(descriptor)
+        if (index == CompositeDecoder.DECODE_DONE) return
+        use(index)
     }
-
-    override fun serialize(encoder: Encoder, value: Int) = error("Not used")
 }
 
 /** Documents made to cost more than they should, or to break a serializer. */
@@ -189,10 +195,101 @@ class HostileJsonTest {
 
     @Test
     fun `a serializer that uses each element at once still reports every failure`() {
-        assertEquals(6, either { json.decodeValidated(SumSerializer, "[1,2,3]") }.getOrNull())
+        val seen = mutableListOf<Any?>()
+        val sum = ByHand(ListSerializer(PositiveIntSerializer).descriptor) { list ->
+            var sum = 0
+            forEachIndex(list) { index ->
+                val element = decodeSerializableElement(list, index, PositiveIntSerializer)
+                seen += element
+                sum += element.value
+            }
+            sum
+        }
+        assertEquals(6, either { json.decodeValidated(sum, "[1,2,3]") }.getOrNull())
+        seen.clear()
+        assertEquals(listOf("/1 positive_int.non_positive", "/3 positive_int.non_positive"), errors(sum, "[1,0,3,-1]"))
+        // Without a check, native code that uses a null in place of the element crashes.
+        assertEquals(emptyList(), seen.filterNot { it is PositiveInt })
+    }
+
+    @Test
+    fun `an element that a serializer tolerates is no failure`() {
+        val lenient = ByHand(ListSerializer(PositiveIntSerializer).descriptor) { list ->
+            buildList {
+                forEachIndex(list) { index ->
+                    try {
+                        add(decodeSerializableElement(list, index, PositiveIntSerializer))
+                    } catch (_: SerializationException) {
+                        // Leaves it out.
+                    }
+                }
+            }
+        }
+        val both = MapSerializer(String.serializer(), lenient)
         assertEquals(
-            listOf("/1 positive_int.non_positive"),
-            errors(SumSerializer, "[1,0,3]"),
+            listOf(1, 3),
+            either { json.decodeValidated(both, """{"a":[1,0,3]}""") }.getOrNull()?.get("a")?.map {
+                it.value
+            },
+        )
+        assertEquals(listOf("/b wire.wrong_form"), errors(both, """{"a":[1,0,3],"b":7}"""))
+    }
+
+    @OptIn(InternalSerializationApi::class)
+    @Test
+    fun `a list with a type for each place reports each by its own type`() {
+        val pair = ByHand(
+            buildSerialDescriptor("pair", StructureKind.LIST) {
+                element("0", PositiveIntSerializer.descriptor)
+                element("1", EmailSerializer.descriptor)
+            },
+        ) { list ->
+            var count: PositiveInt? = null
+            var email: Email? = null
+            forEachIndex(list) { index ->
+                when (index) {
+                    0 -> count = decodeSerializableElement(list, index, PositiveIntSerializer)
+                    1 -> email = decodeSerializableElement(list, index, EmailSerializer)
+                    else -> throw SerializationException("Too long")
+                }
+            }
+            count!! to email!!
+        }
+        assertEquals(PositiveInt.ONE, either { json.decodeValidated(pair, """[1,"a@example.com"]""") }.getOrNull()?.first)
+        assertEquals(listOf("/0 positive_int.non_positive"), errors(pair, """[0,"a@example.com"]"""))
+        assertEquals(listOf("/0 positive_int.non_positive", "/1 email.invalid_format"), errors(pair, """[0,"nope"]"""))
+        assertEquals(listOf("/2 wire.wrong_form"), errors(pair, """[1,"a@example.com",3]"""))
+    }
+
+    @Test
+    fun `a serializer that needs one field to read another reports the first`() {
+        val measure = ByHand(
+            buildClassSerialDescriptor("measure") {
+                element("limit", PositiveIntSerializer.descriptor)
+                element("size", PositiveIntSerializer.descriptor)
+            },
+        ) { fields ->
+            var limit: PositiveInt? = null
+            var size = 0
+            forEachIndex(fields) { index ->
+                if (index == 0) {
+                    limit = decodeSerializableElement(fields, index, PositiveIntSerializer)
+                } else {
+                    size = minOf(limit!!.value, decodeSerializableElement(fields, index, PositiveIntSerializer).value)
+                }
+            }
+            size
+        }
+        assertEquals(2, either { json.decodeValidated(measure, """{"limit":2,"size":3}""") }.getOrNull())
+        assertEquals(listOf("/limit positive_int.non_positive"), errors(measure, """{"limit":0,"size":3}"""))
+    }
+
+    @Test
+    fun `the keys and the values of a map are both checked after the first failure`() {
+        val map = MapSerializer(CountryCodeSerializer, PositiveIntSerializer)
+        assertEquals(
+            listOf("/xx country_code.unsupported", "/xx positive_int.non_positive", "/NL positive_int.non_positive"),
+            errors(map, """{"xx":0,"NL":-1,"DE":1}"""),
         )
     }
 }
