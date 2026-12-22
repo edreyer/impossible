@@ -161,7 +161,7 @@ public object ErrorMessages {
         Decimal.Error.InvalidFormat -> ErrorMessage("decimal.invalid_format", "The value is not a decimal number.")
         Decimal.Error.OutOfRange -> ErrorMessage(
             "decimal.out_of_range",
-            "Enter a number with at most ${Decimal.MAX_SCALE} decimal places, and no exponent above ${Decimal.MAX_SCALE}.",
+            "Enter a number with fewer digits or a smaller exponent.",
             mapOf("maximum" to "${Decimal.MAX_SCALE}"),
         )
     }

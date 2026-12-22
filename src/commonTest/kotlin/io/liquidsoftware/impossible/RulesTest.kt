@@ -73,8 +73,8 @@ class RulesTest {
             codes(StockCode.list().fromEither(listOf("A", "b", "C", ""))),
         )
         assertEquals(
-            listOf(" bounded_list.too_large", "[0] sku.characters"),
-            codes(skus.fromEither(listOf("a", "B", "C", "D"))),
+            listOf(" bounded_list.too_small", "[0] sku.characters"),
+            codes(StockCode.list(2..3).fromEither(listOf("a"))),
         )
         assertEquals(Either.Right(emptyList()), StockCode.list().fromEither(emptyList()))
         assertEquals(
@@ -83,6 +83,17 @@ class RulesTest {
         )
         assertFailsWith<IllegalArgumentException> { StockCode.list(IntRange.EMPTY) }
         assertFailsWith<IllegalArgumentException> { StockCode.list(-1..1) }
+    }
+
+    @Test
+    fun `a list that is too long is rejected without checking its elements`() {
+        var checked = 0
+        val counted = PositiveInt.ensure("counted.never", "Never raised.") {
+            checked++
+            true
+        }
+        assertEquals(listOf(" bounded_list.too_large"), codes(counted.list(1..3).fromEither(listOf(1, 0, 1, 1))))
+        assertEquals(0, checked)
     }
 
     @Test

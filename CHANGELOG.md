@@ -14,8 +14,9 @@ version may change the public API.
   artifact names. Replace `io.liquidsoftware.safedomain` with it across your imports, and
   `safeDomainSerializersModule` with `impossibleSerializersModule`. The JSON is unchanged.
 - `Decimal` accepts scales from -1,000 to 1,000 (`Decimal.MAX_SCALE`). Text beyond that
-  raises the new `Decimal.Error.OutOfRange` (`decimal.out_of_range`), `Decimal.of` requires
-  it, and `BigDecimal.toDecimal()` needs a `Raise<Decimal.Error>`.
+  raises the new `Decimal.Error.OutOfRange` (`decimal.out_of_range`), and so does a number
+  with more than 2,001 digits (`Decimal.MAX_DIGITS`). `Decimal.of` requires a scale in that
+  range, and `BigDecimal.toDecimal()` needs a `Raise<Decimal.Error>`.
 - Decimal `+` and `-`, sums of refined decimals and `Percentage.ratio` always succeed, so
   they no longer need `Raise<Decimal.ArithmeticError>`. `ExpansionLimitExceeded` and
   `MAX_EXPANSION_DIGITS` are gone; a result beyond the limit is `ScaleOverflow`. A
@@ -81,6 +82,8 @@ version may change the public API.
 
 - Short decimal text with a huge exponent, such as `1E+2000000000`, can no longer crash or
   exhaust memory when the value is printed.
+- Long numbers no longer take seconds. Comparing or printing 8,000 digits took up to 15
+  seconds, and so did a short list of amounts such as `1E+999`.
 - `decodeValidated` returns a typed error for a malformed `LocalDate`, `Instant`, `Duration`
   or `Uuid`. The standard serializers throw a plain `IllegalArgumentException`, which used
   to reach the caller.
