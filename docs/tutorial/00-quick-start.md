@@ -121,6 +121,12 @@ What each line does:
   error at that field. The block is skipped when a field it reads has failed.
 
 The property's name is the name in the report. Pass `name =` when your JSON uses another.
+Treat these names as part of your API: renaming the property in your editor also renames the
+field that clients see. Pass `name =`, or test the paths, where a client depends on them.
+
+Write every field with `by`. A field without it would never be checked, so the block throws an
+`IllegalStateException` the first time it runs, whatever the input.
+
 Every field is checked, whatever the order you write them in.
 
 These are data classes for brevity. Every part is always valid, but the public

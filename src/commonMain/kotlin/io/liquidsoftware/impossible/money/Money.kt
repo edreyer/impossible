@@ -36,7 +36,10 @@ public class Money private constructor(public val minor: Long, public val curren
     public sealed interface Error : ValidationError {
         override fun describe(): ErrorMessage = ErrorMessages.describe(this)
 
-        public data class InvalidAmount(val value: String) : Error
+        /** [toString] redacts [value], which can hold anything a caller sent. */
+        public data class InvalidAmount(val value: String) : Error {
+            override fun toString(): String = "InvalidAmount(value=<redacted>)"
+        }
         public data class InvalidCurrency(val cause: Currency.Error) : Error
 
         /** The amount has more decimal places than the currency's minor unit. */

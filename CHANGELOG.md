@@ -107,6 +107,10 @@ no error classes, and one call reports everything that is wrong with a JSON body
 
 ### Changed
 
+- A path-aware field that is created without `by` throws `IllegalStateException` when its
+  `Composite`, `composite { }` or `validate { }` ends. Its input used to go unchecked, silently.
+- The `toString` of every error that keeps rejected text redacts it, not only those of
+  `Email`, `Phone` and `IpAddress`. The property, such as `value`, still has the text.
 - `validate` no longer uses Arrow's experimental accumulation API.
 - The README is a short start page. The full description of every type, rule and error is
   in the new [reference](docs/reference.md), and the build is in `CONTRIBUTING.md`.

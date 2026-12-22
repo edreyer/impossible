@@ -3,12 +3,18 @@ package io.liquidsoftware.impossible.recipes
 import arrow.core.Either
 import arrow.core.raise.Raise
 import arrow.core.raise.either
+import io.liquidsoftware.impossible.ValidationError
 import io.liquidsoftware.impossible.ValueFactory
+import io.liquidsoftware.impossible.andThen
 import io.liquidsoftware.impossible.contact.Email
 import io.liquidsoftware.impossible.contact.Phone
+import io.liquidsoftware.impossible.ensure
 import io.liquidsoftware.impossible.fromEither
 import io.liquidsoftware.impossible.fromTrusted
+import io.liquidsoftware.impossible.map
+import io.liquidsoftware.impossible.text
 import io.liquidsoftware.impossible.text.NonBlankString
+import kotlin.jvm.JvmInline
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -41,6 +47,16 @@ val formPhone: ValueFactory<String, Phone.Error, Phone> = object : ValueFactory<
 context(raise: Raise<Email.Error>)
 fun emailFromForm(raw: String): Email = Email.from(raw.trim())
 
+@JvmInline
+value class AccountEmail private constructor(val value: String) {
+    companion object : ValueFactory<String, ValidationError, AccountEmail> by (
+        text(254, trim = true)
+            .andThen(Email)
+            .ensure("account_email.no_dot", "Enter a full address, such as ann@example.com.") { '.' in it.domain }
+            .map { AccountEmail(it.value.lowercase()) }
+        )
+}
+
 val displayName: ValueFactory<String, NonBlankString.Error, NonBlankString> =
     NonBlankString.bounded(80, trim = true)
 
@@ -59,6 +75,14 @@ class NormalizeThenParseTest {
         val typed = either { emailFromForm(" Ann@Example.COM ") }.getOrNull()
         assertEquals(Email.fromEither("Ann@example.com").getOrNull(), typed)
         assertEquals("Ann@Example.COM", typed?.value)
+    }
+
+    @Test
+    fun `an account key is the same whatever the case and needs a dot in the domain`() {
+        assertEquals("ann@example.com", AccountEmail.fromEither(" Ann@Example.COM ").getOrNull()?.value)
+        assertEquals(AccountEmail.fromTrusted("Ann@x.co"), AccountEmail.fromTrusted("ann@X.co"))
+        assertEquals("account_email.no_dot", AccountEmail.fromEither("user@localhost").leftOrNull()?.describe()?.code)
+        assertEquals("email.invalid_format", AccountEmail.fromEither("ann").leftOrNull()?.describe()?.code)
     }
 
     @Test

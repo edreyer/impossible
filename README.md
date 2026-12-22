@@ -103,6 +103,11 @@ dependencies {
 `impossible-serialization` works with the serialization plugin and
 `kotlinx-serialization-json` that your project already uses.
 
+In a project with several modules, use `api` instead of `implementation` in a module whose
+own types other modules construct. Calling `CustomerId.from(...)` needs `ValueFactory` on the
+caller's compile classpath, and without it the compiler reports "Cannot access
+'ValueFactory' which is a supertype of ...". Modules that only pass the values around don't need it.
+
 You need:
 
 - **Kotlin 2.4 or later**, because the API uses context parameters. Kotlin 2.5 adds

@@ -208,6 +208,10 @@ val problem = SignupRequest.fromEither(input).mapLeft { it.toProblemDetails() }
 | `ensure(condition) { error }` after the fields | a check that belongs to no single field | the whole value |
 
 The errors arrive as `Invalid`, short for `NonEmptyList<FieldError<ValidationError>>`.
+A field without `by` would never be checked. That is a mistake in the code, not in the input,
+so the block throws `IllegalStateException` when it ends, for valid input too. The same holds
+for the `...At` helpers of [field paths](#field-paths).
+
 `composite { }` is the same thing as a function, for a construction that needs several
 inputs or a context such as a clock.
 
@@ -568,6 +572,32 @@ covariant in its error, Kotlin would infer a shared supertype (often `Any`) for
 both steps share the new type's error model, as `Sku` does, or use the `onError`
 form of `andThen`.
 
+No step after the first sees the original input. When your error should hold it, keep the
+chain in a private property and map its failure where the input is in scope:
+
+<!-- checked -->
+```kotlin
+/** A user name in lower case. Its error keeps the text as it was typed. */
+@JvmInline
+value class UserName private constructor(val value: String) {
+    data class Rejected(val input: String) : ValidationError {
+        override fun describe(): ErrorMessage = ErrorMessage("user_name.invalid", "Enter at most 30 characters.")
+
+        override fun toString(): String = "Rejected(input=<redacted>)"
+    }
+
+    companion object : ValueFactory<String, Rejected, UserName> {
+        private val rules = text(30, trim = true).map { UserName(it.lowercase()) }
+
+        context(raise: Raise<Rejected>)
+        override fun from(value: String): UserName = rules.from(value) { Rejected(value) }
+    }
+}
+```
+
+Redact the input in `toString`, as here, or it reaches your logs. Leave it out when nothing
+reads it: the caller already has the input, and the field's path says which one failed.
+
 ### Accumulating with `validate`
 
 When every field of a composite should be checked and all failures reported
@@ -671,8 +701,8 @@ sealed type or Arrow's `Ior` instead of several nullable fields.
 ### Field paths
 
 Inside `validate`, the `...At` helpers record where each failure happened. The path
-is the name of the property the field is assigned to, so it costs nothing to keep
-in step with the code; pass `name =` when the wire name differs:
+is the name of the property the field is assigned to, so renaming the property changes
+the path that clients see; pass `name =` when the wire name differs or must not change:
 
 ```kotlin
 data class Shipment(val contact: Email, val address: Address, val quantities: List<PositiveInt>, val price: Money) {
@@ -1122,7 +1152,8 @@ value establishes address syntax; reachability, trusted hosts, credentials
 policy, and outbound request authorization remain application concerns.
 
 Failures distinguish `InvalidSyntax`, `NotAbsolute`, `UnsupportedScheme`,
-`MissingHost`, and `InvalidPort`; each carries the rejected input or component, and
+`MissingHost`, and `InvalidPort`; each carries the rejected input or component, redacted
+in `toString` unless it is the port, and
 the mapped factory adapts this closed model to the consuming domain.
 
 ```kotlin
@@ -1154,10 +1185,12 @@ address can identify a person, so `InvalidFormat` redacts its input in `toString
 the content at the point of use. Equality takes time independent of where two secrets
 first differ, and the hash code uses only the length.
 
-The redaction rule across the library: an error's `toString` never shows rejected
-personal data, such as the text of an invalid email address or phone number. A valid
-value prints as written, so `Email` and `Phone` show their addresses and numbers;
-they are data the application already stores and displays. Text that must never be
+The redaction rule across the library: an error's `toString` never shows rejected text,
+whatever the type. An invalid URL can hold a token, and any field can receive a password by
+mistake. The error's property, such as `value`, still has the text for code that needs it.
+Rejected numbers and dates do print. A valid value prints as written, so `Email` and
+`Phone` show their addresses and numbers; they are data the application already stores
+and displays. Text that must never be
 printed, logged, or serialized belongs in `Secret`.
 
 `GeoPoint` is a WGS 84 latitude and longitude in decimal degrees. Both are checked and

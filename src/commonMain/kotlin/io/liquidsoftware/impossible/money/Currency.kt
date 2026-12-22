@@ -21,7 +21,10 @@ public value class Currency private constructor(public val code: String) {
     public sealed interface Error : ValidationError {
         override fun describe(): ErrorMessage = ErrorMessages.describe(this)
 
-        public data class UnsupportedCode(val value: String) : Error
+        /** [toString] redacts [value], which can hold anything a caller sent. */
+        public data class UnsupportedCode(val value: String) : Error {
+            override fun toString(): String = "UnsupportedCode(value=<redacted>)"
+        }
     }
 
     /**

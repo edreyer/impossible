@@ -22,7 +22,10 @@ public value class TypedId<Tag> private constructor(public val value: Uuid) {
     public sealed interface Error : ValidationError {
         override fun describe(): ErrorMessage = ErrorMessages.describe(this)
 
-        public data class InvalidFormat(val value: String) : Error
+        /** [toString] redacts [value], which can hold anything a caller sent. */
+        public data class InvalidFormat(val value: String) : Error {
+            override fun toString(): String = "InvalidFormat(value=<redacted>)"
+        }
     }
 
     /** The canonical UUID text. */

@@ -116,8 +116,8 @@ their domain names, policies, authorization decisions, and workflows.
 - Document the exact invariant, accepted boundaries, normalization, and equality
   semantics. Do not silently trim, normalize, clamp, or repair input.
 - Keep errors specific to each type. Add distinctions only when they carry
-  meaning for callers. Redact raw personal data (such as email addresses and
-  phone numbers) from error `toString` output.
+  meaning for callers. An error that keeps rejected text redacts it from `toString`,
+  whatever the type: any field can receive a password or an email address by mistake.
 - Treat programmer configuration (bounds, ranges, literals) differently from
   untrusted input: take plain Kotlin values such as `IntRange` and `require`
   validity, and use `fromTrusted` only for literals and already validated data.

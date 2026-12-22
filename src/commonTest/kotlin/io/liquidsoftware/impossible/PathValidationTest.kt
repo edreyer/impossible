@@ -14,6 +14,7 @@ import io.liquidsoftware.impossible.numeric.PositiveInt
 import io.liquidsoftware.impossible.text.NonBlankString
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 /** A nested composite whose own factory reports paths. */
 private data class Address(val street: NonBlankString, val country: CountryCode) {
@@ -361,5 +362,27 @@ class PathValidationTest {
             failures.toProblemDetails().errors,
         )
         assertEquals(TooManyItems(3).describe(), ErrorMessages.describe(TooManyItems(3)))
+    }
+
+    @Test
+    fun `a path aware helper without by throws`() {
+        val undeclared = listOf<ValidationScope<FieldError<String>>.() -> PathField<*>>(
+            { PositiveInt.fieldAt(1) { "count" } },
+            { PositiveInt.required().fieldAt(1, onMissing = { "missing" }) { "count" } },
+            { PositiveInt.eachFieldAt(listOf(1)) { "count" } },
+            { Money.parser.flatFieldAt(Money.Text("1.00", "EUR")) { "price" } },
+            { Signup.nestedFieldAt(validSignup) { "signup" } },
+            { fieldAt { raise("rule") } },
+        )
+        for (create in undeclared) {
+            assertFailsWith<IllegalStateException> {
+                either {
+                    validate<FieldError<String>, Int> {
+                        val _ = create()
+                        1
+                    }
+                }
+            }
+        }
     }
 }

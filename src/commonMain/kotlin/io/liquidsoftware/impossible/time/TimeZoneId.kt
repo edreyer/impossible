@@ -21,7 +21,10 @@ public class TimeZoneId private constructor(public val value: String, public val
     public sealed interface Error : ValidationError {
         override fun describe(): ErrorMessage = ErrorMessages.describe(this)
 
-        public data class UnknownZone(val value: String) : Error
+        /** [toString] redacts [value], which can hold anything a caller sent. */
+        public data class UnknownZone(val value: String) : Error {
+            override fun toString(): String = "UnknownZone(value=<redacted>)"
+        }
     }
 
     override fun equals(other: Any?): Boolean = other is TimeZoneId && value == other.value
