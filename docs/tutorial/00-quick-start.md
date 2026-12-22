@@ -63,20 +63,24 @@ field is one line, whatever kind of field it is:
 
 ```kotlin
 data class Address(val street: String, val city: City, val country: CountryCode) {
-    companion object : Composite<AddressInput, Address>({ input ->
-        val street by text(120).field(input.street)
-        val city by City.field(input.city)
-        val country by CountryCode.field(input.country)
-        Address(street, city, country)
-    })
+    companion object : Composite<AddressInput, Address> {
+        override fun CompositeScope.build(input: AddressInput): Address {
+            val street by text(120).field(input.street)
+            val city by City.field(input.city)
+            val country by CountryCode.field(input.country)
+            return Address(street, city, country)
+        }
+    }
 }
 
 data class Line(val isbn: Isbn, val copies: Int) {
-    companion object : Composite<LineInput, Line>({ input ->
-        val isbn by Isbn.field(input.isbn)
-        val copies by within(1..10).field(input.copies)
-        Line(isbn, copies)
-    })
+    companion object : Composite<LineInput, Line> {
+        override fun CompositeScope.build(input: LineInput): Line {
+            val isbn by Isbn.field(input.isbn)
+            val copies by within(1..10).field(input.copies)
+            return Line(isbn, copies)
+        }
+    }
 }
 
 data class Order(
@@ -87,19 +91,21 @@ data class Order(
     val copies: Int,
     val total: PositiveMoney,
 ) {
-    companion object : Composite<OrderInput, Order>({ input ->
-        val email by Email.field(input.email)
-        val invoiceEmail by Email.optional().field(input.invoiceEmail)
-        val shipTo by Address.field(input.shipTo, name = "ship_to")
-        val lines by Line.nonEmptyList().field(input.lines)
-        val total by PositiveMoney.parser.field(input.total)
-        val copies by field(name = "lines") {
-            val sum = lines.sumOf { it.copies }
-            ensure(sum <= 20) { ErrorMessage("order.too_many_copies", "An order holds at most 20 copies.") }
-            sum
+    companion object : Composite<OrderInput, Order> {
+        override fun CompositeScope.build(input: OrderInput): Order {
+            val email by Email.field(input.email)
+            val invoiceEmail by Email.optional().field(input.invoiceEmail)
+            val shipTo by Address.field(input.shipTo, name = "ship_to")
+            val lines by Line.nonEmptyList().field(input.lines)
+            val total by PositiveMoney.parser.field(input.total)
+            val copies by field(name = "lines") {
+                val sum = lines.sumOf { it.copies }
+                ensure(sum <= 20) { ErrorMessage("order.too_many_copies", "An order holds at most 20 copies.") }
+                sum
+            }
+            return Order(email, invoiceEmail, shipTo, lines, copies, total)
         }
-        Order(email, invoiceEmail, shipTo, lines, copies, total)
-    })
+    }
 }
 ```
 
@@ -130,12 +136,14 @@ from it, and `andThen` continues with the rule you need:
 enum class Sort { TITLE, PRICE }
 
 data class Search(val page: PositiveInt, val sort: Sort?, val publishedAfter: LocalDate?) {
-    companion object : Composite<Map<String, String>, Search>({ parameters ->
-        val page by Parse.int.andThen(PositiveInt).field(parameters["page"])
-        val sort by Parse.enum<Sort> { it.name.lowercase() }.optional().field(parameters["sort"])
-        val publishedAfter by Parse.date.optional().field(parameters["published_after"], name = "published_after")
-        Search(page, sort, publishedAfter)
-    })
+    companion object : Composite<Map<String, String>, Search> {
+        override fun CompositeScope.build(input: Map<String, String>): Search {
+            val page by Parse.int.andThen(PositiveInt).field(input["page"])
+            val sort by Parse.enum<Sort> { it.name.lowercase() }.optional().field(input["sort"])
+            val publishedAfter by Parse.date.optional().field(input["published_after"], name = "published_after")
+            return Search(page, sort, publishedAfter)
+        }
+    }
 }
 ```
 

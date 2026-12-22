@@ -83,11 +83,13 @@ private data class Shipment(
 private data class BoundaryAddress(val street: NonBlankString, val country: CountryCode) {
     data class Input(val street: String, val country: String)
 
-    companion object : Composite<Input, BoundaryAddress>({ input ->
-        val street by NonBlankString.field(input.street)
-        val country by CountryCode.field(input.country)
-        BoundaryAddress(street, country)
-    })
+    companion object : Composite<Input, BoundaryAddress> {
+        override fun CompositeScope.build(input: Input): BoundaryAddress {
+            val street by NonBlankString.field(input.street)
+            val country by CountryCode.field(input.country)
+            return BoundaryAddress(street, country)
+        }
+    }
 }
 
 /** A consumer error that joins a composite and describes itself. */
@@ -113,18 +115,20 @@ private data class Signup(
         val nickname: String,
     )
 
-    companion object : Composite<Input, Signup>({ input ->
-        val email by Email.field(input.email)
-        val address by BoundaryAddress.field(input.address)
-        val quantities by PositiveInt.list().field(input.quantities)
-        val price by Money.parser.field(input.price, name = "unit_price")
-        val nickname by NonBlankString.field(input.nickname)
-        val items by field {
-            ensure(quantities.size <= 3) { TooManyItems(3) }
-            quantities.size
+    companion object : Composite<Input, Signup> {
+        override fun CompositeScope.build(input: Input): Signup {
+            val email by Email.field(input.email)
+            val address by BoundaryAddress.field(input.address)
+            val quantities by PositiveInt.list().field(input.quantities)
+            val price by Money.parser.field(input.price, name = "unit_price")
+            val nickname by NonBlankString.field(input.nickname)
+            val items by field {
+                ensure(quantities.size <= 3) { TooManyItems(3) }
+                quantities.size
+            }
+            return Signup(email, address, quantities, price, nickname, items)
         }
-        Signup(email, address, quantities, price, nickname, items)
-    })
+    }
 }
 
 class PathValidationTest {

@@ -83,11 +83,13 @@ the one through the other. The controller stays the same:
 data class BookingInput(val guest: String, val from: LocalDate, val until: LocalDate)
 
 data class Booking(val guest: Email, val nights: DateRange) {
-    companion object : Composite<BookingInput, Booking>({ input ->
-        val guest by Email.field(input.guest)
-        val nights by DateRange.field(DateRange.Input(input.from.toKotlinLocalDate(), input.until.toKotlinLocalDate()))
-        Booking(guest, nights)
-    })
+    companion object : Composite<BookingInput, Booking> {
+        override fun CompositeScope.build(input: BookingInput): Booking {
+            val guest by Email.field(input.guest)
+            val nights by DateRange.field(DateRange.Input(input.from.toKotlinLocalDate(), input.until.toKotlinLocalDate()))
+            return Booking(guest, nights)
+        }
+    }
 }
 
 @Bean

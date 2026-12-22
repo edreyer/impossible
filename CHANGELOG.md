@@ -48,7 +48,7 @@ version may change the public API.
 
 ### Added
 
-- A short style that needs no error classes. `Composite<Input, Value>({ input -> ... })`
+- A short style that needs no error classes. `Composite<Input, Value>`
   builds a type from its fields with one verb, `field`, for values, lists, other
   composites, nullable input and computed fields, and reports `Invalid`: every failure
   with its path. `composite { }` is the same as a function. The new

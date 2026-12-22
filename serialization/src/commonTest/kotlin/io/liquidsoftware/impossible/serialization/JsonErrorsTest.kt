@@ -2,6 +2,7 @@ package io.liquidsoftware.impossible.serialization
 
 import arrow.core.raise.either
 import io.liquidsoftware.impossible.Composite
+import io.liquidsoftware.impossible.CompositeScope
 import io.liquidsoftware.impossible.DecodingError
 import io.liquidsoftware.impossible.collections.UniqueList
 import io.liquidsoftware.impossible.contact.Email
@@ -385,11 +386,13 @@ class JsonErrorsTest {
         @Serializable
         data class Input(val host: String?, val guests: List<String>)
 
-        companion object : Composite<Input, Party>({ input ->
-            val host by Email.field(input.host)
-            val guests by Email.list().field(input.guests)
-            Party(host, guests)
-        })
+        companion object : Composite<Input, Party> {
+            override fun CompositeScope.build(input: Input): Party {
+                val host by Email.field(input.host)
+                val guests by Email.list().field(input.guests)
+                return Party(host, guests)
+            }
+        }
     }
 
     @Test

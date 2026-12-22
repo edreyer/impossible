@@ -1,7 +1,11 @@
-public abstract class io/liquidsoftware/impossible/Composite : io/liquidsoftware/impossible/ValueFactory {
-	public fun <init> (Lkotlin/jvm/functions/Function2;)V
+public abstract interface class io/liquidsoftware/impossible/Composite : io/liquidsoftware/impossible/ValueFactory {
+	public abstract fun build (Lio/liquidsoftware/impossible/CompositeScope;Ljava/lang/Object;)Ljava/lang/Object;
 	public fun from (Larrow/core/raise/Raise;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun from (Larrow/core/raise/Raise;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
+public final class io/liquidsoftware/impossible/Composite$DefaultImpls {
+	public static fun from (Lio/liquidsoftware/impossible/Composite;Larrow/core/raise/Raise;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun from (Lio/liquidsoftware/impossible/Composite;Larrow/core/raise/Raise;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 }
 
 public final class io/liquidsoftware/impossible/CompositeKt {

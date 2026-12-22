@@ -417,7 +417,8 @@ private class OwnSerializers(
     ): ValueSerializer<*> = keys[valueType.rawClass].takeIf { serializer.isFromKotlinModule() } ?: serializer
 }
 
-/** The Kotlin module writes some value classes with a delegating serializer of Jackson's own. */
+/** The Kotlin module writes some value classes with this serializer of Jackson's own. Its new name needs Jackson 3.3. */
+@Suppress("DEPRECATION")
 private fun Any.isFromKotlinModule() = this is StdDelegatingSerializer || javaClass.name.startsWith("tools.jackson.module.kotlin.")
 
 /**

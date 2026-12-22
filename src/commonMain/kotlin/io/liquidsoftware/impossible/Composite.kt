@@ -12,17 +12,19 @@ import kotlin.jvm.JvmName
 public typealias Invalid = NonEmptyList<FieldError<ValidationError>>
 
 /**
- * A factory for a type made of several fields. Declare each field with
+ * A factory for a type made of several fields. Implement [build]: declare each field with
  * [field][CompositeScope.field] and `by`, then construct the value. Every field is
  * checked, and every failure is reported at the path of the property it is assigned to:
  *
  * ```kotlin
  * data class Signup(val email: Email, val seats: PositiveInt) {
- *     companion object : Composite<SignupInput, Signup>({ input ->
- *         val email by Email.field(input.email)
- *         val seats by PositiveInt.field(input.seats)
- *         Signup(email, seats)
- *     })
+ *     companion object : Composite<SignupInput, Signup> {
+ *         override fun CompositeScope.build(input: SignupInput): Signup {
+ *             val email by Email.field(input.email)
+ *             val seats by PositiveInt.field(input.seats)
+ *             return Signup(email, seats)
+ *         }
+ *     }
  * }
  *
  * Signup.fromEither(input)   // Either<Invalid, Signup>
@@ -32,11 +34,12 @@ public typealias Invalid = NonEmptyList<FieldError<ValidationError>>
  * any other type. Use [composite] for a function that needs more than one input. Use
  * [validate] when callers branch on precise errors of your own.
  */
-public abstract class Composite<in Input, out Value>(
-    private val construct: CompositeScope.(Input) -> Value,
-) : ValueFactory<Input, Invalid, Value> {
+public interface Composite<in Input, out Value> : ValueFactory<Input, Invalid, Value> {
+    /** Declares the fields of [input] and constructs the value from them. Call [from] to use it. */
+    public fun CompositeScope.build(input: Input): Value
+
     context(raise: Raise<Invalid>)
-    override fun from(value: Input): Value = composite { construct(value) }
+    override fun from(value: Input): Value = composite { build(value) }
 }
 
 /**

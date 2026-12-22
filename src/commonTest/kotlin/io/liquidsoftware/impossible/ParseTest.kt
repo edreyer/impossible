@@ -11,12 +11,14 @@ import kotlin.time.Instant
 private enum class Sort { NEWEST, PRICE_UP }
 
 private data class Search(val page: PositiveInt, val sort: Sort?, val from: LocalDate) {
-    companion object : Composite<Map<String, String>, Search>({ parameters ->
-        val page by Parse.int.andThen(PositiveInt).field(parameters["page"])
-        val sort by Parse.enum<Sort> { it.name.lowercase() }.optional().field(parameters["sort"])
-        val from by Parse.date.field(parameters["from"])
-        Search(page, sort, from)
-    })
+    companion object : Composite<Map<String, String>, Search> {
+        override fun CompositeScope.build(input: Map<String, String>): Search {
+            val page by Parse.int.andThen(PositiveInt).field(input["page"])
+            val sort by Parse.enum<Sort> { it.name.lowercase() }.optional().field(input["sort"])
+            val from by Parse.date.field(input["from"])
+            return Search(page, sort, from)
+        }
+    }
 }
 
 class ParseTest {

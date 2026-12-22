@@ -15,6 +15,7 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped
 import com.fasterxml.jackson.annotation.JsonValue
 import com.fasterxml.jackson.annotation.ObjectIdGenerators
 import io.liquidsoftware.impossible.Composite
+import io.liquidsoftware.impossible.CompositeScope
 import io.liquidsoftware.impossible.DecodingError
 import io.liquidsoftware.impossible.collections.UniqueList
 import io.liquidsoftware.impossible.contact.Email
@@ -164,11 +165,13 @@ data class Chosen(@field:JsonProperty(required = true) @param:JsonProperty(requi
 data class Party(val host: Email, val guests: List<Email>) {
     data class Input(val host: String?, val guests: List<String>)
 
-    companion object : Composite<Input, Party>({ input ->
-        val host by Email.field(input.host)
-        val guests by Email.list().field(input.guests)
-        Party(host, guests)
-    })
+    companion object : Composite<Input, Party> {
+        override fun CompositeScope.build(input: Input): Party {
+            val host by Email.field(input.host)
+            val guests by Email.list().field(input.guests)
+            return Party(host, guests)
+        }
+    }
 }
 
 /** `decodeValidated` finds every failure, and the same ones as impossible-serialization does. */
