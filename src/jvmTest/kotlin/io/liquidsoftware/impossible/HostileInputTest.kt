@@ -65,7 +65,10 @@ class HostileInputTest {
             assertEquals(money, Money.fromEither(Money.Input(money.amount, "EUR")).getOrNull())
         }
         for (text in listOf("92233720368547758.08", "-92233720368547758.09")) {
-            assertEquals(Money.Error.OutOfRange(Decimal.fromTrusted(text)), Money.parser.fromEither(Money.Text(text, "EUR")).leftOrNull()?.single())
+            assertEquals(
+                Money.Error.OutOfRange(Decimal.fromTrusted(text)),
+                Money.parser.fromEither(Money.Text(text, "EUR")).leftOrNull()?.single(),
+            )
         }
     }
 }
