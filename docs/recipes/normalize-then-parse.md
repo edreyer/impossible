@@ -48,17 +48,38 @@ normalization step (format to E.164) and still finish with `Phone.from`.
 
 ## Email addresses
 
-Trim, then parse. Don't lowercase the whole address: the local part is case-sensitive
-by the standard, and `Email` keeps it as typed. The domain is already compared without
-regard to case, so `Ann@Example.COM` equals `Ann@example.com`:
+Trim, then parse. Don't lowercase an address you send mail to: the local part is
+case-sensitive by the standard, and `Email` keeps it as typed. The domain is already
+compared without regard to case, so `Ann@Example.COM` equals `Ann@example.com`:
 
 ```kotlin
 context(raise: Raise<Email.Error>)
 fun emailFromForm(raw: String): Email = Email.from(raw.trim())
 ```
 
-Lowercase the domain yourself only if you need a canonical form for display or for a
-database unique index.
+### An address that identifies an account
+
+For a sign-in name or a unique index you want the opposite: `Ann@x.co` and `ann@x.co` should
+be one account. As `Email` they are two different values. Even `ann@X.co` and `ann@x.co`,
+which are equal as `Email`, are different text to a database. Give the key a type of its own,
+so the compiler keeps it apart from an address as typed:
+
+```kotlin
+@JvmInline
+value class AccountEmail private constructor(val value: String) {
+    companion object : ValueFactory<String, ValidationError, AccountEmail> by (
+        text(254, trim = true)
+            .andThen(Email)
+            .ensure("account_email.no_dot", "Enter a full address, such as ann@example.com.") { '.' in it.domain }
+            .map { AccountEmail(it.value.lowercase()) }
+        )
+}
+```
+
+`" Ann@Example.COM "` becomes `ann@example.com`. The `ensure` is a policy of this product:
+`Email` accepts `user@localhost`, which is valid on an internal network. Keep the `Email` too
+if you send mail, because a few servers do tell `Ann` from `ann`. Before you add the key to
+existing accounts, look for addresses that differ only in case.
 
 ## Text with surrounding whitespace
 

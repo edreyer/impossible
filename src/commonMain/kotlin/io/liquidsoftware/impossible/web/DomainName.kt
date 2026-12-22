@@ -19,7 +19,10 @@ public class DomainName private constructor(public val value: String) {
     public sealed interface Error : ValidationError {
         override fun describe(): ErrorMessage = ErrorMessages.describe(this)
 
-        public data class InvalidFormat(val value: String) : Error
+        /** [toString] redacts [value], which can hold anything a caller sent. */
+        public data class InvalidFormat(val value: String) : Error {
+            override fun toString(): String = "InvalidFormat(value=<redacted>)"
+        }
     }
 
     /** The labels from left to right, as written: `api.example.com` is `[api, example, com]`. */

@@ -34,10 +34,26 @@ public class HttpUrl private constructor(
     public sealed interface Error : ValidationError {
         override fun describe(): ErrorMessage = ErrorMessages.describe(this)
 
-        public data class InvalidSyntax(val value: String) : Error
-        public data class NotAbsolute(val value: String) : Error
-        public data class UnsupportedScheme(val scheme: String) : Error
-        public data class MissingHost(val value: String) : Error
+        /** [toString] redacts [value], which can hold anything a caller sent. */
+        public data class InvalidSyntax(val value: String) : Error {
+            override fun toString(): String = "InvalidSyntax(value=<redacted>)"
+        }
+
+        /** [toString] redacts [value], which can hold anything a caller sent. */
+        public data class NotAbsolute(val value: String) : Error {
+            override fun toString(): String = "NotAbsolute(value=<redacted>)"
+        }
+
+        /** [toString] redacts [scheme], which can hold anything a caller sent. */
+        public data class UnsupportedScheme(val scheme: String) : Error {
+            override fun toString(): String = "UnsupportedScheme(scheme=<redacted>)"
+        }
+
+        /** [toString] redacts [value], which can hold anything a caller sent. */
+        public data class MissingHost(val value: String) : Error {
+            override fun toString(): String = "MissingHost(value=<redacted>)"
+        }
+
         public data class InvalidPort(val port: Int) : Error
     }
 

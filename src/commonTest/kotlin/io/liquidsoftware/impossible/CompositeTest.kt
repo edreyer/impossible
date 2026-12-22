@@ -17,6 +17,7 @@ import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -279,5 +280,60 @@ class CompositeTest {
             }
         }
         assertEquals(listOf("count.inner positive_int.non_positive"), codes(outer.fromEither(-1)))
+    }
+
+    private fun build(block: CompositeScope.() -> Any): Either<Invalid, Any> = either { composite { block() } }
+
+    @Test
+    fun `a field without by throws whatever the input is`() {
+        for (email in listOf("ada@example.com", "nope")) {
+            for (seats in listOf(1, 0)) {
+                val failure = assertFailsWith<IllegalStateException> {
+                    build {
+                        val contact by Email.field(email)
+                        val _ = PositiveInt.field(seats)
+                        contact
+                    }
+                }
+                assertTrue("'contact'" in failure.message.orEmpty(), failure.message)
+            }
+        }
+    }
+
+    @Test
+    fun `every kind of field needs by at any depth`() {
+        val undeclared = listOf<CompositeScope.() -> Any>(
+            { Email.field(null as String?) },
+            { Email.optional().field(null) },
+            { Email.required().field("ada@example.com") },
+            { Money.parser.field(Money.Text("1.00", "EUR")) },
+            { Place.field(PlaceInput("1 Main St", "GB")) },
+            { PositiveInt.list().field(listOf(1)) },
+            { field { ensure(false) { ErrorMessage("rule.broken", "Broken.") } } },
+        )
+        for (create in undeclared) {
+            assertFailsWith<IllegalStateException> { build(create) }
+            assertFailsWith<IllegalStateException> {
+                build {
+                    val outer by field {
+                        val _ = create()
+                        1
+                    }
+                    outer
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a field may be created first and declared later`() {
+        fun CompositeScope.contact(raw: String) = Email.field(raw, name = "contact_email")
+        val built = build {
+            val stored = PositiveInt.field(3)
+            val seats by stored
+            val contact by contact("nope")
+            listOf(seats, contact)
+        }
+        assertEquals(listOf("contact_email email.invalid_format"), codes(built))
     }
 }

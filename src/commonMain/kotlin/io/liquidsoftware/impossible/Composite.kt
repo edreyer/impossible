@@ -62,7 +62,8 @@ public fun <A> composite(block: CompositeScope.() -> A): A = validate { Composit
  * The scope of a [Composite] or [composite] block. [field] declares a field from any
  * factory: a single value, a list, or another composite. Input that is null where the
  * factory needs a value is reported as [RequiredError.Missing]; wrap the factory with
- * [optional] when null is valid.
+ * [optional] when null is valid. Declare every field with `by`: one without it is never
+ * checked, so the block throws [IllegalStateException] when it ends.
  *
  * [ensure] checks a rule. Inside `field { }` a failure is reported at that field. Outside
  * one it is reported for the whole value and ends the block, so put such a check after
@@ -145,19 +146,19 @@ public class CompositeScope internal constructor(
      * failed, it is skipped without an error of its own.
      */
     public fun <A> field(name: String? = null, block: CompositeScope.() -> A): PathField<A> =
-        PathField(name) { path -> scope.attempt { CompositeScope(scope, path).block() } }
+        scope.pathField(name) { path -> scope.attempt { CompositeScope(scope, path).block() } }
 
     private fun <Input, Error, Value> ValueFactory<Input, Error, Value>.declare(
         value: Input,
         name: String?,
         locate: (Error, FieldPath) -> Invalid,
-    ): PathField<Value> = PathField(name) { path -> scope.check(this, value) { locate(it, path) } }
+    ): PathField<Value> = scope.pathField(name) { path -> scope.check(this, value) { locate(it, path) } }
 
     private fun <Input : Any, Error, Value> ValueFactory<Input, Error, Value>.declareRequired(
         value: Input?,
         name: String?,
         locate: (Error, FieldPath) -> Invalid,
-    ): PathField<Value> = PathField(name) { path ->
+    ): PathField<Value> = scope.pathField(name) { path ->
         if (value == null) {
             scope.attempt { scope.raise(FieldError(path, RequiredError.Missing)) }
         } else {

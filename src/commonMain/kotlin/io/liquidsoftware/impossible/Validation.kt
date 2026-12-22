@@ -20,6 +20,8 @@ public class ValidationScope<Error> internal constructor() : Raise<Error> {
 
     private val failures = mutableListOf<Error>()
     private var innermost: Raise<Stopped>? = null
+    private val withoutBy = mutableListOf<PathField<*>>()
+    private var lastDeclared: String? = null
 
     override fun raise(r: Error): Nothing {
         failures += r
@@ -52,6 +54,23 @@ public class ValidationScope<Error> internal constructor() : Raise<Error> {
     internal fun stop(): Nothing =
         checkNotNull(innermost) { "A failed field was read, or an error raised, after its validate block ended" }.raise(Stopped)
 
+    /** Creates a field that has to be declared with `by` before the outermost block ends. */
+    internal fun <A> pathField(name: String?, validate: (FieldPath) -> Validated<A>): PathField<A> =
+        PathField(this, name, validate).also { withoutBy += it }
+
+    internal fun declared(field: PathField<*>, property: String) {
+        withoutBy -= field
+        lastDeclared = property
+    }
+
+    /** A field without `by` never checks its input. That is a mistake in the block, so it throws whatever the input is. */
+    internal fun checkEveryFieldIsDeclared() {
+        check(withoutBy.isEmpty()) {
+            val place = lastDeclared?.let { "The last field declared was '$it'." } ?: "No field was declared."
+            "A field was created without `by`, so its input was not checked. Write `val name by ...`. $place"
+        }
+    }
+
     internal fun recorded(): NonEmptyList<Error>? = failures.toNonEmptyListOrNull()
 }
 
@@ -76,12 +95,14 @@ public class Validated<out A> internal constructor(
 
 /**
  * Accumulating construction for composite types: every field declared in [block]
- * runs, and all failures are raised together in declaration order.
+ * runs, and all failures are raised together in declaration order. A path-aware field
+ * that is never declared with `by` throws [IllegalStateException]; see [PathField].
  */
 context(raise: Raise<NonEmptyList<Error>>)
 public fun <Error, A> validate(block: ValidationScope<Error>.() -> A): A {
     val scope = ValidationScope<Error>()
     val result = scope.attempt { scope.block() }
+    scope.checkEveryFieldIsDeclared()
     scope.recorded()?.let { raise.raise(it) }
     return result.value
 }
@@ -140,13 +161,20 @@ public fun <Error, A> field(block: ValidationScope<Error>.() -> A): Validated<A>
  * A field declared with one of the path-aware helpers ([fieldAt], [eachFieldAt],
  * [flatFieldAt], [nestedFieldAt]). Declare it with `by`: the property's name becomes the
  * field's path unless the helper was given an explicit `name`, such as a JSON key.
+ *
+ * Without `by` the input is never checked. That is a programmer error, so the enclosing
+ * [validate], [composite] or [Composite] throws [IllegalStateException] when it ends,
+ * for valid and invalid input alike.
  */
 public class PathField<out A> internal constructor(
+    private val scope: ValidationScope<*>,
     private val name: String?,
     private val validate: (FieldPath) -> Validated<A>,
 ) {
-    public operator fun provideDelegate(thisRef: Any?, property: KProperty<*>): Validated<A> =
-        validate(FieldPath.of(name ?: property.name))
+    public operator fun provideDelegate(thisRef: Any?, property: KProperty<*>): Validated<A> {
+        scope.declared(this, property.name)
+        return validate(FieldPath.of(name ?: property.name))
+    }
 }
 
 /**
@@ -162,7 +190,7 @@ public fun <Input, Error, Value, Mapped> ValueFactory<Input, Error, Value>.field
     value: Input,
     name: String? = null,
     onError: (Error) -> Mapped,
-): PathField<Value> = PathField(name) { path ->
+): PathField<Value> = scope.pathField(name) { path ->
     scope.attempt { from(value) { FieldError(path, onError(it)) } }
 }
 
@@ -186,7 +214,7 @@ public fun <Input, Error, Value, Mapped> ValueFactory<Input, Error, Value>.eachF
     values: Iterable<Input>,
     name: String? = null,
     onError: (Error) -> Mapped,
-): PathField<List<Value>> = PathField(name) { path ->
+): PathField<List<Value>> = scope.pathField(name) { path ->
     scope.attempt {
         values.mapIndexed { index, raw ->
             scope.attempt { from(raw) { FieldError(path.index(index), onError(it)) } }
@@ -203,7 +231,7 @@ public fun <Input, Error, Value, Mapped> ValueFactory<Input, NonEmptyList<Error>
     value: Input,
     name: String? = null,
     onError: (Error) -> Mapped,
-): PathField<Value> = PathField(name) { path ->
+): PathField<Value> = scope.pathField(name) { path ->
     scope.attempt {
         scope.batch.withError({ errors: NonEmptyList<Error> -> errors.map { FieldError(path, onError(it)) } }) {
             from(value)
@@ -221,7 +249,7 @@ public fun <Input, Error, Value, Mapped> ValueFactory<Input, NonEmptyList<FieldE
     value: Input,
     name: String? = null,
     onError: (Error) -> Mapped,
-): PathField<Value> = PathField(name) { path ->
+): PathField<Value> = scope.pathField(name) { path ->
     scope.attempt {
         scope.batch.withError({ errors: NonEmptyList<FieldError<Error>> ->
             errors.map { it.under(path).map(onError) }
@@ -237,6 +265,6 @@ public fun <Input, Error, Value, Mapped> ValueFactory<Input, NonEmptyList<FieldE
  */
 context(scope: ValidationScope<FieldError<Mapped>>)
 public fun <Mapped, A> fieldAt(name: String? = null, block: Raise<Mapped>.() -> A): PathField<A> =
-    PathField(name) { path ->
+    scope.pathField(name) { path ->
         scope.attempt { scope.withError({ error: Mapped -> FieldError(path, error) }) { block() } }
     }

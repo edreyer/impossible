@@ -96,6 +96,12 @@ A function that takes several inputs or a context, such as a clock, uses
   decimal places, an exponent beyond 1,000, or more than 2,001 digits. `Decimal.of(unscaled, scale)` throws for such
   a scale, because a scale in code is a programmer error. A `Percentage` holds at most 998 decimal
   places.
+- **A field without `by` throws.** `Email.fieldAt(...)` on its own line, without
+  `val email by`, was never checked, and nothing said so. Now the block throws
+  `IllegalStateException` when it ends, whatever the input. Add the `by`.
+- **Errors no longer print rejected text.** The `toString` of every error that keeps it shows
+  `<redacted>`, as it did for `Email`, `Phone` and `IpAddress`. Read the property, such as
+  `value`, where you need the text. The exception of `fromTrusted` changes with it.
 - **`validate` reports more.** A `field { }` that read a failed field used to hide the
   failures of every field after it. Tests that expect the shorter list need the full one.
 

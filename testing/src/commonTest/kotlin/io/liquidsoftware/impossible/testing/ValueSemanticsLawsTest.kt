@@ -5,11 +5,18 @@ import io.kotest.property.arbitrary.arbitrary
 import io.liquidsoftware.impossible.contact.Email
 import io.liquidsoftware.impossible.contact.Phone
 import io.liquidsoftware.impossible.fromTrusted
+import io.liquidsoftware.impossible.identity.TypedId
+import io.liquidsoftware.impossible.locale.CountryCode
+import io.liquidsoftware.impossible.locale.LanguageTag
+import io.liquidsoftware.impossible.money.Currency
+import io.liquidsoftware.impossible.money.Money
 import io.liquidsoftware.impossible.numeric.Decimal
 import io.liquidsoftware.impossible.numeric.Percentage
 import io.liquidsoftware.impossible.numeric.PositiveDecimal
 import io.liquidsoftware.impossible.numeric.RoundingMode
 import io.liquidsoftware.impossible.text.Secret
+import io.liquidsoftware.impossible.text.Slug
+import io.liquidsoftware.impossible.time.TimeZoneId
 import io.liquidsoftware.impossible.web.DomainName
 import io.liquidsoftware.impossible.web.HttpUrl
 import io.liquidsoftware.impossible.web.IpAddress
@@ -107,11 +114,29 @@ class ValueSemanticsLawsTest {
     }
 
     @Test
-    fun `rejected personal data never reaches error text`() = runTest {
+    fun `rejected text never reaches the text of an error`() = runTest {
         forAll(Arb.untrustedText(3..40)) { text ->
             attempt { Email.from(text) }.onLeft { assertEquals("InvalidFormat(value=<redacted>)", it.toString()) }
             attempt { Phone.from(text) }.onLeft { assertEquals("InvalidFormat(value=<redacted>)", it.toString()) }
             attempt { IpAddress.from(text) }.onLeft { assertEquals("InvalidFormat(value=<redacted>)", it.toString()) }
+        }
+        forAll(TypedId.errorArb()) { assertEquals("InvalidFormat(value=<redacted>)", it.toString()) }
+        forAll(DomainName.errorArb()) { assertEquals("InvalidFormat(value=<redacted>)", it.toString()) }
+        forAll(Slug.errorArb()) { assertEquals("InvalidFormat(value=<redacted>)", it.toString()) }
+        forAll(LanguageTag.errorArb()) { assertEquals("InvalidFormat(value=<redacted>)", it.toString()) }
+        forAll(CountryCode.errorArb()) { assertEquals("UnsupportedCode(value=<redacted>)", it.toString()) }
+        forAll(Currency.errorArb()) { assertEquals("UnsupportedCode(value=<redacted>)", it.toString()) }
+        forAll(TimeZoneId.errorArb()) { assertEquals("UnknownZone(value=<redacted>)", it.toString()) }
+        assertEquals("InvalidAmount(value=<redacted>)", Money.Error.InvalidAmount("ann@example.com").toString())
+        forAll(HttpUrl.errorArb()) { error ->
+            val expected = when (error) {
+                is HttpUrl.Error.InvalidSyntax -> "InvalidSyntax(value=<redacted>)"
+                is HttpUrl.Error.NotAbsolute -> "NotAbsolute(value=<redacted>)"
+                is HttpUrl.Error.UnsupportedScheme -> "UnsupportedScheme(scheme=<redacted>)"
+                is HttpUrl.Error.MissingHost -> "MissingHost(value=<redacted>)"
+                is HttpUrl.Error.InvalidPort -> "InvalidPort(port=${error.port})"
+            }
+            assertEquals(expected, error.toString())
         }
         forAll(Secret.arb()) { assertEquals("Secret(<redacted>)", it.toString()) }
     }
