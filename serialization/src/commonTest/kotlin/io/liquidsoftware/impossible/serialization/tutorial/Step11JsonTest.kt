@@ -2,6 +2,7 @@ package io.liquidsoftware.impossible.serialization.tutorial
 
 import arrow.core.raise.either
 import io.liquidsoftware.impossible.Composite
+import io.liquidsoftware.impossible.CompositeScope
 import io.liquidsoftware.impossible.DecodingError
 import io.liquidsoftware.impossible.ErrorMessage
 import io.liquidsoftware.impossible.ProblemDetails
@@ -84,12 +85,14 @@ data class Gift(val from: Email, val to: Email) {
     @Serializable
     data class Input(val from: String?, val to: String?)
 
-    companion object : Composite<Input, Gift>({ input ->
-        val from by Email.field(input.from)
-        val to by Email.field(input.to)
-        ensure(from != to) { ErrorMessage("gift.same_person", "Choose someone else to receive the gift.") }
-        Gift(from, to)
-    })
+    companion object : Composite<Input, Gift> {
+        override fun CompositeScope.build(input: Input): Gift {
+            val from by Email.field(input.from)
+            val to by Email.field(input.to)
+            ensure(from != to) { ErrorMessage("gift.same_person", "Choose someone else to receive the gift.") }
+            return Gift(from, to)
+        }
+    }
 }
 
 object GiftSerializer : KSerializer<Gift> by Gift.asSerializer(

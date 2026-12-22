@@ -58,11 +58,13 @@ its serializer from the two. The route stays the same:
 data class BookingInput(val guest: String, val from: LocalDate, val until: LocalDate)
 
 data class Booking(val guest: Email, val nights: DateRange) {
-    companion object : Composite<BookingInput, Booking>({ input ->
-        val guest by Email.field(input.guest)
-        val nights by DateRange.field(DateRange.Input(input.from, input.until))
-        Booking(guest, nights)
-    })
+    companion object : Composite<BookingInput, Booking> {
+        override fun CompositeScope.build(input: BookingInput): Booking {
+            val guest by Email.field(input.guest)
+            val nights by DateRange.field(DateRange.Input(input.from, input.until))
+            return Booking(guest, nights)
+        }
+    }
 }
 
 object BookingSerializer : KSerializer<Booking> by Booking.asSerializer(
@@ -79,10 +81,12 @@ as missing unless its factory is `optional()`:
 
 ```kotlin
 data class Page(val number: PositiveInt, val size: Int) {
-    companion object : Composite<Parameters, Page>({ query ->
-        val number by Parse.int.andThen(PositiveInt).field(query["page"], name = "page")
-        val size by Parse.int.andThen(within(1..100)).field(query["size"] ?: "20")
-        Page(number, size)
-    })
+    companion object : Composite<Parameters, Page> {
+        override fun CompositeScope.build(input: Parameters): Page {
+            val number by Parse.int.andThen(PositiveInt).field(input["page"], name = "page")
+            val size by Parse.int.andThen(within(1..100)).field(input["size"] ?: "20")
+            return Page(number, size)
+        }
+    }
 }
 ```

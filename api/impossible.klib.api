@@ -28,6 +28,11 @@ abstract interface <#A: in kotlin/Any?, #B: out kotlin/Any?, #C: out kotlin/Any?
     open fun <#A1: kotlin/Any?> (context(arrow.core.raise/Raise<#A1>)).from(#A, kotlin/Function1<#B, #A1>): #C // io.liquidsoftware.impossible/ValueFactory.from|from(arrow.core.raise.Raise<0:0>)(1:0;kotlin.Function1<1:1,0:0>){0§<kotlin.Any?>}[0]
 }
 
+abstract interface <#A: in kotlin/Any?, #B: out kotlin/Any?> io.liquidsoftware.impossible/Composite : io.liquidsoftware.impossible/ValueFactory<#A, arrow.core/NonEmptyList<io.liquidsoftware.impossible/FieldError<io.liquidsoftware.impossible/ValidationError>>, #B> { // io.liquidsoftware.impossible/Composite|null[0]
+    abstract fun (io.liquidsoftware.impossible/CompositeScope).build(#A): #B // io.liquidsoftware.impossible/Composite.build|build@io.liquidsoftware.impossible.CompositeScope(1:0){}[0]
+    open fun (context(arrow.core.raise/Raise<arrow.core/NonEmptyList<io.liquidsoftware.impossible/FieldError<io.liquidsoftware.impossible/ValidationError>>>)).from(#A): #B // io.liquidsoftware.impossible/Composite.from|from(arrow.core.raise.Raise<arrow.core.NonEmptyList<io.liquidsoftware.impossible.FieldError<io.liquidsoftware.impossible.ValidationError>>>)(1:0){}[0]
+}
+
 abstract interface io.liquidsoftware.impossible/ValidationError { // io.liquidsoftware.impossible/ValidationError|null[0]
     abstract fun describe(): io.liquidsoftware.impossible/ErrorMessage // io.liquidsoftware.impossible/ValidationError.describe|describe(){}[0]
 }
@@ -185,12 +190,6 @@ sealed interface io.liquidsoftware.impossible/WireError : io.liquidsoftware.impo
         final fun hashCode(): kotlin/Int // io.liquidsoftware.impossible/WireError.WrongForm.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // io.liquidsoftware.impossible/WireError.WrongForm.toString|toString(){}[0]
     }
-}
-
-abstract class <#A: in kotlin/Any?, #B: out kotlin/Any?> io.liquidsoftware.impossible/Composite : io.liquidsoftware.impossible/ValueFactory<#A, arrow.core/NonEmptyList<io.liquidsoftware.impossible/FieldError<io.liquidsoftware.impossible/ValidationError>>, #B> { // io.liquidsoftware.impossible/Composite|null[0]
-    constructor <init>(kotlin/Function2<io.liquidsoftware.impossible/CompositeScope, #A, #B>) // io.liquidsoftware.impossible/Composite.<init>|<init>(kotlin.Function2<io.liquidsoftware.impossible.CompositeScope,1:0,1:1>){}[0]
-
-    open fun (context(arrow.core.raise/Raise<arrow.core/NonEmptyList<io.liquidsoftware.impossible/FieldError<io.liquidsoftware.impossible/ValidationError>>>)).from(#A): #B // io.liquidsoftware.impossible/Composite.from|from(arrow.core.raise.Raise<arrow.core.NonEmptyList<io.liquidsoftware.impossible.FieldError<io.liquidsoftware.impossible.ValidationError>>>)(1:0){}[0]
 }
 
 final class <#A: kotlin/Any?> io.liquidsoftware.impossible.collections/BoundedList : kotlin.collections/Iterable<#A> { // io.liquidsoftware.impossible.collections/BoundedList|null[0]

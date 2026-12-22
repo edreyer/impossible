@@ -2,6 +2,7 @@ package io.liquidsoftware.impossible.serialization
 
 import arrow.core.raise.either
 import io.liquidsoftware.impossible.Composite
+import io.liquidsoftware.impossible.CompositeScope
 import io.liquidsoftware.impossible.DecodingError
 import io.liquidsoftware.impossible.contact.Email
 import io.liquidsoftware.impossible.numeric.PositiveInt
@@ -57,10 +58,12 @@ internal sealed interface Event {
         @SerialName("input")
         data class Input(val n: Int)
 
-        companion object : Composite<Input, Checked>({ input ->
-            val n by PositiveInt.field(input.n)
-            Checked(n)
-        })
+        companion object : Composite<Input, Checked> {
+            override fun CompositeScope.build(input: Input): Checked {
+                val n by PositiveInt.field(input.n)
+                return Checked(n)
+            }
+        }
     }
 
     @Serializable(with = RenamedEventSerializer::class)

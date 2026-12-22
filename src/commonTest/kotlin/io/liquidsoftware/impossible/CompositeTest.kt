@@ -23,11 +23,13 @@ import kotlin.time.Instant
 private data class PlaceInput(val street: String, val country: String)
 
 private data class Place(val street: NonBlankString, val country: CountryCode) {
-    companion object : Composite<PlaceInput, Place>({ input ->
-        val street by NonBlankString.field(input.street)
-        val country by CountryCode.field(input.country)
-        Place(street, country)
-    })
+    companion object : Composite<PlaceInput, Place> {
+        override fun CompositeScope.build(input: PlaceInput): Place {
+            val street by NonBlankString.field(input.street)
+            val country by CountryCode.field(input.country)
+            return Place(street, country)
+        }
+    }
 }
 
 /** Accepts null itself, so null input is not a missing field. */
@@ -60,25 +62,49 @@ private data class Parcel(
     val limits: IntRange,
     val seats: PositiveInt,
 ) {
-    companion object : Composite<ParcelInput, Parcel>({ input ->
-        // A computed field first, so nothing depends on the order of declaration.
-        val limits by field {
-            val minimum by PositiveInt.field(input.minimum)
-            val maximum by PositiveInt.field(input.maximum)
-            ensure(minimum <= maximum) { ErrorMessage("limits.order", "The maximum must not be below the minimum.") }
-            minimum.value..maximum.value
+    companion object : Composite<ParcelInput, Parcel> {
+        override fun CompositeScope.build(input: ParcelInput): Parcel {
+            // A computed field first, so nothing depends on the order of declaration.
+            val limits by field {
+                val minimum by PositiveInt.field(input.minimum)
+                val maximum by PositiveInt.field(input.maximum)
+                ensure(minimum <= maximum) {
+                    ErrorMessage("limits.order", "The maximum must not be below the minimum.")
+                }
+                minimum.value..maximum.value
+            }
+            val contact by Email.field(input.contact)
+            val backup by Email.optional().field(input.backup)
+            val nickname by OptionalNickname.field(input.nickname)
+            val address by Place.field(input.address)
+            val stops by Place.list(0..2).field(input.stops)
+            val amount by Money.parser.field(input.price, name = "unit_price")
+            val price by field(name = "unit_price") { PositiveMoney.from(amount) }
+            val place by GeoPoint.field(input.place)
+            val seats by PositiveInt.required().field(input.seats)
+            return Parcel(contact, backup, nickname, address, stops, price, place, limits, seats)
         }
-        val contact by Email.field(input.contact)
-        val backup by Email.optional().field(input.backup)
-        val nickname by OptionalNickname.field(input.nickname)
-        val address by Place.field(input.address)
-        val stops by Place.list(0..2).field(input.stops)
-        val amount by Money.parser.field(input.price, name = "unit_price")
-        val price by field(name = "unit_price") { PositiveMoney.from(amount) }
-        val place by GeoPoint.field(input.place)
-        val seats by PositiveInt.required().field(input.seats)
-        Parcel(contact, backup, nickname, address, stops, price, place, limits, seats)
-    })
+    }
+}
+
+private abstract class Entity(val label: String)
+
+private abstract class Registry {
+    var built = 0
+        protected set
+}
+
+/** The class and its companion each have a superclass, and the companion keeps its own rule. */
+private class Table(val seats: PositiveInt) : Entity("table") {
+    companion object : Registry(), Composite<Int, Table> {
+        private const val MAX_SEATS = 8
+        private val seatRule = PositiveInt.ensure("table.seats", "Seat at most $MAX_SEATS.") { it.value <= MAX_SEATS }
+
+        override fun CompositeScope.build(input: Int): Table {
+            val seats by seatRule.field(input)
+            return Table(seats).also { built++ }
+        }
+    }
 }
 
 private data class NightStay(val guest: Email, val night: LocalDate)
@@ -160,11 +186,14 @@ class CompositeTest {
 
     @Test
     fun `an error raised outside a field belongs to the whole value`() {
-        val passwords = object : Composite<Pair<String, String>, NonBlankString>({ (first, second) ->
-            val password by NonBlankString.field(first)
-            ensure(first == second) { ErrorMessage("signup.passwords_differ", "Enter the same password twice.") }
-            password
-        }) {}
+        val passwords = object : Composite<Pair<String, String>, NonBlankString> {
+            override fun CompositeScope.build(input: Pair<String, String>): NonBlankString {
+                val (first, second) = input
+                val password by NonBlankString.field(first)
+                ensure(first == second) { ErrorMessage("signup.passwords_differ", "Enter the same password twice.") }
+                return password
+            }
+        }
         assertEquals(listOf(" signup.passwords_differ"), codes(passwords.fromEither("a" to "b")))
         assertEquals(
             listOf("password non_blank_string.blank", " signup.passwords_differ"),
@@ -174,24 +203,35 @@ class CompositeTest {
     }
 
     @Test
+    fun `a composite leaves the superclass and the members of its companion free`() {
+        assertEquals(listOf("[1].seats table.seats"), codes(Table.list().fromEither(listOf(2, 9))))
+        assertEquals("table", Table.fromTrusted(8).label)
+        assertEquals(2, Table.built)
+    }
+
+    @Test
     fun `ensure tells the compiler what it checked`() {
-        val name = object : Composite<String?, String>({ input ->
-            val length by field {
-                ensure(input != null) { RequiredError.Missing }
-                input.length
+        val name = object : Composite<String?, String> {
+            override fun CompositeScope.build(input: String?): String {
+                val length by field {
+                    ensure(input != null) { RequiredError.Missing }
+                    input.length
+                }
+                return "$length"
             }
-            "$length"
-        }) {}
+        }
         assertEquals(Either.Right("3"), name.fromEither("abc"))
         assertEquals(listOf("length required.missing"), codes(name.fromEither(null)))
     }
 
     @Test
     fun `a field that is never read still fails the value`() {
-        val composite = object : Composite<Int, String>({ input ->
-            val unread by PositiveInt.field(input)
-            "built"
-        }) {}
+        val composite = object : Composite<Int, String> {
+            override fun CompositeScope.build(input: Int): String {
+                val unread by PositiveInt.field(input)
+                return "built"
+            }
+        }
         assertEquals(listOf("unread positive_int.non_positive"), codes(composite.fromEither(0)))
         assertEquals(Either.Right("built"), composite.fromEither(1))
     }
@@ -213,11 +253,13 @@ class CompositeTest {
 
     @Test
     fun `an unexpected exception is not turned into a validation error`() {
-        val broken = object : Composite<Int, Int>({ input ->
-            val computed by field { check(input > 0) { "bug" } }
-            computed
-            input
-        }) {}
+        val broken = object : Composite<Int, Int> {
+            override fun CompositeScope.build(input: Int): Int {
+                val computed by field { check(input > 0) { "bug" } }
+                computed
+                return input
+            }
+        }
         assertFailsWith<IllegalStateException> { broken.fromEither(0) }
     }
 
@@ -230,10 +272,12 @@ class CompositeTest {
                 inner
             }
         }
-        val outer = object : Composite<Int, PositiveInt>({ input ->
-            val count by precise.field(input)
-            count
-        }) {}
+        val outer = object : Composite<Int, PositiveInt> {
+            override fun CompositeScope.build(input: Int): PositiveInt {
+                val count by precise.field(input)
+                return count
+            }
+        }
         assertEquals(listOf("count.inner positive_int.non_positive"), codes(outer.fromEither(-1)))
     }
 }

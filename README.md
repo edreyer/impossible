@@ -40,12 +40,14 @@ is collected against the field that caused it, and the error path is one line.
 data class OrderInput(val email: String?, val quantity: Int, val total: Money.Text)
 
 data class Order(val email: Email, val quantity: PositiveInt, val total: PositiveMoney) {
-    companion object : Composite<OrderInput, Order>({ input ->
-        val email by Email.field(input.email)
-        val quantity by PositiveInt.field(input.quantity)
-        val total by PositiveMoney.parser.field(input.total)
-        Order(email, quantity, total)
-    })
+    companion object : Composite<OrderInput, Order> {
+        override fun CompositeScope.build(input: OrderInput): Order {
+            val email by Email.field(input.email)
+            val quantity by PositiveInt.field(input.quantity)
+            val total by PositiveMoney.parser.field(input.total)
+            return Order(email, quantity, total)
+        }
+    }
 }
 
 fun accept(input: OrderInput): String = Order.fromEither(input).fold(
@@ -1047,13 +1049,15 @@ of the errors is a message or a response, build the type with `Composite`: one v
 data class SignupRequest(val email: Email, val name: String, val country: CountryCode, val seats: List<Int>) {
     data class Input(val email: String?, val name: String, val country: String, val seats: List<Int>)
 
-    companion object : Composite<Input, SignupRequest>({ input ->
-        val email by Email.field(input.email) // null is reported as missing
-        val name by text(80, trim = true).field(input.name)
-        val country by CountryCode.field(input.country)
-        val seats by within(1..40).list(1..6).field(input.seats) // seats[2]
-        SignupRequest(email, name, country, seats)
-    })
+    companion object : Composite<Input, SignupRequest> {
+        override fun CompositeScope.build(input: Input): SignupRequest {
+            val email by Email.field(input.email) // null is reported as missing
+            val name by text(80, trim = true).field(input.name)
+            val country by CountryCode.field(input.country)
+            val seats by within(1..40).list(1..6).field(input.seats) // seats[2]
+            return SignupRequest(email, name, country, seats)
+        }
+    }
 }
 
 val problem = SignupRequest.fromEither(input).mapLeft { it.toProblemDetails() }
