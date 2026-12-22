@@ -4,9 +4,9 @@
 request: no wrapper error per field, and one call to turn its failures into an HTTP
 response.
 
-Imports for this step: `io.liquidsoftware.safedomain.ValidationError`,
-`io.liquidsoftware.safedomain.ErrorMessage`, `io.liquidsoftware.safedomain.toProblemDetails`
-and `io.liquidsoftware.safedomain.fromEither`, plus the step 9 imports.
+Imports for this step: `io.liquidsoftware.impossible.ValidationError`,
+`io.liquidsoftware.impossible.ErrorMessage`, `io.liquidsoftware.impossible.toProblemDetails`
+and `io.liquidsoftware.impossible.fromEither`, plus the step 9 imports.
 
 ## Why step 9's order has so many errors
 
@@ -93,6 +93,6 @@ The two mix: a domain composite with precise errors can sit behind a boundary re
 and the boundary request can wrap a precise error, as `InvalidIsbn` does.
 
 The code and its tests are in
-[Step09bBoundaryModeTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/safedomain/tutorial/step09b/Step09bBoundaryModeTest.kt).
+[Step09bBoundaryModeTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/impossible/tutorial/step09b/Step09bBoundaryModeTest.kt).
 
 Next: [Step 10, messages and problem details](10-messages-and-problem-details.md).

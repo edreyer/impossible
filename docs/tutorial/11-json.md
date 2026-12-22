@@ -5,9 +5,9 @@ kotlinx.serialization, so that decoding runs the real factory and invalid JSON n
 becomes a value.
 
 This step uses the `impossible-serialization` module and the Kotlin serialization
-compiler plugin. Imports: `io.liquidsoftware.safedomain.serialization.*` (the
+compiler plugin. Imports: `io.liquidsoftware.impossible.serialization.*` (the
 serializers, `asSerializer`, `decodeValidated` and
-`safeDomainSerializersModule`), `kotlinx.serialization.Serializable`,
+`impossibleSerializersModule`), `kotlinx.serialization.Serializable`,
 `kotlinx.serialization.Contextual`, `kotlinx.serialization.KSerializer`,
 `kotlinx.serialization.builtins.serializer` and `kotlinx.serialization.json.Json`.
 
@@ -59,7 +59,7 @@ Text types are strings, integers are numbers, decimals are strings such as `"12.
 
 ## Handle invalid data with typed errors
 
-Import `arrow.core.raise.either` and `io.liquidsoftware.safedomain.DecodingError`.
+Import `arrow.core.raise.either` and `io.liquidsoftware.impossible.DecodingError`.
 The `decodeValidated` extension runs the real factory. Match both failure cases
 to decide how to respond.
 
@@ -91,11 +91,11 @@ Only direct framework calls such as `decodeFromString` require handling exceptio
 
 ## The contextual module
 
-Instead of naming a serializer on each field, register `safeDomainSerializersModule`
+Instead of naming a serializer on each field, register `impossibleSerializersModule`
 once and mark fields `@Contextual`:
 
 ```kotlin
-val json: Json = Json { serializersModule = safeDomainSerializersModule }
+val json: Json = Json { serializersModule = impossibleSerializersModule }
 
 @Serializable
 data class GiftCard(@Contextual val balance: Money, @Contextual val recipient: Email)
@@ -134,6 +134,6 @@ JSON in and out of your domain types, with the factories as the only way in: the
 no `fromTrusted` hidden in a decoder.
 
 The code and its tests are in
-[Step11JsonTest.kt](../../serialization/src/commonTest/kotlin/io/liquidsoftware/safedomain/serialization/tutorial/Step11JsonTest.kt).
+[Step11JsonTest.kt](../../serialization/src/commonTest/kotlin/io/liquidsoftware/impossible/serialization/tutorial/Step11JsonTest.kt).
 
 Next: [Step 12, property testing](12-property-testing.md).

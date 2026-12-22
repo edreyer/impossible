@@ -4,8 +4,8 @@
 require a value that may be missing, and how to check rules that involve more than one
 field.
 
-Imports for this step: everything from step 4, plus `io.liquidsoftware.safedomain.optional`,
-`io.liquidsoftware.safedomain.required`, `arrow.core.raise.ensure`,
+Imports for this step: everything from step 4, plus `io.liquidsoftware.impossible.optional`,
+`io.liquidsoftware.impossible.required`, `arrow.core.raise.ensure`,
 `arrow.core.raise.ensureNotNull`, `contact.Email` and `contact.Phone`.
 
 ## A sign-up form
@@ -145,6 +145,6 @@ A `Customer` that always has a name and always has a way to be contacted, built 
 a form where anything may be missing, with every problem reported at once.
 
 The code and its tests are in
-[Step05OptionalAndDependentTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/safedomain/tutorial/step05/Step05OptionalAndDependentTest.kt).
+[Step05OptionalAndDependentTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/impossible/tutorial/step05/Step05OptionalAndDependentTest.kt).
 
 Next: [Step 6, collections](06-collections.md).

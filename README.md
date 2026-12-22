@@ -104,12 +104,12 @@ On the JVM, `io.liquidsoftware:impossible-jackson:0.4.0` adds the
 
 ## Types
 
-Types are grouped by domain under `io.liquidsoftware.safedomain`. The root
+Types are grouped by domain under `io.liquidsoftware.impossible`. The root
 package holds the construction contract shared by every type.
 
 | Package | Contents |
 | --- | --- |
-| `io.liquidsoftware.safedomain` | `ValueFactory` with `optional()`, `required()`, `fromTrusted` and the combinators `map`, `mapError`, `andThen` and `ensure`, and the `validate { }` DSL (`field`, `flatField`, `eachField`, `ValidationScope`, `Validated`) |
+| `io.liquidsoftware.impossible` | `ValueFactory` with `optional()`, `required()`, `fromTrusted` and the combinators `map`, `mapError`, `andThen` and `ensure`, and the `validate { }` DSL (`field`, `flatField`, `eachField`, `ValidationScope`, `Validated`) |
 | `.text` | `NonBlankString`, `Slug`, `Secret` |
 | `.contact` | `Email`, `Phone` |
 | `.numeric` | `PositiveInt`, `NegativeInt`, `PositiveLong`, `NegativeLong`, `BoundedInt`, `PositiveDecimal`, `NegativeDecimal`, `NonNegativeDecimal`, `Percentage`, `Decimal` |
@@ -185,10 +185,10 @@ Outside a `Raise` scope, such as in a test, a script, a controller or Java code,
 a factory for an `Either` or a nullable value directly:
 
 ```kotlin
-import io.liquidsoftware.safedomain.contact.Email
-import io.liquidsoftware.safedomain.fromEither
-import io.liquidsoftware.safedomain.fromOrElse
-import io.liquidsoftware.safedomain.fromOrNull
+import io.liquidsoftware.impossible.contact.Email
+import io.liquidsoftware.impossible.fromEither
+import io.liquidsoftware.impossible.fromOrElse
+import io.liquidsoftware.impossible.fromOrNull
 
 val parsed = Email.fromEither("ann@example.com") // Right(Email(ann@example.com)).
 val maybe = Email.fromOrNull("nope")              // null; use it only when the reason does not matter.
@@ -201,8 +201,8 @@ constructs several values:
 ```kotlin
 import arrow.core.Either
 import arrow.core.raise.either
-import io.liquidsoftware.safedomain.numeric.PositiveInt
-import io.liquidsoftware.safedomain.text.NonBlankString
+import io.liquidsoftware.impossible.numeric.PositiveInt
+import io.liquidsoftware.impossible.text.NonBlankString
 
 val name: Either<NonBlankString.Error, NonBlankString> =
     either { NonBlankString.from("  Alice  ") } // Preserves surrounding spaces.
@@ -222,7 +222,7 @@ application's own outcomes:
 import arrow.core.getOrElse
 import arrow.core.raise.Raise
 import arrow.core.raise.either
-import io.liquidsoftware.safedomain.numeric.PositiveInt
+import io.liquidsoftware.impossible.numeric.PositiveInt
 
 context(raise: Raise<PositiveInt.Error>)
 fun quantity(raw: Int): PositiveInt = PositiveInt.from(raw)
@@ -278,7 +278,7 @@ The mapped
 
 ```kotlin
 import arrow.core.raise.Raise
-import io.liquidsoftware.safedomain.numeric.PositiveInt
+import io.liquidsoftware.impossible.numeric.PositiveInt
 
 sealed interface OrderError {
     data class InvalidQuantity(val cause: PositiveInt.Error) : OrderError
@@ -296,9 +296,9 @@ and inherit the mapped overload. Each layer owns its error model:
 import arrow.core.Either
 import arrow.core.raise.Raise
 import arrow.core.raise.either
-import io.liquidsoftware.safedomain.ValueFactory
-import io.liquidsoftware.safedomain.numeric.PositiveInt
-import io.liquidsoftware.safedomain.text.NonBlankString
+import io.liquidsoftware.impossible.ValueFactory
+import io.liquidsoftware.impossible.numeric.PositiveInt
+import io.liquidsoftware.impossible.text.NonBlankString
 
 data class OrderInput(val customer: String, val quantity: Int)
 
@@ -363,13 +363,13 @@ writing a companion by hand. Each combinator returns a new `ValueFactory`:
 | `ensure({ predicate }) { error }` | raises `error` for a constructed value that fails `predicate` |
 
 ```kotlin
-import io.liquidsoftware.safedomain.ValueFactory
-import io.liquidsoftware.safedomain.ensure
-import io.liquidsoftware.safedomain.fromTrusted
-import io.liquidsoftware.safedomain.map
-import io.liquidsoftware.safedomain.mapError
-import io.liquidsoftware.safedomain.numeric.PositiveInt
-import io.liquidsoftware.safedomain.text.NonBlankString
+import io.liquidsoftware.impossible.ValueFactory
+import io.liquidsoftware.impossible.ensure
+import io.liquidsoftware.impossible.fromTrusted
+import io.liquidsoftware.impossible.map
+import io.liquidsoftware.impossible.mapError
+import io.liquidsoftware.impossible.numeric.PositiveInt
+import io.liquidsoftware.impossible.text.NonBlankString
 import kotlin.jvm.JvmInline
 
 /** A stock-keeping unit: 1 to 12 uppercase ASCII letters, digits and hyphens. */
@@ -416,12 +416,12 @@ and their failures are raised together in declaration order:
 ```kotlin
 import arrow.core.NonEmptyList
 import arrow.core.raise.Raise
-import io.liquidsoftware.safedomain.ValueFactory
-import io.liquidsoftware.safedomain.contact.Email
-import io.liquidsoftware.safedomain.field
-import io.liquidsoftware.safedomain.money.Money
-import io.liquidsoftware.safedomain.text.NonBlankString
-import io.liquidsoftware.safedomain.validate
+import io.liquidsoftware.impossible.ValueFactory
+import io.liquidsoftware.impossible.contact.Email
+import io.liquidsoftware.impossible.field
+import io.liquidsoftware.impossible.money.Money
+import io.liquidsoftware.impossible.text.NonBlankString
+import io.liquidsoftware.impossible.validate
 
 data class CustomerInput(val name: String, val email: String, val credit: Money.Text)
 
@@ -480,7 +480,7 @@ library's `ValidationScope<Error>` (a `Raise<Error>`, so `ensure` and `raise` wo
 it) and fields are the library's `Validated<A>`. No Arrow experimental type appears in
 a public signature, callers need no opt-in, and Arrow is an ordinary pinned
 dependency in [gradle/libs.versions.toml](gradle/libs.versions.toml).
-[ValidationTest](src/commonTest/kotlin/io/liquidsoftware/safedomain/ValidationTest.kt)
+[ValidationTest](src/commonTest/kotlin/io/liquidsoftware/impossible/ValidationTest.kt)
 covers ordering, flattening, indexing, dependent blocks, and early reads.
 
 ## Optional and required fields
@@ -583,11 +583,11 @@ configuration, so an empty range throws.
 
 ```kotlin
 import arrow.core.raise.either
-import io.liquidsoftware.safedomain.fromTrusted
-import io.liquidsoftware.safedomain.numeric.Decimal
-import io.liquidsoftware.safedomain.numeric.NonNegativeDecimal
-import io.liquidsoftware.safedomain.numeric.Percentage
-import io.liquidsoftware.safedomain.numeric.PositiveDecimal
+import io.liquidsoftware.impossible.fromTrusted
+import io.liquidsoftware.impossible.numeric.Decimal
+import io.liquidsoftware.impossible.numeric.NonNegativeDecimal
+import io.liquidsoftware.impossible.numeric.Percentage
+import io.liquidsoftware.impossible.numeric.PositiveDecimal
 
 val quantity = either { PositiveDecimal.from(Decimal.fromTrusted("2.500")) }
 val balance = either { NonNegativeDecimal.from(Decimal.fromTrusted("0.00")) }
@@ -617,7 +617,7 @@ policies belong to the consuming domain.
 import arrow.core.Either
 import arrow.core.raise.Raise
 import arrow.core.raise.either
-import io.liquidsoftware.safedomain.identity.TypedId
+import io.liquidsoftware.impossible.identity.TypedId
 
 interface CustomerTag
 interface OrderTag
@@ -663,7 +663,7 @@ the mapped factory adapts this closed model to the consuming domain.
 
 ```kotlin
 import arrow.core.raise.either
-import io.liquidsoftware.safedomain.web.HttpUrl
+import io.liquidsoftware.impossible.web.HttpUrl
 
 val endpoint = either { HttpUrl.from("https://example.com:8443/offers?active=true") }
 ```
@@ -742,7 +742,7 @@ private constructors and no public copy method that could bypass their invariant
 
 ```kotlin
 import arrow.core.raise.either
-import io.liquidsoftware.safedomain.time.DateRange
+import io.liquidsoftware.impossible.time.DateRange
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -821,10 +821,10 @@ raises `Overflow` only for `Long.MIN_VALUE` minor units.
 
 ```kotlin
 import arrow.core.raise.Raise
-import io.liquidsoftware.safedomain.money.Money
-import io.liquidsoftware.safedomain.numeric.Percentage
-import io.liquidsoftware.safedomain.numeric.PositiveInt
-import io.liquidsoftware.safedomain.numeric.RoundingMode
+import io.liquidsoftware.impossible.money.Money
+import io.liquidsoftware.impossible.numeric.Percentage
+import io.liquidsoftware.impossible.numeric.PositiveInt
+import io.liquidsoftware.impossible.numeric.RoundingMode
 
 context(raise: Raise<Money.ArithmeticError>)
 fun lineTotal(price: Money, quantity: PositiveInt, discount: Percentage): Money {
@@ -880,7 +880,7 @@ not that subtags are registered. `language` gives the primary language subtag.
 ## Collections
 
 `NonEmptyList.factory<A>()` and `NonEmptySet.factory<A>()` (extensions on Arrow's
-companions, imported from `io.liquidsoftware.safedomain.collections`) adapt
+companions, imported from `io.liquidsoftware.impossible.collections`) adapt
 construction to `ValueFactory` and named `Raise` contexts while returning Arrow's
 actual collection types. Empty input raises `NonEmptyError.Empty`. The list
 preserves order and duplicates. The set applies ordinary element equality,
@@ -901,9 +901,9 @@ explicit consuming-domain policy in this first pass.
 import arrow.core.Either
 import arrow.core.NonEmptyList
 import arrow.core.raise.either
-import io.liquidsoftware.safedomain.collections.NonEmptyError
-import io.liquidsoftware.safedomain.collections.UniqueList
-import io.liquidsoftware.safedomain.collections.factory
+import io.liquidsoftware.impossible.collections.NonEmptyError
+import io.liquidsoftware.impossible.collections.UniqueList
+import io.liquidsoftware.impossible.collections.factory
 
 val channels: Either<NonEmptyError, NonEmptyList<String>> = either {
     NonEmptyList.factory<String>().from(listOf("email", "sms"))
@@ -926,8 +926,8 @@ These factories inherit the same mapped `from` overload as individual values:
 
 ```kotlin
 import arrow.core.raise.Raise
-import io.liquidsoftware.safedomain.collections.BoundedList
-import io.liquidsoftware.safedomain.contact.Email
+import io.liquidsoftware.impossible.collections.BoundedList
+import io.liquidsoftware.impossible.contact.Email
 
 sealed interface InvitationError {
     data class InvalidRecipients(val cause: BoundedList.Error) : InvitationError
@@ -982,7 +982,7 @@ val names by field {
 
 Independent collection fields are declared alongside it; parent errors can wrap
 an entire `UniqueList` duplicate batch without matching each branch.
-[CollectionCompositionTest](src/commonTest/kotlin/io/liquidsoftware/safedomain/CollectionCompositionTest.kt)
+[CollectionCompositionTest](src/commonTest/kotlin/io/liquidsoftware/impossible/CollectionCompositionTest.kt)
 demonstrates indexed element validation, nonempty lists and sets, uniqueness,
 size bounds, and accumulation across all four fields. Relationships that depend
 on valid elements run after their prerequisites succeed.
@@ -1033,7 +1033,7 @@ message's arguments, so a client can show the problem in its own language. The
 problem's `detail` defaults to an English count such as "The request has 3 problems.";
 pass `detail =` your own text, or `null` to leave it out. It is plain data; render it as
 `application/problem+json` with your JSON library.
-[PathValidationTest](src/commonTest/kotlin/io/liquidsoftware/safedomain/PathValidationTest.kt)
+[PathValidationTest](src/commonTest/kotlin/io/liquidsoftware/impossible/PathValidationTest.kt)
 shows the whole flow.
 
 ### Boundary mode
@@ -1104,8 +1104,8 @@ val result: Either<DecodingError, Signup> = either {
 }
 ```
 
-Import `io.liquidsoftware.safedomain.DecodingError` and
-`io.liquidsoftware.safedomain.serialization.decodeValidated`. The extension works
+Import `io.liquidsoftware.impossible.DecodingError` and
+`io.liquidsoftware.impossible.serialization.decodeValidated`. The extension works
 on any kotlinx.serialization `StringFormat`. Call it directly inside
 `Raise<DecodingError>` or use `either` as above. Handle both cases exhaustively.
 
@@ -1131,8 +1131,8 @@ Custom kotlinx serializers should use `SerializationException` to signal malform
 data. Unexpected exceptions, including a failed `require` in a custom serializer,
 propagate to the caller.
 
-To use contextual serializers, register `safeDomainSerializersModule` once and mark fields `@Contextual`.
-`Json { serializersModule = safeDomainSerializersModule }`.
+To use contextual serializers, register `impossibleSerializersModule` once and mark fields `@Contextual`.
+`Json { serializersModule = impossibleSerializersModule }`.
 
 | Type | Wire form |
 | --- | --- |
@@ -1156,7 +1156,7 @@ Some things to know:
 - **Configured types.** `BoundedInt` and `BoundedList` need their bounds, so declare a
   serializer per use, e.g. `object RatingSerializer : KSerializer<BoundedInt> by BoundedIntSerializer(1..5)`.
 - **`TypedId` and `@Contextual`.** On Kotlin 2.5, `@Contextual val id: TypedId<Order>` works
-  with `safeDomainSerializersModule`. Kotlin 2.4's serialization plugin crashes on
+  with `impossibleSerializersModule`. Kotlin 2.4's serialization plugin crashes on
   `@Contextual` for a generic value class, so on 2.4 mark `TypedId` fields
   `@Serializable(with = TypedIdSerializer::class)`, which works on both.
 - **Your own types.** `asSerializer` turns any `ValueFactory` into a validating
@@ -1170,7 +1170,7 @@ Use `decodeValidated` when the first rejected value is enough. Its factory can
 still report several errors, such as both the amount and currency of one `Money`.
 To report errors across independent fields, decode a DTO of plain strings and
 numbers and run `validate { }` with the path-aware helpers under [Field paths, messages, and problem details](#field-paths-messages-and-problem-details).
-[SerializersTest](serialization/src/commonTest/kotlin/io/liquidsoftware/safedomain/serialization/SerializersTest.kt)
+[SerializersTest](serialization/src/commonTest/kotlin/io/liquidsoftware/impossible/serialization/SerializersTest.kt)
 shows each case, and `SerializationLawsTest` checks that every serializer reads back
 what it writes and turns arbitrary text into a value or an `InvalidValueException`.
 
@@ -1178,7 +1178,7 @@ what it writes and turns arbitrary text into a value or an `InvalidValueExceptio
 
 The `impossible-jackson` module (in `jackson/`, JVM only, coordinates
 `io.liquidsoftware:impossible-jackson`) gives Jackson 3, the version Spring Boot 4 uses,
-the same typed API. Import `io.liquidsoftware.safedomain.jackson.decodeValidated`
+the same typed API. Import `io.liquidsoftware.impossible.jackson.decodeValidated`
 and register the module on the mapper.
 
 ```kotlin
@@ -1233,7 +1233,7 @@ generators are kotest `Arb`s. A project still on kotest 5 cannot use it until it
 upgrades.
 
 ```kotlin
-import io.liquidsoftware.safedomain.testing.arb
+import io.liquidsoftware.impossible.testing.arb
 
 // Your type, built from already validated parts.
 data class OrderLine(val sku: Slug, val quantity: PositiveInt, val unitPrice: NonNegativeMoney)

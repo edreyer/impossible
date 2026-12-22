@@ -95,7 +95,7 @@ their domain names, policies, authorization decisions, and workflows.
 ## Package layout
 
 - Shared construction contracts (`ValueFactory`, the `validate` DSL) live in
-  the root package `io.liquidsoftware.safedomain`.
+  the root package `io.liquidsoftware.impossible`.
 - Each value type lives in the domain subpackage it belongs to: `text`,
   `contact`, `numeric`, `money`, `time`, `locale`, `identity`, `web`, `geo`,
   or `collections`.
@@ -157,7 +157,7 @@ their domain names, policies, authorization decisions, and workflows.
   (`RoundTripLawsTest`, `ParserLawsTest`, and so on). Keep their fixed seed.
 - Every new type gets a serializer in `impossible-serialization` (`serialization/`)
   built with `asSerializer`, so decoding runs the real factory; add it to
-  `safeDomainSerializersModule` when it needs no configuration, and to
+  `impossibleSerializersModule` when it needs no configuration, and to
   `SerializationLawsTest`. Never decode through `fromTrusted`, never write a
   `Secret`, and never quote rejected input in a serialization error.
 - Every new type also gets a Jackson deserializer and serializer in

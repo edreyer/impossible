@@ -51,7 +51,7 @@ dependencies {
 Step 12 uses `impossible-testing`, which depends on kotest-property 6.x; a project on
 kotest 5 has to upgrade before it can use that module.
 
-Every type lives in a subpackage of `io.liquidsoftware.safedomain` named after its
+Every type lives in a subpackage of `io.liquidsoftware.impossible` named after its
 domain (`text`, `numeric`, `money`, `contact`, `time`, and so on); the construction
 tools (`ValueFactory`, `validate`, the combinators) live in the root package. Each
 step lists the imports it needs.
@@ -62,9 +62,9 @@ Every Kotlin snippet in these chapters is copied from a test source that compile
 runs on every platform the library supports, and `TutorialSnippetsTest` fails the
 build if a snippet and its source drift apart. The sources are:
 
-- [`src/commonTest/.../tutorial`](../../src/commonTest/kotlin/io/liquidsoftware/safedomain/tutorial) for steps 1 to 10,
-- [`serialization/src/commonTest/.../tutorial`](../../serialization/src/commonTest/kotlin/io/liquidsoftware/safedomain/serialization/tutorial) for step 11,
-- [`testing/src/commonTest/.../tutorial`](../../testing/src/commonTest/kotlin/io/liquidsoftware/safedomain/testing/tutorial) for step 12.
+- [`src/commonTest/.../tutorial`](../../src/commonTest/kotlin/io/liquidsoftware/impossible/tutorial) for steps 1 to 10,
+- [`serialization/src/commonTest/.../tutorial`](../../serialization/src/commonTest/kotlin/io/liquidsoftware/impossible/serialization/tutorial) for step 11,
+- [`testing/src/commonTest/.../tutorial`](../../testing/src/commonTest/kotlin/io/liquidsoftware/impossible/testing/tutorial) for step 12.
 
 Each file ends with the tests for its step, which double as more examples. The
 [README](../../README.md) is the reference for every type's exact rules.

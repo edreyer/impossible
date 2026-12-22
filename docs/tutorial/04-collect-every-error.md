@@ -5,8 +5,8 @@ failures together, which is what a form or an API client needs, using the
 `validate { }` DSL.
 
 Imports for this step: `arrow.core.NonEmptyList`, `arrow.core.raise.Raise`,
-`io.liquidsoftware.safedomain.ValueFactory`, `io.liquidsoftware.safedomain.field`,
-`io.liquidsoftware.safedomain.validate`, `numeric.PositiveInt`, `text.NonBlankString`,
+`io.liquidsoftware.impossible.ValueFactory`, `io.liquidsoftware.impossible.field`,
+`io.liquidsoftware.impossible.validate`, `numeric.PositiveInt`, `text.NonBlankString`,
 and the `Title`, `Isbn` and `Shelf` types from step 3.
 
 ## Stopping early isn't always what you want
@@ -95,6 +95,6 @@ A `Listing` whose factory reports every invalid field in one go, built from the 
 of step 3 without repeating any of their rules.
 
 The code and its tests are in
-[Step04ValidateTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/safedomain/tutorial/step04/Step04ValidateTest.kt).
+[Step04ValidateTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/impossible/tutorial/step04/Step04ValidateTest.kt).
 
 Next: [Step 5, optional and dependent fields](05-optional-and-dependent-fields.md).

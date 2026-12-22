@@ -4,8 +4,8 @@
 shelf and a star rating, by chaining small combinators onto existing factories, so you
 rarely write a companion by hand.
 
-Imports for this step: `io.liquidsoftware.safedomain.ValueFactory` and the combinators
-`map`, `mapError`, `ensure` and `andThen` from `io.liquidsoftware.safedomain`, plus
+Imports for this step: `io.liquidsoftware.impossible.ValueFactory` and the combinators
+`map`, `mapError`, `ensure` and `andThen` from `io.liquidsoftware.impossible`, plus
 `fromTrusted`, `numeric.BoundedInt`, `numeric.PositiveInt`, `text.NonBlankString`,
 `text.Slug` and `kotlin.jvm.JvmInline`.
 
@@ -141,6 +141,6 @@ Four domain types, each a few lines, each impossible to construct from invalid i
 The next steps use them to build bigger things.
 
 The code and its tests are in
-[Step03OwnTypesTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/safedomain/tutorial/step03/Step03OwnTypesTest.kt).
+[Step03OwnTypesTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/impossible/tutorial/step03/Step03OwnTypesTest.kt).
 
 Next: [Step 4, collect every error](04-collect-every-error.md).

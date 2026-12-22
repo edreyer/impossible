@@ -4,9 +4,9 @@
 how to turn the order form's failures into an RFC 9457 problem details response, and
 how a client or your own code can translate the messages.
 
-Imports for this step: `io.liquidsoftware.safedomain.ErrorMessage`,
-`io.liquidsoftware.safedomain.ErrorMessages`, `io.liquidsoftware.safedomain.ProblemDetails`,
-`io.liquidsoftware.safedomain.toProblemDetails`, `FieldError`, and the `Order`,
+Imports for this step: `io.liquidsoftware.impossible.ErrorMessage`,
+`io.liquidsoftware.impossible.ErrorMessages`, `io.liquidsoftware.impossible.ProblemDetails`,
+`io.liquidsoftware.impossible.toProblemDetails`, `FieldError`, and the `Order`,
 `Address` and `Isbn` types from steps 3 and 9.
 
 ## Every error has a code
@@ -130,6 +130,6 @@ readable and translatable error response, with no error-to-text mapping hidden i
 controller.
 
 The code and its tests are in
-[Step10MessagesTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/safedomain/tutorial/step10/Step10MessagesTest.kt).
+[Step10MessagesTest.kt](../../src/commonTest/kotlin/io/liquidsoftware/impossible/tutorial/step10/Step10MessagesTest.kt).
 
 Next: [Step 11, JSON](11-json.md).
